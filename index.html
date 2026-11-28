@@ -1256,6 +1256,7 @@ if (DICT){
     if (text && sess) sess.voiceT = Date.now();
     if (text && sess && sess.listening && sess.hear !== 'speech'){ sess.hear = 'speech'; sess.micTip = false; clearTimeout(sess.hearTimer); }
     if (sess && sess.exp && sess.listening && text !== sess.interim){ sess.interim = text; recompute(false); if (view === 'session'){ render(); return; } }
+    if (sess && !sess.listening && lateTail(text)) return;
     const el = document.getElementById('live'); if (el) el.textContent = hearMsg();
   });
   DICT.onHear(({stage}) => {
@@ -1270,7 +1271,7 @@ if (DICT){
   DICT.onState(({state}) => {
     if (state === 'starting' && sess){ clearTimeout(sess.startTimer); sess.startTimer = setTimeout(() => { if (sess && sess.listening && !sess.hear){ sess.micErr = STANDALONE && IOS ? 'التسميع بالصوت لا يعمل من أيقونة التطبيق على الآيفون، لأن Apple تمنعه. للتسميع افتح الرابط في Safari.' + diag('ios_app') : 'لم يبدأ الاستماع. حاول مرة أخرى.' + diag('no_start'); if (view === 'session') render(); } }, 6000); }
   });
-  DICT.onFinal(({text}) => { if (sess && sess.exp && sess.listening){ feed(text); if (view === 'session') render(); } });
+  DICT.onFinal(({text}) => { if (sess && sess.exp && sess.listening){ feed(text); if (view === 'session') render(); } else if (sess) lateTail(text.trim()); });
 }
 const MIC_ERR = {
   not_granted:'لم يُسمح باستخدام الميكروفون. فعّله من إعدادات المتصفح ثم حاول مرة أخرى.',
@@ -1294,7 +1295,14 @@ function micFail(code){
   }
   return MIC_ERR[code] ? MIC_ERR[code] + diag(code) : '';
 }
-function stopMic(){ if (REC) engStop(); if (DICT && dictState !== 'idle') DICT.stop().catch(() => {}); if (sess){ if (sess.listening && sess.interim){ sess.finalText = (sess.finalText || '') + ' ' + sess.interim; sess.interim = ''; } sess.listening = false; } }
+function stopMic(){ if (REC) engStop(); if (DICT && dictState !== 'idle') DICT.stop().catch(() => {}); if (sess){
+  if (sess.listening && sess.engine !== 'model') sess.tail = {base: sess.finalText || '', t: Date.now(), n: wordsN(sess.interim)};
+  if (sess.listening && sess.interim){ sess.finalText = (sess.finalText || '') + ' ' + sess.interim; sess.interim = ''; } sess.listening = false; } }
+const wordsN = t => String(t || '').split(/\s+/).filter(w => /[\u0621-\u064A]/.test(w)).length;
+/* After «أنهيت» the phone service often still sends the last words it was finishing («المفلحون» came after the stop).
+   For a few seconds, a later copy of the same run that is at least as long replaces what was kept at the stop. */
+function lateTail(text){ const T = sess && sess.tail; if (!T || sess.listening || !sess.exp || Date.now() - T.t > 3000 || !text || wordsN(text) < T.n) return false;
+  T.n = wordsN(text); sess.finalText = T.base + ' ' + text; recompute(true); if (view === 'session') render(); return true; }
 function feed(text){
   if (!/[\u0621-\u064A]/.test(text) && /[A-Za-z]/.test(text)) sess.micErr = 'الخدمة تكتب كلامك بلغة غير العربية. اجعل لغة المتصفح العربية ثم حاول مرة أخرى.' + diag('lang');
   sess.finalText = (sess.finalText || '') + ' ' + text; sess.interim = '';
@@ -1548,7 +1556,12 @@ function processSpoken(flush){
     else if (o === 4){ ws[i - 1] = ws[i - 2] = 'ok'; i -= 2; j--; }
     else if (o === 5){ ws[i - 1] = 'ok'; i--; j -= 2; }
     else if (o === 7){ const v = ok[at(i, j)] & 63, good = ok[at(i, j)] & 64, ke = v >> 2, kh = v & 3; const hw = H.slice(j - kh, j).join(' ');
-      for (let q = 1; q <= ke; q++){ ws[i - q] = good ? 'ok' : 'soft'; if (!good) hd[i - q] = hw; } i -= ke; j -= kh; }
+      for (let q = 1; q <= ke; q++){ ws[i - q] = good ? 'ok' : 'soft'; if (!good) hd[i - q] = hw; }
+      /* «على هدى من ربهم» heard «على دمر ربهم»: only the garbled part is unclear, «ربهم» was heard as it is */
+      if (!good && ke > 1 && kh > 1 && sess.engine !== 'model'){ const lo = wordCost(i - 1, H[j - 1])[1] === 'ok', fo = wordCost(i - ke, H[j - kh])[1] === 'ok';
+        if (lo){ ws[i - 1] = 'ok'; delete hd[i - 1]; } if (fo){ ws[i - ke] = 'ok'; delete hd[i - ke]; }
+        const h2 = H.slice(j - kh + (fo ? 1 : 0), j - (lo ? 1 : 0)).join(' '); for (let q = 1; q <= ke; q++) if (ws[i - q] === 'soft') hd[i - q] = h2; }
+      i -= ke; j -= kh; }
     else if (o === 6){ const k = ok[at(i, j)] || 1; ws[i - 1] = 'ok'; i--; j -= k; }
     else break;
   }
@@ -1620,7 +1633,12 @@ function processSpoken(flush){
   /* a noisy room: one odd word is more likely the model mishearing than a slip, so it is orange; a lost passage or an added one stays red */
   if (sess.engine === 'model' && sess.snr != null && sess.snr < NOISY_DB) for (const q in ws) if (ws[q] === 'miss' && !skipMiss.has(+q) && !String(hd[q] || '').startsWith('زدتَ') && !(ws[+q - 1] === 'miss' || ws[+q + 1] === 'miss')) ws[q] = 'soft';
   sess.ws = ws; sess.heard = hd; sess.p = bi;
-  if (sess.p >= n){ sess.reveal = n; stopMic(); }
+  /* the phone service reached the last word: if it is still only half heard («الم» of «المفلحون»), the reader is still saying it,
+     so keep listening a moment for the rest instead of stopping in the middle of the word */
+  if (sess.p >= n){ sess.reveal = n;
+    if (sess.listening && sess.engine !== 'model' && ws[n - 1] !== 'ok'){ const s0 = sess; clearTimeout(s0.endT);
+      s0.endT = setTimeout(() => { if (sess === s0 && s0.listening){ stopMic(); recompute(true); if (view === 'session') render(); } }, 1500); }
+    else { clearTimeout(sess.endT); stopMic(); } }
 }
 /* "Remind me how the next ayah starts": the first two words of the next ayah the reader has not reached, shown as help.
    While reciting by voice, if he stops for a few seconds right at the start of an ayah, the button glows (it reveals nothing by itself). */
@@ -2540,7 +2558,7 @@ function testFrom(k){
   sess.cum = k && k < all.length ? k : 0; sess.phase = 'test';
   buildExp(sess.cum ? all.slice(0, sess.cum) : all);
   sess.reveal = 1; sess.shown = new Set(); sess.peeked = new Set(); sess.glow = false; sess.pT = Date.now(); sess.starts = null; sess.flashT = 0; sess.flashing = false;
-  sess.snr = null; sess.ws = {}; sess.p = 0; sess.m2 = 0; sess.spoken = []; sess.finalText = ''; sess.interim = ''; sess.usedMic = false; sess.listening = false; sess.micErr = ''; sess.beeped = new Set(); sess.why = null; sess.showAll = false; SRLOG.length = 0; sess.engine = null; sess.draining = false; sess.engWait = false; sess.engAsk = false;
+  sess.snr = null; sess.tail = null; sess.ws = {}; sess.p = 0; sess.m2 = 0; sess.spoken = []; sess.finalText = ''; sess.interim = ''; sess.usedMic = false; sess.listening = false; sess.micErr = ''; sess.beeped = new Set(); sess.why = null; sess.showAll = false; SRLOG.length = 0; sess.engine = null; sess.draining = false; sess.engWait = false; sess.engAsk = false;
   render(); window.scrollTo(0, 0);
   if (sess.micOnce) setTimeout(() => { const b = document.querySelector('.mic[data-act="mic"]'); if (b && view === 'session' && sess && !sess.listening) b.click(); }, 350);
 }
@@ -2555,7 +2573,7 @@ function initStep(){
   sess.peeked = new Set(); sess.celFor = -1;
   buildExp(chunkAyat(itemChunk(t)));
   sess.cum = 0;
-  sess.snr = null; sess.ws = {}; sess.p = 0; sess.m2 = 0; sess.spoken = []; sess.finalText = ''; sess.interim = ''; sess.usedMic = false; sess.listening = false; sess.micErr = ''; sess.beeped = new Set(); sess.why = null; sess.showAll = false; SRLOG.length = 0; sess.engine = null; sess.draining = false; sess.engWait = false; sess.engAsk = false;
+  sess.snr = null; sess.tail = null; sess.ws = {}; sess.p = 0; sess.m2 = 0; sess.spoken = []; sess.finalText = ''; sess.interim = ''; sess.usedMic = false; sess.listening = false; sess.micErr = ''; sess.beeped = new Set(); sess.why = null; sess.showAll = false; SRLOG.length = 0; sess.engine = null; sess.draining = false; sess.engWait = false; sess.engAsk = false;
 }
 function chunkAyat(c){ const out = []; segs(c).forEach((sg, si) => { for (let a = sg.a; a <= sg.b; a++) out.push({s:sg.s, a, txt:Q[sg.s - 1][1][a - 1], head: a === sg.a && (si > 0 || a === 1)}); }); return out; }
 function headHtml(x, multi){ return (multi ? `<div class="shead">${sName(x.s)}</div>` : '') + (x.a === 1 && x.s !== 1 && x.s !== 9 ? `<div class="basmala">${BASMALA}</div>` : ''); }
@@ -2699,7 +2717,7 @@ function vSession(){
       starts.push(k); const g = saToG(x.s, x.a), ws = x.txt.split(' ');
       ws.forEach((w, wk) => {
         const i = k++; const st = sess.ws[i]; const vis = i < sess.reveal || sess.shown.has(i) || st;
-        let cls = !vis ? 'hid' : st === 'miss' ? 'miss' : st === 'soft' ? 'soft' : sess.peeked.has(i) ? 'hint' : '';
+        let cls = !vis ? 'hid' : st === 'miss' ? 'miss' : st === 'soft' && !sess.listening ? 'soft' : sess.peeked.has(i) ? 'hint' : '';
         if (sess.why === i) cls += ' why';
         if (sess.listening && i === sess.p) cls += ' cur';
         toks.push({g, k: wk, h: `<span class="w ${cls}" data-act="peek" data-v="${i}">${esc(w)}</span>`});
@@ -4038,7 +4056,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !IN_CLAUDE
 /* The phone keeps the app open in the background, so a new version would only arrive after a full restart.
    When the app comes back to the screen, check a tiny version file and reload if there is a newer version
    (only when nothing is in progress, so no recitation or session is interrupted). */
-const BUILD = 'r170';
+const BUILD = 'r171';
 function checkUpdate(){
   if (sess || REC || !navigator.onLine) return;
   fetch('version.txt?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.text() : '').then(v => { v = v.trim(); if (v && v !== BUILD && !sess && !REC) location.reload(); }).catch(() => {});
