@@ -1386,8 +1386,11 @@ function tajweedVariants(E){
 function joinedMatch(e1, e2, w){
   if (!w || w.length < 3) return false;
   const dNext = Math.min(...e2.map(v => lev(v, w)));
-  const a = new Set(); e1.forEach(v => { a.add(v); if (v.length > 1 && /[نم]$/.test(v)) a.add(v.slice(0, -1)); });
-  const b = new Set(); e2.forEach(v => { b.add(v); if (v.length > 2 && v[0] === 'ا') b.add(v.slice(1)); });
+  /* the silent alif after a plural و («مشوا» said «مشو») and a final ه said weakly before the next word («فيه» written «في»)
+     are often missing where the model joins two words into one («مشوا فيه» written «شوفي»); only an exact join counts then */
+  const a = new Set(); e1.forEach(v => { a.add(v); if (v.length > 1 && /[نم]$/.test(v)) a.add(v.slice(0, -1)); if (v.length >= 3 && v.endsWith('وا')) a.add(v.slice(0, -1)); });
+  const b = new Set(); e2.forEach(v => { b.add(v); if (v.length > 2 && v[0] === 'ا') b.add(v.slice(1)); }); const bx = new Set(); e2.forEach(v => { if (v.length > 2 && v.endsWith('ه')) bx.add(v.slice(0, -1)); });
+  for (const x of a) for (const y of bx) if (x + y === w && w.length >= 4) return true;
   for (const x of a) for (const y of b){ const c = x + y; if (Math.abs(c.length - w.length) <= 1){ const d = lev(c, w); if (d <= (c.length >= 6 ? 1 : 0) && d < dNext) return true; } }
   return false;
 }
@@ -2574,6 +2577,11 @@ function buildExp(ay){
   /* tanween merged into a following ل / ر («صَفّٗا لَّا» said «صفّلّا»): the model may write that letter into the word («صفرا») */
   tanw.forEach(i => { const L = sess.exp[i + 1] && sess.exp[i + 1][0][0]; if (L !== 'ل' && L !== 'ر') return;
     sess.exp[i].slice().forEach(v => ['ل', 'ر'].forEach(x => { const a = v.endsWith('ا') ? v.slice(0, -1) + x + 'ا' : v + x; if (!sess.exp[i].includes(a)) sess.exp[i].push(a); })); });
+  /* a word starting with the same letter the word before ends with («لَهُم مَّشَوۡاْ»): the two are said as one (idgham),
+     so the model often gives that letter to the first word only and writes the second without it («لهم شوا») */
+  for (let i = 1; i < sess.exp.length; i++){ const p = sess.exp[i - 1][0], w = sess.exp[i][0]; if (!p || !w || p.slice(-1) !== w[0] || w.length < 3) continue;
+    if ('اويى'.includes(w[0])) continue;   /* consonants only: «كلما أضاء» is not idgham */
+    sess.exp[i].slice().forEach(v => { const a = v.slice(1); if (v[0] === w[0] && a.length >= 2 && !sess.exp[i].includes(a)) sess.exp[i].push(a); }); }
   sess.cls = new Map();
 }
 /* A fresh recitation of the first k ayat (k = 0: the whole passage). Cumulative memorizing: ayah 1, then 1-2 together, then 1-3... */
@@ -4092,7 +4100,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !IN_CLAUDE
 /* The phone keeps the app open in the background, so a new version would only arrive after a full restart.
    When the app comes back to the screen, check a tiny version file and reload if there is a newer version
    (only when nothing is in progress, so no recitation or session is interrupted). */
-const BUILD = 'r178';
+const BUILD = 'r179';
 function checkUpdate(){
   if (sess || REC || !navigator.onLine) return;
   fetch('beta/version.txt?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.text() : '').then(v => { v = v.trim(); if (v && v !== BUILD && !sess && !REC) location.reload(); }).catch(() => {});
