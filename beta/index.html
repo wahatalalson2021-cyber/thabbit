@@ -222,6 +222,20 @@ select{width:100%;padding:11px;border-radius:10px;border:1px solid var(--line);b
 .libic svg{width:24px;height:24px}
 .libt{flex:1;display:flex;flex-direction:column;line-height:1.5}
 .libt small{color:var(--muted)}
+.mm{display:flex;flex-direction:column;align-items:stretch;gap:0;margin:6px 0 10px}
+.mmc{align-self:center;text-align:center;background:var(--accent);color:#fff;border-radius:22px;padding:12px 18px;max-width:92%;box-shadow:0 6px 18px rgb(0 0 0 / .12);position:relative;z-index:1}
+.mmc b{display:block;font-family:var(--f-quran);font-size:1.5rem;line-height:1.5;font-weight:400}.mmc small{display:block;font-size:.88rem;line-height:1.7;opacity:.95}
+.mmb{position:relative;margin-top:-6px;padding:16px 0 0;padding-inline-start:22px}
+.mmb::before{content:'';position:absolute;inset-inline-start:9px;top:0;bottom:22px;width:3px;border-radius:3px;background:color-mix(in srgb,var(--accent) 35%,transparent)}
+.mmn{position:relative;margin:0 0 10px;border-radius:14px;padding:8px 12px;border:1.5px solid var(--c);background:color-mix(in srgb,var(--c) 9%,var(--surface))}
+.mmn::before{content:'';position:absolute;inset-inline-start:-14px;top:18px;width:14px;height:3px;background:var(--c);border-radius:3px}
+.mmn::after{content:'';position:absolute;inset-inline-start:-19px;top:14px;width:11px;height:11px;border-radius:50%;background:var(--c)}
+.mmn b{display:block;font-size:1rem;line-height:1.6}.mmr{font-size:.78rem;color:var(--c);font-weight:700}
+.mmn.on{box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 35%,transparent);background:color-mix(in srgb,var(--c) 18%,var(--surface))}
+.mmp{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}.mmp span{font-family:var(--f-quran);font-size:1.05rem;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:0 10px;line-height:1.9}
+.mmp i{font-style:normal;font-family:var(--f-ui);font-size:.72rem;color:var(--muted);margin-inline-end:6px}
+.mmn.c0{--c:#0d6a60}.mmn.c1{--c:#b5771c}.mmn.c2{--c:#2f6fb0}.mmn.c3{--c:#8a4fb0}.mmn.c4{--c:#b4413a}.mmn.c5{--c:#2c8a4b}
+.mmtog{display:flex;align-items:center;gap:8px;margin:4px auto 8px;border:1px solid var(--accent);background:var(--surface);color:var(--accent);border-radius:999px;padding:6px 14px;font:inherit;font-size:.9rem;cursor:pointer}.mmtog svg{width:18px;height:18px}
 .tjrow .sn.ok{background:var(--good);color:#fff}
 .tjpart p{margin:0 0 6px;line-height:1.9}
 .tjlet{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px}.tjlet span{min-width:38px;height:38px;padding:0 8px;display:grid;place-items:center;border-radius:10px;background:var(--accent-soft);color:var(--accent);font-family:var(--f-quran);font-size:1.35rem}
@@ -1917,11 +1931,11 @@ function render(){
   else if (view === 'setupReview') h = vSetupReview();
   else if (view === 'setupWird') h = vSetupWird();
   else {
-    h = '<main>' + (view === 'home' ? vHome() : view === 'read' ? vRead() : view === 'lib' ? vLib() : view === 'ptset' ? vPtSet() : view === 'adhkar' ? vAdhkar() : view === 'dua' ? vDua() : view === 'khatm' ? vKhatm() : view === 'qibla' ? vQibla() : view === 'n40' ? vN40() : view === 'tj' ? vTj() : view === 'tjl' ? vTjL() : view === 'mkh' ? vMkh() : view === 'mkhs' ? vMkhS() : view === 'progress' ? vProgress() : vSettings()) + '</main>';
+    h = '<main>' + (view === 'home' ? vHome() : view === 'read' ? vRead() : view === 'lib' ? vLib() : view === 'ptset' ? vPtSet() : view === 'adhkar' ? vAdhkar() : view === 'dua' ? vDua() : view === 'khatm' ? vKhatm() : view === 'qibla' ? vQibla() : view === 'n40' ? vN40() : view === 'tj' ? vTj() : view === 'tjl' ? vTjL() : view === 'mkh' ? vMkh() : view === 'mkhs' ? vMkhS() : view === 'mm' ? vMm() : view === 'mms' ? vMmS() : view === 'progress' ? vProgress() : vSettings()) + '</main>';
     if (AU && AU.ctx === 'voice') h += audBar();
     h += '<nav class="tabs" aria-label="الأقسام"><div class="in">' +
       [['home','اليوم'],['adhkar','الأذكار'],['dua','الأدعية'],['lib','المكتبة'],['progress','تقدّمي']].map(([k, l]) =>
-        `<button data-act="tab" data-v="${k}" ${view === k || (k === 'home' && (view === 'read' || view === 'settings' || view === 'ptset' || view === 'qibla')) || (k === 'lib' && (view === 'n40' || view === 'book' || view === 'tj' || view === 'tjl' || view === 'mkh' || view === 'mkhs')) || (k === 'dua' && view === 'khatm') ? 'aria-current="page"' : ''}>${l}</button>`).join('') + '</div></nav>';
+        `<button data-act="tab" data-v="${k}" ${view === k || (k === 'home' && (view === 'read' || view === 'settings' || view === 'ptset' || view === 'qibla')) || (k === 'lib' && (view === 'n40' || view === 'book' || view === 'tj' || view === 'tjl' || view === 'mkh' || view === 'mkhs' || view === 'mm' || view === 'mms')) || (k === 'dua' && view === 'khatm') ? 'aria-current="page"' : ''}>${l}</button>`).join('') + '</div></nav>';
   }
   app.innerHTML = h;
   bandTitle();
@@ -2766,6 +2780,8 @@ function vSession(){
     const allDone = U.every(v => (sess.reps[ukey(ay[v.s])] || 0) >= R0), one = many ? 'الآيات' : 'الآية';
     h = h.replace('<span class="chip">' + kind + '</span>', `<span class="kindtxt">${kind} · ${many || x.s !== ay[ay.length - 1].s || x.s !== ay[0].s ? spanName(ay, u.s, u.e) : 'الآية ' + AR(u.s + 1) + ' من ' + AR(ay.length)}</span>`);
     if (!many) h += `<p class="muted">اقرأ ${many ? (spanName(ay, u.s, u.e).startsWith('سورة') ? 'السورة كاملة' : 'هذه الآيات معًا') : 'الآية'} بصوت مسموع، واضغط الزر الكبير بعد كل مرة. عند ${AR(R0)} ${R0 >= 3 && R0 <= 10 ? 'مرات' : 'مرة'} ${ri === 0 && U.length > 1 ? 'ستنتقل لما بعدها تلقائيًا.' : U.length > 1 ? `ستُسمّع ${spanName(ay, 0, u.e)} معًا مرة واحدة.` : 'ستنتقل للتسميع.'}</p>`;
+    { const s0 = ay[0].s, same = ay.every(y => y.s === s0);
+      if (MM[s0]) h += `<button class="mmtog" data-act="mmTog" aria-expanded="${!!sess.mmOn}">${MAP_SVG}${sess.mmOn ? 'إخفاء الخريطة الذهنية' : 'الخريطة الذهنية للسورة'}</button>` + (sess.mmOn ? mmHtml(s0, ay[0].a, same ? ay[ay.length - 1].a : 999) : ''); }
     if (U.length > 1) h += `<div class="dots" aria-hidden="true">${U.map((v, vi) => `<i class="${(sess.reps[ukey(ay[v.s])] || 0) >= R0 ? 'ok' : vi === ri ? 'on' : ''}"></i>`).join('')}</div>`;
     h += (x.head || ri === 0 ? headHtml(x, multi) : '') + `<div class="ay focus${many ? ' many' : ''}">${mlBuild(uay.flatMap(y => { const g = saToG(y.s, y.a), ws = y.txt.split(' '); return ws.map((w, k) => ({g, k, h: `<span>${esc(w)}</span>`})).concat({g, k: ws.length, h: `<span class="num">﴿${AR(y.a)}﴾</span>`}); }), 't')}</div>`;
     { const gs = uay.map(y => saToG(y.s, y.a)), g = gs[0], on = AU && AU.ctx === 'sess' && gs.includes(audG()), r = aRep();
@@ -3848,6 +3864,36 @@ function vTjL(){
   h += `</div><div class="rnav">${tjI > 0 ? `<button class="btn ghost" data-act="tjOpen" data-v="${tjI - 1}">الدرس السابق</button>` : ''}${tjI < TJL.length - 1 ? `<button class="btn" data-act="tjOpen" data-v="${tjI + 1}">الدرس التالي</button>` : `<button class="btn" data-act="tab" data-v="tj">كل الدروس</button>`}</div>`;
   return h;
 }
+/* ---------- الخرائط الذهنية: each surah's aim (from «المختصر») in the middle, its topics around it with their ayat,
+   and under each topic the mushaf pages that start inside it with their first words (to link the page starts). ---------- */
+const MM = {"67":{"t":[[1,5,"عظمة الله وكمال خلقه"],[6,11,"عذاب الكافرين وندمهم"],[12,14,"جزاء من يخشى ربه بالغيب"],[15,22,"دلائل النعم والقدرة وتحذير الآمنين"],[23,30,"الرد على المكذبين وتذكيرهم بالنعم"]],"p":[[562,1],[563,13],[564,27]],"o":"إظهار كمال ملك الله وقدرته؛ بعثًا على خشيته، وتحذيرًا من عقابه."},"68":{"t":[[1,7,"تبرئة النبي ﷺ والثناء على خلقه"],[8,16,"النهي عن طاعة المكذبين وصفاتهم"],[17,33,"قصة أصحاب الجنة"],[34,47,"جزاء المتقين والرد على المكذبين"],[48,52,"الأمر بالصبر وقصة يونس"]],"p":[[565,17],[566,43]],"o":"شهادة الله للنبي بحسن الخُلق، والدفاع عنه وتثبيته."},"69":{"t":[[1,12,"هلاك المكذبين من الأمم"],[13,18,"النفخ في الصور وأهوال القيامة"],[19,37,"أصحاب اليمين وأصحاب الشمال"],[38,52,"القسم على صدق القرآن"]],"p":[[567,9],[568,36]],"o":"إثبات أن وقوع القيامة والجزاء فيها حقٌّ لا ريب فيه."},"70":{"t":[[1,18,"العذاب الواقع وأهوال القيامة"],[19,35,"هلع الإنسان وصفات المصلين"],[36,44,"إنكار طمع الكافرين ووعيدهم"]],"p":[[569,11],[570,41]],"o":"بيان حال وجزاء الخلق يوم القيامة."},"71":{"t":[[1,4,"إرسال نوح ودعوته"],[5,20,"شكوى نوح ووسائل دعوته"],[21,24,"إصرار قومه على الكفر"],[25,28,"إغراقهم ودعاء نوح"]],"p":[[571,11]],"o":"بيان منهج الدعوة للدعاة، من خلال قصة نوح."},"72":{"t":[[1,15,"إيمان الجن بالقرآن وأقوالهم"],[16,19,"جزاء الاستقامة والمساجد لله"],[20,28,"مهمة الرسول وعلم الغيب لله"]],"p":[[572,1],[573,14]],"o":"إبطال دين المشركين، ببيان حال الجنّ وإيمانهم بعد سماع القرآن."},"73":{"t":[[1,8,"قيام الليل وترتيل القرآن"],[9,14,"الصبر على المكذبين ووعيدهم"],[15,19,"التذكير بفرعون ويوم القيامة"],[20,20,"التخفيف في قيام الليل"]],"p":[[574,1],[575,20]],"o":"بيان الأسباب المعينة على القيام بأعباء الدعوة."},"74":{"t":[[1,7,"الأمر بالإنذار"],[8,10,"يوم عسير على الكافرين"],[11,30,"المكذب المعاند وجزاؤه في سقر"],[31,37,"عدة خزنة النار"],[38,48,"سبب دخول أهل النار"],[49,56,"إعراض المكذبين عن التذكرة"]],"p":[[576,19],[577,48]],"o":"الأمر بالاجتهاد في دعوة المكذبين، وإنذارهم بالآخرة والقرآن."},"75":{"t":[[1,15,"القسم بالقيامة وأهوالها"],[16,19,"جمع القرآن وبيانه"],[20,25,"حب العاجلة ووجوه يوم القيامة"],[26,35,"الاحتضار وحال المكذب"],[36,40,"دليل البعث من خلق الإنسان"]],"p":[[578,20]],"o":"إظهار قدرة الله على بعث الخلق وجمعهم يوم القيامة."},"76":{"t":[[1,3,"خلق الإنسان وهدايته"],[4,22,"جزاء الكافرين ونعيم الأبرار"],[23,31,"تثبيت النبي ﷺ والأمر بالصبر والذكر"]],"p":[[579,6],[580,26]],"o":"تذكير الإنسان بأصل خلقه، ومصيره، وبيان ما أعد الله في الجنة لأوليائه."},"77":{"t":[[1,15,"القسم على وقوع البعث وأهواله"],[16,28,"إهلاك الأولين ودلائل القدرة"],[29,40,"عذاب المكذبين"],[41,45,"نعيم المتقين"],[46,50,"وعيد المكذبين"]],"p":[[581,20]],"o":"الوعيد للمكذبين بالويل يوم القيامة."},"78":{"t":[[1,5,"تساؤل المشركين عن البعث"],[6,16,"دلائل قدرة الله في الكون"],[17,20,"يوم الفصل وأهواله"],[21,30,"جزاء الطاغين"],[31,36,"نعيم المتقين"],[37,40,"يوم يقوم الروح والملائكة"]],"p":[[582,1],[583,31]],"o":"بيان أدلة القدرة على البعث والتخويف من العاقبة."},"79":{"t":[[1,5,"القسم بالملائكة"],[6,14,"أهوال القيامة وإنكار المشركين"],[15,26,"قصة موسى وفرعون"],[27,33,"خلق السماء والأرض"],[34,41,"الطامة الكبرى وجزاء الفريقين"],[42,46,"السؤال عن وقت الساعة"]],"p":[[584,17]],"o":"التذكير بالله واليوم الآخر."},"80":{"t":[[1,10,"عتاب النبي ﷺ في شأن الأعمى"],[11,16,"القرآن تذكرة مكرمة"],[17,23,"كفر الإنسان وأطوار خلقه"],[24,32,"النظر في طعام الإنسان"],[33,42,"الصاخة وأحوال الناس فيها"]],"p":[[585,1],[586,41]],"o":"تذكير الكافرين المستغنين عن ربهم ببراهين البعث."},"81":{"t":[[1,14,"أهوال القيامة وتغير الكون"],[15,21,"القسم على صدق القرآن وجبريل"],[22,29,"صدق النبي ﷺ والقرآن ذكر للعالمين"]],"p":[],"o":"كمال القرآن في تذكير الأنفس باختلال الكون عند البعث."},"82":{"t":[[1,5,"تغير الكون يوم القيامة"],[6,12,"نعمة الخلق والملائكة الحافظون"],[13,19,"جزاء الأبرار والفجار"]],"p":[[587,1]],"o":"تحذير الإنسان من الاغترار ونسيان يوم القيامة."},"83":{"t":[[1,6,"الويل للمطففين"],[7,17,"كتاب الفجار وجزاؤهم"],[18,28,"كتاب الأبرار ونعيمهم"],[29,36,"سخرية المجرمين من المؤمنين"]],"p":[[588,5],[589,34]],"o":"تحذير المكذبين الظالمين من يوم القيامة وبشارة المؤمنين به."},"84":{"t":[[1,5,"انشقاق السماء ومد الأرض"],[6,15,"لقاء الله وأخذ الكتب"],[16,25,"القسم بتقلب الأحوال وموقف المكذبين"]],"p":[[590,25]],"o":"تذكير الإنسان برجوعه لربه، وبيان ضعفه، وتقلّب الأحوال به."},"85":{"t":[[1,9,"قصة أصحاب الأخدود"],[10,11,"جزاء الفاتنين والمؤمنين"],[12,16,"بطش الله وصفاته"],[17,22,"خبر الجنود والقرآن المحفوظ"]],"p":[],"o":"بيان قوة الله وإحاطته الشاملة، ونصرته لأوليائه، والبطش بأعدائه."},"86":{"t":[[1,4,"القسم على حفظ كل نفس"],[5,10,"خلق الإنسان ودليل البعث"],[11,17,"صدق القرآن وإمهال الكافرين"]],"p":[[591,1]],"o":"بيان قدرة الله وإحاطته في خلق الإنسان وإعادته."},"87":{"t":[[1,5,"تسبيح الله ودلائل قدرته"],[6,8,"وعد النبي ﷺ بحفظ القرآن"],[9,13,"التذكير ومن ينتفع به"],[14,19,"فلاح من تزكى"]],"p":[[592,11]],"o":"تذكير النفس بالحياة الأخروية، وتخليصها من التعلقات الدنيوية."},"88":{"t":[[1,7,"وجوه أهل النار"],[8,16,"وجوه أهل الجنة ونعيمهم"],[17,20,"الإبل والسماء والجبال والأرض"],[21,26,"مهمة التذكير والحساب"]],"p":[[593,23]],"o":"التذكير بالآخرة وما فيها من الثواب والعقاب، والنظر في براهين قدرة الله."},"89":{"t":[[1,5,"القسم بالفجر والليالي العشر"],[6,14,"هلاك عاد وثمود وفرعون"],[15,20,"الإنسان في الغنى والفقر"],[21,26,"أهوال القيامة وندم الإنسان"],[27,30,"النفس المطمئنة"]],"p":[[594,23]],"o":"بيان عاقبة الطغاة، والحكمة من الابتلاء، والتذكير بالآخرة."},"90":{"t":[[1,7,"خلق الإنسان في كبد"],[8,10,"نعم الله على الإنسان"],[11,18,"اقتحام العقبة وأصحاب الميمنة"],[19,20,"أصحاب المشأمة"]],"p":[[595,19]],"o":"بيان افتقار الإنسان وكبده وسبل نجاته."},"91":{"t":[[1,8,"القسم بآيات الكون والنفس"],[9,10,"فلاح من زكّى نفسه"],[11,15,"تكذيب ثمود وهلاكهم"]],"p":[],"o":"التأكيد بأطول قسم في القرآن، على تعظيم تزكية النفس بالطاعات، وخسارة دسّها بالمعاصي."},"92":{"t":[[1,4,"اختلاف سعي الناس"],[5,11,"من أعطى واتقى ومن بخل واستغنى"],[12,21,"جزاء الأشقى والأتقى"]],"p":[[596,10]],"o":"بيان أحوال الخلق في الإيمان والإنفاق وحال كل فريق."},"93":{"t":[[1,5,"تطمين النبي ﷺ"],[6,8,"نعم الله على النبي ﷺ"],[9,11,"اليتيم والسائل والتحدث بالنعمة"]],"p":[],"o":"بيان عناية الله بنبيه في أول أمره وآخره."},"94":{"t":[[1,4,"نعم الله على النبي ﷺ"],[5,6,"مع العسر يسرًا"],[7,8,"الاجتهاد في العبادة والرغبة إلى الله"]],"p":[[597,3]],"o":"المنة على النبي صلى الله عليه وسلم بتمام النعم المعنوية عليه."},"95":{"t":[[1,3,"القسم بالتين والزيتون والبلد الأمين"],[4,6,"خلق الإنسان في أحسن تقويم"],[7,8,"الجزاء وعدل الله"]],"p":[],"o":"امتنان الله على الإنسان باستقامة فطرته وخلقته، وكمال الرسالة الخاتمة."},"96":{"t":[[1,5,"الأمر بالقراءة"],[6,8,"طغيان الإنسان بالغنى"],[9,19,"الناهي عن الصلاة والأمر بالسجود"]],"p":[[598,13]],"o":"الإنسان بين هدايته بالوحي وضلاله بالاستكبار والجهل."},"97":{"t":[[1,3,"نزول القرآن في ليلة القدر"],[4,5,"تنزل الملائكة والسلام"]],"p":[],"o":"بيان فضل ليلة القدر."},"98":{"t":[[1,5,"موقف أهل الكتاب والمشركين من البينة"],[6,8,"جزاء الكافرين والمؤمنين"]],"p":[[599,6]],"o":"بيان كمال الرسالة المحمدية ووضوحها."},"99":{"t":[[1,5,"زلزلة الأرض وأخبارها"],[6,8,"الحساب على مثقال الذرة"]],"p":[],"o":"التذكير بأهوال القيامة ودقّة الحساب فيها."},"100":{"t":[[1,5,"القسم بالخيل"],[6,8,"جحود الإنسان وحبه للمال"],[9,11,"البعث والحساب"]],"p":[[600,6]],"o":"تحذير الإنسان من الجحود والطمع بتذكيره بالآخرة."},"101":{"t":[[1,5,"أهوال القارعة"],[6,11,"الموازين والجزاء"]],"p":[],"o":"قرع القلوب لاستحضار هول القيامة وأحوال الناس في موازينها."},"102":{"t":[[1,4,"الإلهاء بالتكاثر حتى الموت"],[5,8,"رؤية الجحيم والسؤال عن النعيم"]],"p":[],"o":"تذكير المتكاثرين واللاهين بالدنيا بالقبور والحساب."},"103":{"t":[[1,3,"خسارة الإنسان إلا المؤمنين المتواصين"]],"p":[[601,1]],"o":"أسباب النجاة من الخسارة."},"104":{"t":[[1,4,"الويل للهماز اللماز جامع المال"],[5,9,"صفة الحطمة"]],"p":[],"o":"التحذير من الاستهزاء بالمؤمنين اغترارًا بكثرة المال."},"105":{"t":[[1,5,"قصة أصحاب الفيل"]],"p":[],"o":"بيان قدرة الله وبطشه بالكائدين لبيته المحرّم."},"106":{"t":[[1,2,"نعمة الإيلاف والرحلتين"],[3,4,"عبادة رب البيت"]],"p":[[602,1]],"o":"بيان نعمة الله على قريش وحق الله عليهم."},"107":{"t":[[1,3,"صفات المكذب بالدين"],[4,7,"الساهون عن الصلاة ومانعو الماعون"]],"p":[],"o":"بيان صفات المكذبين بالدين."},"108":{"t":[[1,3,"الكوثر والصلاة والنحر"]],"p":[],"o":"بيان منّة الله على نبيه صلى الله عليه وسلم بالخير الكثير؛ والدفاع عنه."},"109":{"t":[[1,6,"البراءة من الشرك"]],"p":[[603,1]],"o":"البراءة من الكفر وأهله."},"110":{"t":[[1,3,"النصر والفتح والتسبيح والاستغفار"]],"p":[],"o":"بشارة النبي صلى الله عليه وسلم بالنصر وختام الرسالة."},"111":{"t":[[1,3,"هلاك أبي لهب"],[4,5,"حال امرأته"]],"p":[],"o":"بيان خسران أبي لهب وزوجه."},"112":{"t":[[1,4,"توحيد الله وصفاته"]],"p":[[604,1]],"o":"تفرد الله بالألوهية والكمال وتنزهه عن الولد والوالد والنظير."},"113":{"t":[[1,5,"الاستعاذة من شر المخلوقات والحاسد"]],"p":[],"o":"الحث على الاعتصام بالله من الشرور."},"114":{"t":[[1,6,"الاستعاذة من الوسواس"]],"p":[],"o":"الحث على الاستعاذة بالله من شر الشيطان ووسوسته."}};
+let MMS = 78;
+const MAP_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="4" cy="5" r="2"/><circle cx="20" cy="5" r="2"/><circle cx="4" cy="19" r="2"/><circle cx="20" cy="19" r="2"/><path d="M6 6l4 4M18 6l-4 4M6 18l4-4M18 18l-4-4"/></svg>';
+function mmHtml(s, from, to){
+  const d = MM[s]; if (!d) return '';
+  const w3 = (a) => Q[s - 1][1][a - 1].split(' ').slice(0, 3).join(' ');
+  let h = `<div class="mm"><div class="mmc"><b>سورة ${Q[s - 1][0]}</b><small>${esc(d.o)}</small></div><div class="mmb">`;
+  d.t.forEach(([a, b, t], i) => {
+    const on = from != null && a <= to && b >= from, pg = d.p.filter(([, x]) => x >= a && x <= b);
+    h += `<div class="mmn c${i % 6}${on ? ' on' : ''}"><span class="mmr">${a === b ? 'الآية ' + AR(a) : 'الآيات ' + AR(a) + '-' + AR(b)}</span><b>${esc(t)}</b>${pg.length ? `<div class="mmp">${pg.map(([n, x]) => `<span><i>ص ${AR(n)}</i>${w3(x)}</span>`).join('')}</div>` : ''}</div>`;
+  });
+  return h + `</div></div>`;
+}
+function mmCard(){ return `<button class="card libcard" data-act="tab" data-v="mm"><span class="libic">${MAP_SVG}</span><span class="libt"><b>الخرائط الذهنية للسور</b><small>مقصد السورة وموضوعاتها وبدايات صفحاتها لتيسير الحفظ · جزء عمّ وجزء تبارك</small></span></button>`; }
+function vMm(){
+  let h = back('lib') + `<div><h1>الخرائط الذهنية</h1><p class="muted">في وسط كل خريطة مقصد السورة من «المختصر في التفسير»، وحوله موضوعاتها بأرقام آياتها، وتحت كل موضوع الصفحات التي تبدأ فيه بأول كلماتها. تظهر الخريطة أيضًا أثناء الحفظ.</p></div>`;
+  [[78, 114, 'جزء عمّ'], [67, 77, 'جزء تبارك']].forEach(([a, b, t]) => {
+    h += `<div class="card"><h3>${t}</h3><div class="wlist">`;
+    for (let s = a; s <= b; s++) if (MM[s]) h += `<button class="srow" data-act="mmOpen" data-v="${s}"><span class="sn">${AR(s)}</span><span class="st"><b>سورة ${Q[s - 1][0]}</b><small>${AR(MM[s].t.length)} ${MM[s].t.length === 1 ? 'موضوع' : MM[s].t.length === 2 ? 'موضوعان' : MM[s].t.length <= 10 ? 'موضوعات' : 'موضوعًا'}</small></span></button>`;
+    h += `</div></div>`;
+  });
+  return h + `<p class="muted" style="font-size:.85rem">تُضاف بقية السور تباعًا.</p>`;
+}
+function vMmS(){
+  const s = MMS;
+  return back('mm') + `<div><h1>سورة ${Q[s - 1][0]}</h1></div>` + mmHtml(s) + `<button class="btn soft" data-act="mmRead" data-v="${s}">افتح السورة في المصحف</button>
+    <div class="rnav">${MM[s - 1] ? `<button class="btn ghost" data-act="mmOpen" data-v="${s - 1}">سورة ${Q[s - 2][0]}</button>` : ''}${MM[s + 1] ? `<button class="btn ghost" data-act="mmOpen" data-v="${s + 1}">سورة ${Q[s][0]}</button>` : ''}</div>`;
+}
 /* «المختصر في تفسير القرآن الكريم» to read surah by surah, in the library */
 let MKS = 1, mkQ = '';
 function mkhCard(){ return `<button class="card libcard" data-act="tab" data-v="mkh"><span class="libic">${BOOK_SVG}</span><span class="libt"><b>المختصر في تفسير القرآن الكريم</b><small>تفسير مختصر لكل آية، ومقاصد كل سورة · مركز تفسير للدراسات القرآنية</small></span></button>`; }
@@ -3870,7 +3916,7 @@ function vMkhS(){
   return h;
 }
 function vLib(){
-  let h = band() + `<div><h1>المكتبة</h1><p class="muted">كتب مختارة من مصادر موثوقة.</p></div>` + tjCard() + mkhCard();
+  let h = band() + `<div><h1>المكتبة</h1><p class="muted">كتب مختارة من مصادر موثوقة.</p></div>` + tjCard() + mmCard() + mkhCard();
   h += `<button class="card libcard" data-act="tab" data-v="n40"><span class="libic">${LIB_SVG}</span><span class="libt"><b>الأربعون النووية</b><small>اثنان وأربعون حديثًا للإمام النووي، تُقرأ داخل التطبيق ومعها البحث</small></span><span class="tgo">${CHEV}</span></button>`;
   h += `<div class="card"><h3 class="libh">${KAABA_SVG}أحكام الحج والعمرة</h3>
     <p class="muted">كتب تنشرها رئاسة الشؤون الدينية بالمسجد الحرام والمسجد النبوي. يُفتح الكتاب من موقعها الرسمي بالإنترنت، وبعضها يمكن تحميله في جهازك لتقرأه بدون إنترنت.</p>
@@ -4210,7 +4256,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !IN_CLAUDE
 /* The phone keeps the app open in the background, so a new version would only arrive after a full restart.
    When the app comes back to the screen, check a tiny version file and reload if there is a newer version
    (only when nothing is in progress, so no recitation or session is interrupted). */
-const BUILD = 'r182';
+const BUILD = 'r183';
 function checkUpdate(){
   if (sess || REC || !navigator.onLine) return;
   fetch('beta/version.txt?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.text() : '').then(v => { v = v.trim(); if (v && v !== BUILD && !sess && !REC) location.reload(); }).catch(() => {});
@@ -4476,6 +4522,9 @@ app.addEventListener('click', e => {
   if (a === 'rdTf'){ R().tf = !tfOn(); save(); render(); return; }
   if (a === 'rdTfRetry'){ const s = gidToSA(RD.sel)[0]; delete tfErr[tfKind() + s]; render(); return; }
   if (a === 'tfKind'){ R().tfk = v; save(); render(); return; }
+  if (a === 'mmOpen'){ MMS = +v; view = 'mms'; render(); window.scrollTo(0, 0); return; }
+  if (a === 'mmRead'){ openReader(gPage(GBASE[+v - 1] + 1), 'mms'); return; }
+  if (a === 'mmTog'){ sess.mmOn = !sess.mmOn; const y = window.scrollY; render(); window.scrollTo(0, y); return; }
   if (a === 'mkhOpen'){ MKS = +v; view = 'mkhs'; render(); window.scrollTo(0, 0); return; }
   if (a === 'mkhRetry'){ delete tfErr['k' + MKS]; render(); return; }
   if (a === 'rdMean'){ R().mean = !meanOn(); save(); if (meanOn()) loadMeans().catch(() => {}); render(); return; }
