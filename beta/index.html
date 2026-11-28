@@ -1965,11 +1965,11 @@ function render(){
   else if (view === 'setupReview') h = vSetupReview();
   else if (view === 'setupWird') h = vSetupWird();
   else {
-    h = '<main>' + (view === 'home' ? vHome() : view === 'read' ? vRead() : view === 'lib' ? vLib() : view === 'ptset' ? vPtSet() : view === 'adhkar' ? vAdhkar() : view === 'dua' ? vDua() : view === 'khatm' ? vKhatm() : view === 'qibla' ? vQibla() : view === 'n40' ? vN40() : view === 'tj' ? vTj() : view === 'tjl' ? vTjL() : view === 'mkh' ? vMkh() : view === 'mkhs' ? vMkhS() : view === 'mm' ? vMm() : view === 'mms' ? vMmS() : view === 'progress' ? vProgress() : vSettings()) + '</main>';
+    h = '<main>' + (view === 'home' ? vHome() : view === 'read' ? vRead() : view === 'lib' ? vLib() : view === 'ptset' ? vPtSet() : view === 'adhkar' ? vAdhkar() : view === 'dua' ? vDua() : view === 'khatm' ? vKhatm() : view === 'qibla' ? vQibla() : view === 'n40' ? vN40() : view === 'tj' ? vTj() : view === 'tjl' ? vTjL() : view === 'mkh' ? vMkh() : view === 'mkhs' ? vMkhS() : view === 'mm' ? vMm() : view === 'mms' ? vMmS() : view === 'mt' ? vMt() : view === 'mts' ? vMtS() : view === 'progress' ? vProgress() : vSettings()) + '</main>';
     if (AU && AU.ctx === 'voice') h += audBar();
     h += '<nav class="tabs" aria-label="الأقسام"><div class="in">' +
       [['home','اليوم'],['adhkar','الأذكار'],['dua','الأدعية'],['lib','المكتبة'],['progress','تقدّمي']].map(([k, l]) =>
-        `<button data-act="tab" data-v="${k}" ${view === k || (k === 'home' && (view === 'read' || view === 'settings' || view === 'ptset' || view === 'qibla')) || (k === 'lib' && (view === 'n40' || view === 'book' || view === 'tj' || view === 'tjl' || view === 'mkh' || view === 'mkhs' || view === 'mm' || view === 'mms')) || (k === 'dua' && view === 'khatm') ? 'aria-current="page"' : ''}>${l}</button>`).join('') + '</div></nav>';
+        `<button data-act="tab" data-v="${k}" ${view === k || (k === 'home' && (view === 'read' || view === 'settings' || view === 'ptset' || view === 'qibla')) || (k === 'lib' && (view === 'n40' || view === 'book' || view === 'tj' || view === 'tjl' || view === 'mkh' || view === 'mkhs' || view === 'mm' || view === 'mms' || view === 'mt' || view === 'mts')) || (k === 'dua' && view === 'khatm') ? 'aria-current="page"' : ''}>${l}</button>`).join('') + '</div></nav>';
   }
   app.innerHTML = h;
   bandTitle();
@@ -2805,7 +2805,8 @@ function mtDiff(gA, gB){
     return (lo ? '… ' : '') + W.slice(lo, hi).map((w, x) => keep.has(x + lo) ? esc(w) : `<mark>${esc(w)}</mark>`).join(' ') + (hi < W.length ? ' …' : ''); };
   return [show(A, kA), show(B, kB)];
 }
-function mtHtml(ay){
+let mtOpen = null;
+function mtHtml(ay, lib){
   const gs = ay.map(y => saToG(y.s, y.a)), rows = [], reps = new Map();
   gs.forEach(g => { (MTS.m[g] || []).forEach(([o, k]) => rows.push({g, o, k}));
     if (MTS.r[g]){ const t = ayahText(g); if (!reps.has(t)) reps.set(t, MTS.r[g]); } });
@@ -2817,10 +2818,10 @@ function mtHtml(ay){
     let c = 0; while (c < A.length && c < B.length && mskel(expVariants(A[c])[0] || A[c]) === mskel(expVariants(B[c])[0] || B[c])) c++;
     const f = W => W.slice(0, Math.min(W.length, c + 2)).map((w, x) => x >= c ? `<mark>${esc(w)}</mark>` : esc(w)).join(' ') + (W.length > c + 2 ? ' …' : '');
     return [f(A), f(B)]; };
-  let h = `<div class="card mutacard mtcard"><h3>متشابهات هذا المقطع</h3><p class="muted">آيات في مواضع أخرى تشبه آيات هذا المقطع. اضغط على أي سطر لترى الفرق، والكلمات المختلفة ملوّنة.</p>`;
+  let h = `<div class="card mutacard mtcard">${lib ? '' : '<h3>متشابهات هذا المقطع</h3>'}<p class="muted">آيات في مواضع أخرى تشبه آيات ${lib ? 'هذه السورة' : 'هذا المقطع'}. اضغط على أي سطر لترى الفرق، والكلمات المختلفة ملوّنة.</p>`;
   reps.forEach((n, t) => { h += `<div class="mtrep">«${esc(t.split(' ').slice(0, 6).join(' '))}» تتكرر في السورة ${AR(n)} ${n <= 10 ? 'مرات' : 'مرة'}</div>`; });
   rows.forEach(({g, o, k}) => {
-    const v = g + ':' + o, open = sess && sess.mtOpen === v, [, a] = gidToSA(g);
+    const v = g + ':' + o, open = mtOpen === v, [, a] = gidToSA(g);
     const lbl = k === 100 ? 'مطابقة' : k >= 70 ? 'تشبهها كثيرًا' : 'تشترك معها في جملة';
     h += `<div class="mtrow${open ? ' open' : ''}" data-act="mtTog" data-v="${v}"><div class="mth"><b>الآية ${AR(a)}</b><span>تشبه ${nm(o, g)}</span><i class="mtk${k === 100 ? ' same' : k >= 70 ? ' near' : ''}">${lbl}</i><em>${open ? '▴' : '▾'}</em></div>`;
     if (open){ const [x, y] = mtDiff(g, o), [n1, n2] = k === 100 ? nx2(g, o) : [];
@@ -4037,6 +4038,22 @@ function vMmS(){
   return back('mm') + `<div><h1>سورة ${Q[s - 1][0]}</h1></div>` + mmHtml(s) + (BR[s] ? `<button class="btn" data-act="waslGo" data-v="${s}">${MIC_SVG}تمرين الوصل: صِل كل آية بالتي بعدها</button>` : '') + `<button class="btn soft" data-act="mmRead" data-v="${s}">افتح السورة في المصحف</button>
     <div class="rnav">${MM[s - 1] ? `<button class="btn ghost" data-act="mmOpen" data-v="${s - 1}">سورة ${Q[s - 2][0]}</button>` : ''}${MM[s + 1] ? `<button class="btn ghost" data-act="mmOpen" data-v="${s + 1}">سورة ${Q[s][0]}</button>` : ''}</div>`;
 }
+/* فهرس المتشابهات in the library: surah by surah, every ayah that has a similar one elsewhere */
+let MTSS = 2;
+const mtCount = s => { let n = 0; for (let a = 1; a <= Q[s - 1][1].length; a++){ const g = GBASE[s - 1] + a; if (MTS.m[g] || MTS.r[g]) n++; } return n; };
+const SIM_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h11"/><path d="M4 12h8"/><path d="M4 17h11"/><path d="M17 5l3 3-3 3"/><path d="M20 14l-3 3 3 3"/></svg>';
+function mtCard(){ return `<button class="card libcard" data-act="tab" data-v="mt"><span class="libic">${SIM_SVG}</span><span class="libt"><b>المتشابهات</b><small>الآيات التي تشبه آيات أخرى في القرآن، مع الكلمات المختلفة ملوّنة · لكل سورة</small></span></button>`; }
+function vMt(){
+  let h = back('lib') + `<div><h1>المتشابهات</h1><p class="muted">اختر سورة لترى آياتها التي تشبه آيات في مواضع أخرى. تظهر المتشابهات أيضًا مع كل مقطع حفظ، وبعد التسميع في المراجعة.</p></div><div class="card wlist">`;
+  Q.forEach((x, i) => { const n = mtCount(i + 1); if (n) h += `<button class="srow" data-act="mtOpenS" data-v="${i + 1}"><span class="sn">${AR(i + 1)}</span><span class="st"><b>سورة ${x[0]}</b><small>${n === 1 ? 'آية واحدة لها' : n === 2 ? 'آيتان لهما' : AR(n) + (n <= 10 ? ' آيات لها' : ' آية لها')} متشابه</small></span></button>`; });
+  return h + '</div>';
+}
+function vMtS(){
+  const s = MTSS, ay = Q[s - 1][1].map((_, i) => ({s, a: i + 1}));
+  const prev = (() => { for (let x = s - 1; x >= 1; x--) if (mtCount(x)) return x; return 0; })(), next = (() => { for (let x = s + 1; x <= 114; x++) if (mtCount(x)) return x; return 0; })();
+  return back('mt') + `<div><h1>سورة ${Q[s - 1][0]}</h1><p class="muted" style="margin:0">المتشابهات</p></div>` + mtHtml(ay, true)
+    + `<div class="rnav">${prev ? `<button class="btn ghost" data-act="mtOpenS" data-v="${prev}">سورة ${Q[prev - 1][0]}</button>` : ''}${next ? `<button class="btn" data-act="mtOpenS" data-v="${next}">سورة ${Q[next - 1][0]}</button>` : ''}</div>`;
+}
 /* «المختصر في تفسير القرآن الكريم» to read surah by surah, in the library */
 let MKS = 1, mkQ = '';
 function mkhCard(){ return `<button class="card libcard" data-act="tab" data-v="mkh"><span class="libic">${BOOK_SVG}</span><span class="libt"><b>المختصر في تفسير القرآن الكريم</b><small>تفسير مختصر لكل آية، ومقاصد كل سورة · مركز تفسير للدراسات القرآنية</small></span></button>`; }
@@ -4059,7 +4076,7 @@ function vMkhS(){
   return h;
 }
 function vLib(){
-  let h = band() + `<div><h1>المكتبة</h1><p class="muted">كتب مختارة من مصادر موثوقة.</p></div>` + tjCard() + mmCard() + mkhCard();
+  let h = band() + `<div><h1>المكتبة</h1><p class="muted">كتب مختارة من مصادر موثوقة.</p></div>` + tjCard() + mmCard() + mtCard() + mkhCard();
   h += `<button class="card libcard" data-act="tab" data-v="n40"><span class="libic">${LIB_SVG}</span><span class="libt"><b>الأربعون النووية</b><small>اثنان وأربعون حديثًا للإمام النووي، تُقرأ داخل التطبيق ومعها البحث</small></span><span class="tgo">${CHEV}</span></button>`;
   h += `<div class="card"><h3 class="libh">${KAABA_SVG}أحكام الحج والعمرة</h3>
     <p class="muted">كتب تنشرها رئاسة الشؤون الدينية بالمسجد الحرام والمسجد النبوي. يُفتح الكتاب من موقعها الرسمي بالإنترنت، وبعضها يمكن تحميله في جهازك لتقرأه بدون إنترنت.</p>
@@ -4399,7 +4416,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !IN_CLAUDE
 /* The phone keeps the app open in the background, so a new version would only arrive after a full restart.
    When the app comes back to the screen, check a tiny version file and reload if there is a newer version
    (only when nothing is in progress, so no recitation or session is interrupted). */
-const BUILD = 'r191';
+const BUILD = 'r192';
 function checkUpdate(){
   if (sess || REC || !navigator.onLine) return;
   fetch('beta/version.txt?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.text() : '').then(v => { v = v.trim(); if (v && v !== BUILD && !sess && !REC) location.reload(); }).catch(() => {});
@@ -4667,7 +4684,8 @@ app.addEventListener('click', e => {
   if (a === 'tfKind'){ R().tfk = v; save(); render(); return; }
   if (a === 'brTog'){ sess.brOpen = sess.brOpen === v ? null : v; const y = window.scrollY; render(); window.scrollTo(0, y); return; }
   if (a === 'waslGo'){ const q = waslQueue(+v); sess = null; startSession(q); sess.banner = 'تمرين الوصل: ' + countWord(q.length, 'مفصل واحد', 'مفصلان', 'مفاصل', 'مفصلًا') + ' في سورة ' + Q[+v - 1][0] + '. «نسيته» يعيد المفصل نفسه.'; render(); return; }
-  if (a === 'mtTog'){ sess.mtOpen = sess.mtOpen === v ? null : v; const y = window.scrollY; render(); window.scrollTo(0, y); return; }
+  if (a === 'mtOpenS'){ MTSS = +v; mtOpen = null; view = 'mts'; render(); window.scrollTo(0, 0); return; }
+  if (a === 'mtTog'){ mtOpen = mtOpen === v ? null : v; const y = window.scrollY; render(); window.scrollTo(0, y); return; }
   if (a === 'apTog'){ sess.apOpen = sess.apOpen === v ? null : v; const y = window.scrollY; render(); window.scrollTo(0, y); return; }
   if (a === 'mmTest'){ MMT = MMT.s === +v ? {s: 0, open: new Set()} : {s: +v, open: new Set()}; const y = window.scrollY; render(); window.scrollTo(0, y); return; }
   if (a === 'mmRev'){ MMT.open.add(+v); const y = window.scrollY; render(); window.scrollTo(0, y); return; }
