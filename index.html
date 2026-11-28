@@ -349,6 +349,10 @@ select{width:100%;padding:11px;border-radius:10px;border:1px solid var(--line);b
 .card.early{border-color:color-mix(in srgb,var(--warn) 45%,transparent);background:color-mix(in srgb,var(--warn) 7%,var(--surface))}
 .card.early b{color:var(--warn)}
 .card.early p{margin:0}
+.card.phoneng{display:flex;flex-direction:column;gap:8px;border-color:color-mix(in srgb,var(--accent) 35%,transparent);background:color-mix(in srgb,var(--accent) 6%,var(--surface))}
+.card.phoneng b{color:var(--accent)}
+.card.phoneng p{margin:0}
+.card.phoneng .btn{align-self:flex-start}
 .okbanner.retry{background:color-mix(in srgb,var(--warn) 12%,var(--surface));color:var(--warn);border-color:color-mix(in srgb,var(--warn) 35%,transparent)}
 #ptAlert{position:fixed;inset:0;z-index:60;background:rgb(0 0 0 / .45);display:grid;place-items:center;padding:20px}
 #ptAlert .ptbox{background:var(--surface);color:var(--ink);border-radius:20px;padding:24px 20px;max-width:340px;width:100%;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px;box-shadow:0 20px 50px rgb(0 0 0 / .3);font-family:var(--f-ui)}
@@ -834,6 +838,7 @@ const TJS = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/dist/t
    offline and from the home-screen icon. While the reader recites, the voice is cut at each pause (usually an ayah end), each piece
    is written out by the model, and the normal matcher colours the words. The phone's own speech service stays as a fallback. */
 const ENG_DTYPE = 'q8', ENG_MB = 105;
+const ENG_ASK_GAP = 3 * 864e5;   /* after «سمّع بدونه» the offer comes back three days later */
 const ENG = {st: 'checking', mb: 0, err: ''};   // checking | none | dl | ready | bad
 const engFlag = (k, v) => { try { if (v === undefined) return localStorage.getItem('thabbit-eng-' + k); if (v === null) localStorage.removeItem('thabbit-eng-' + k); else localStorage.setItem('thabbit-eng-' + k, v); } catch (e) { return null; } };
 /* The model runs in a background worker, so the screen and the microphone keep working while it writes. */
@@ -2761,6 +2766,7 @@ function vSession(){
       const S3 = sug === 3 ? 'sug' : '', S2 = sug === 2 ? 'sug' : '', S1 = sug === 1 ? 'sug' : '';
       if (sess.usedMic && misses){ if (sess.mutaKey !== sess.spoken.length){ sess.mutaKey = sess.spoken.length; try { sess.muta = mutaFind(tay, sess.starts || []); } catch (e) { sess.muta = null; } }
         if (sess.muta) h += mutaCard(sess.muta); }
+      if (sess.usedMic && sess.engine !== 'model' && (ENG.st === 'none' || ENG.st === 'dl') && !sess.listening) h += `<div class="card phoneng"><b>النتيجة تقريبية</b><p class="muted">سُمّعت هذه المرة بخدمة الجوال، وهي غير مدرّبة على القرآن فقد تخطئ في سماع بعض الكلمات. حمّل محرك القرآن (${AR(ENG_MB)} ميجابايت، مرة واحدة) لنتيجة أدق.</p>${ENG.st === 'dl' ? `<p class="live" id="engmsg">${engProgText()}</p>` : `<button class="btn dlbtn" data-act="engDl">${CLOUD}حمّل محرك القرآن</button>`}</div>`;
       if (sess.usedMic && sess.engine === 'model' && sess.snr != null && sess.snr < NOISY_DB) h += `<div class="card noisy"><b>كان حولك ضجيج عالٍ</b><p class="muted">قد لا يسمع التطبيق كل الكلمات بدقة، فالكلمة المشكوك فيها تظهر برتقالية لا حمراء. للحكم الأدق سمّع في مكان أهدأ، أو قرّب الجوال من فمك.</p></div>`;
       if (sess.usedMic){
         h += `<div class="result"><span class="chip">${AR(okN)} كلمة صحيحة</span>${misses ? `<span class="chip warn" style="color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,transparent)">${AR(misses)} خطأ أو تجاوز (بالأحمر)</span>` : ''}${softs ? `<span class="chip soft">${AR(softs)} لم تُسمع بوضوح</span>` : ''}${hints ? `<span class="chip warn">${AR(hints)} مساعدة</span>` : ''}${unreached ? `<span class="chip warn">${AR(unreached)} لم تُقرأ</span>` : ''}</div>
@@ -2793,7 +2799,7 @@ function engCard(){
 }
 function engAskBox(){
   return `<div class="card engask"><h3>تسميع أدق بمحرك القرآن</h3><p class="muted">نحمّل مرة واحدة فقط محركًا مدرّبًا على تلاوة القرآن (حوالي ${AR(ENG_MB)} ميجابايت). يفهم المدود والأحكام، ويعمل بعد ذلك بدون إنترنت. يُفضَّل أن تكون على شبكة Wi-Fi.</p>
-    <button class="btn" data-act="engGo">حمّل وابدأ</button><button class="btn ghost" data-act="engLater">لاحقًا، سمّع بخدمة الجوال</button></div>`;
+    <button class="btn" data-act="engGo">حمّل الآن</button><button class="btn ghost" data-act="engLater">سمّع بدونه هذه المرة (أقل دقة)</button></div>`;
 }
 function engNote(){
   if (ENG.st === 'dl') return `<p class="live" id="engmsg">${engProgText()}</p>${sess.engWait ? '<p class="muted" style="margin:0;text-align:center">عند انتهاء التحميل اضغط «سمّع بصوتك» وابدأ القراءة.</p>' : ''}${ENG.err ? `<p class="err">${ENG.err}</p>` : ''}`;
@@ -4056,7 +4062,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !IN_CLAUDE
 /* The phone keeps the app open in the background, so a new version would only arrive after a full restart.
    When the app comes back to the screen, check a tiny version file and reload if there is a newer version
    (only when nothing is in progress, so no recitation or session is interrupted). */
-const BUILD = 'r171';
+const BUILD = 'r172';
 function checkUpdate(){
   if (sess || REC || !navigator.onLine) return;
   fetch('version.txt?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.text() : '').then(v => { v = v.trim(); if (v && v !== BUILD && !sess && !REC) location.reload(); }).catch(() => {});
@@ -4201,7 +4207,7 @@ app.addEventListener('click', e => {
     return;
   }
   if (a === 'engGo'){ sess.engAsk = false; sess.engWait = true; engDownload(); render(); return; }
-  if (a === 'engLater'){ sess.engAsk = false; engFlag('later', '1'); render(); return; }
+  if (a === 'engLater'){ sess.engAsk = false; engFlag('later', String(Date.now())); render(); return; }
   if (a === 'engDl'){ engFlag('bad', null); if (ENG.st === 'bad') ENG.st = 'none'; engDownload(); return; }
   if (a === 'engDel'){ if (confirmBox === 'engDel'){ confirmBox = null; engDelete(); } else { confirmBox = 'engDel'; render(); } return; }
   if (a === 'heardAll'){ sess.showAll = !sess.showAll; render(); return; }
@@ -4214,7 +4220,7 @@ app.addEventListener('click', e => {
     if (sess.draining) return;
     if (!sess.listening && dictState === 'idle'){
       /* First recitation without the accurate engine: offer it once (it is what makes recitation reliable). */
-      if (ENG.st === 'none' && engFlag('later') !== '1'){ sess.engAsk = true; render(); return; }
+      if (ENG.st === 'none' && !(Date.now() - Number(engFlag('later') || 0) < ENG_ASK_GAP)){ sess.engAsk = true; render(); return; }
       if (ENG.st === 'dl'){ sess.engWait = true; render(); return; }
       if (useEngine()){ if (!window.MediaRecorder) audioUnlock(); engStart(); return; }
     }
