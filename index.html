@@ -386,6 +386,16 @@ select{width:100%;padding:11px;border-radius:10px;border:1px solid var(--line);b
 @keyframes celSwing{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
 @keyframes celDrop{from{translate:0 -160px}to{translate:0 0}}
 @media (prefers-reduced-motion: reduce){#cel i,#cel .fw,#cel .bs{display:none}#cel .cs,#cel .ct,#cel .ln{animation:none}}
+.fwcard h3{color:var(--bad);margin:0 0 4px}.fwrow{border:1px solid var(--line);border-radius:12px;padding:7px 11px;margin-top:6px;background:var(--surface)}.fwrow b{color:var(--accent);margin-inline-end:8px}.fwrow span{font-size:.88rem;color:var(--muted)}.fwrow p{margin:2px 0 0}
+.fwq{font-family:var(--f-quran);font-size:1.6rem;color:var(--good);font-weight:700}
+.fwq-card small{color:var(--muted)}.fwtext{font-family:var(--f-quran);font-size:1.5rem;line-height:2.2;margin:4px 0 0}
+.fwblank{display:inline-block;min-width:110px;text-align:center;border-bottom:2px dashed var(--accent);color:var(--accent);font-family:var(--f-ui);font-size:1rem}
+.fwans.ok{color:var(--good)}.fwans.bad{color:var(--bad)}
+.fwch{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.fwopt{font-family:var(--f-quran);font-size:1.3rem;line-height:1.9;padding:8px 6px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.fwopt.ok{border-color:var(--good);background:color-mix(in srgb,var(--good) 12%,var(--surface))}.fwopt.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,var(--surface))}.fwopt.dim{opacity:.5}
+.fwmsg{text-align:center;font-weight:700;margin:4px 0 8px}.fwmsg.ok{color:var(--good)}.fwmsg.bad{color:var(--bad)}
+.fwdone b{font-size:1.2rem}.fwcard .btn,.fwdone .btn{margin-top:8px}
 .mtcard .mtrow{border:1px solid var(--line);border-radius:12px;padding:7px 10px;margin-top:6px;cursor:pointer;background:var(--surface)}
 .mtcard .mtrow.open{border-color:color-mix(in srgb,var(--accent) 45%,transparent)}
 .mth{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.mth b{color:var(--accent);font-size:.92rem}.mth span{font-size:.9rem}.mth em{margin-inline-start:auto;font-style:normal;color:var(--muted)}
@@ -1967,11 +1977,11 @@ function render(){
   else if (view === 'setupReview') h = vSetupReview();
   else if (view === 'setupWird') h = vSetupWird();
   else {
-    h = '<main>' + (view === 'home' ? vHome() : view === 'read' ? vRead() : view === 'lib' ? vLib() : view === 'ptset' ? vPtSet() : view === 'adhkar' ? vAdhkar() : view === 'dua' ? vDua() : view === 'khatm' ? vKhatm() : view === 'qibla' ? vQibla() : view === 'n40' ? vN40() : view === 'tj' ? vTj() : view === 'tjl' ? vTjL() : view === 'mkh' ? vMkh() : view === 'mkhs' ? vMkhS() : view === 'mm' ? vMm() : view === 'mms' ? vMmS() : view === 'mt' ? vMt() : view === 'mts' ? vMtS() : view === 'progress' ? vProgress() : vSettings()) + '</main>';
+    h = '<main>' + (view === 'home' ? vHome() : view === 'read' ? vRead() : view === 'lib' ? vLib() : view === 'ptset' ? vPtSet() : view === 'adhkar' ? vAdhkar() : view === 'dua' ? vDua() : view === 'khatm' ? vKhatm() : view === 'qibla' ? vQibla() : view === 'n40' ? vN40() : view === 'tj' ? vTj() : view === 'tjl' ? vTjL() : view === 'mkh' ? vMkh() : view === 'mkhs' ? vMkhS() : view === 'mm' ? vMm() : view === 'mms' ? vMmS() : view === 'mt' ? vMt() : view === 'mts' ? vMtS() : view === 'fw' ? vFw() : view === 'fwt' ? vFwT() : view === 'progress' ? vProgress() : vSettings()) + '</main>';
     if (AU && AU.ctx === 'voice') h += audBar();
     h += '<nav class="tabs" aria-label="الأقسام"><div class="in">' +
       [['home','اليوم'],['adhkar','الأذكار'],['dua','الأدعية'],['lib','المكتبة'],['progress','تقدّمي']].map(([k, l]) =>
-        `<button data-act="tab" data-v="${k}" ${view === k || (k === 'home' && (view === 'read' || view === 'settings' || view === 'ptset' || view === 'qibla')) || (k === 'lib' && (view === 'n40' || view === 'book' || view === 'tj' || view === 'tjl' || view === 'mkh' || view === 'mkhs' || view === 'mm' || view === 'mms' || view === 'mt' || view === 'mts')) || (k === 'dua' && view === 'khatm') ? 'aria-current="page"' : ''}>${l}</button>`).join('') + '</div></nav>';
+        `<button data-act="tab" data-v="${k}" ${view === k || (k === 'home' && (view === 'read' || view === 'settings' || view === 'ptset' || view === 'qibla')) || (k === 'lib' && (view === 'n40' || view === 'book' || view === 'tj' || view === 'tjl' || view === 'mkh' || view === 'mkhs' || view === 'mm' || view === 'mms' || view === 'mt' || view === 'mts' || view === 'fw' || view === 'fwt')) || (k === 'dua' && view === 'khatm') ? 'aria-current="page"' : ''}>${l}</button>`).join('') + '</div></nav>';
   }
   app.innerHTML = h;
   bandTitle();
@@ -2835,6 +2845,69 @@ function mtHtml(ay, lib){
   });
   return h + '</div>';
 }
+/* ---------- خواتيم الآيات ----------
+   Many ayat end with names of Allah («العزيز الحكيم», «غفور رحيم») and a hafiz often swaps one ending for another.
+   FW.k: gid -> k*100 + shape (k = how many words make the ending; shape = same form, for fair choices), FW.e: endings of each shape, commonest first. */
+const FW = {"k":{"36":106,"39":202,"44":202,"56":106,"61":202,"134":202,"135":202,"136":202,"144":202,"150":207,"167":202,"170":101,"180":207,"188":207,"189":207,"199":207,"206":207,"216":207,"225":207,"227":207,"231":207,"232":207,"233":207,"234":207,"235":207,"242":207,"247":207,"251":207,"262":202,"263":207,"267":207,"270":207,"274":207,"299":202,"301":101,"311":202,"319":106,"324":207,"327":207,"328":202,"355":202,"382":207,"414":207,"419":200,"422":207,"448":207,"495":103,"504":204,"505":207,"509":204,"510":204,"516":204,"517":204,"518":207,"519":207,"527":204,"528":204,"549":204,"551":204,"557":204,"585":204,"589":204,"593":204,"597":204,"599":204,"603":204,"604":204,"622":204,"624":204,"627":204,"641":204,"645":204,"651":204,"658":204,"663":204,"672":207,"703":207,"707":207,"708":207,"743":207,"745":202,"767":207,"770":207,"787":202,"789":199,"802":202,"804":199,"806":106,"807":202,"843":207,"862":202,"872":207,"885":200,"890":106,"892":202,"904":202,"917":207,"928":207,"934":207,"954":299,"1095":106,"1107":207,"1121":207,"1154":207,"1164":106,"1170":207,"1177":207,"1202":207,"1209":207,"1213":207,"1221":202,"1223":207,"1227":207,"1229":207,"1230":207,"1231":207,"1240":207,"1250":207,"1262":207,"1263":207,"1275":207,"1295":207,"1306":207,"1307":101,"1326":207,"1332":207,"1333":207,"1334":207,"1337":207,"1338":207,"1339":202,"1341":207,"1345":207,"1346":101,"1352":207,"1353":202,"1363":207,"1364":199,"1379":199,"1428":101,"1429":202,"1471":202,"1474":205,"1477":106,"1514":207,"1530":106,"1534":207,"1539":202,"1546":207,"1563":207,"1566":106,"1584":106,"1585":106,"1602":207,"1624":106,"1630":202,"1646":106,"1649":207,"1651":207,"1679":202,"1694":202,"1696":202,"1751":200,"1754":202,"1756":106,"1758":207,"1786":207,"1827":207,"1851":202,"1888":101,"1908":207,"1919":207,"1948":207,"1961":202,"1971":207,"2011":207,"2016":207,"2020":207,"2030":202,"2032":103,"2046":204,"2054":103,"2059":204,"2073":204,"2080":103,"2095":103,"2116":103,"2125":204,"2383":103,"2487":202,"2596":106,"2601":106,"2635":207,"2647":207,"2654":207,"2656":207,"2657":202,"2658":207,"2659":202,"2660":207,"2669":207,"2670":207,"2789":199,"2796":207,"2801":207,"2806":106,"2809":207,"2811":207,"2812":207,"2813":207,"2824":207,"2849":207,"2850":207,"2851":207,"2853":207,"2861":204,"2875":103,"2909":103,"2925":204,"2941":202,"3000":202,"3036":202,"3054":202,"3072":202,"3091":202,"3107":202,"3121":199,"3123":202,"3149":200,"3152":202,"3165":205,"3168":202,"3170":207,"3185":199,"3189":199,"3199":207,"3237":202,"3268":202,"3331":199,"3345":202,"3366":202,"3382":202,"3400":202,"3414":202,"3436":202,"3459":106,"3463":202,"3478":202,"3481":207,"3485":207,"3495":202,"3496":207,"3497":207,"3499":202,"3503":299,"3509":202,"3534":204,"3538":204,"3557":204,"3558":204,"3567":204,"3583":204,"3584":204,"3592":204,"3606":299,"3607":202,"3608":202,"3612":200,"3627":106,"3629":202,"3632":202,"3633":202,"3653":106,"3656":207,"3662":202,"3675":202,"3688":207,"3690":207,"3691":207,"3692":101,"3694":207,"3701":204,"3704":204,"3710":200,"3743":200,"3784":106,"3786":101,"3979":200,"4005":101,"4037":106,"4059":200,"4062":101,"4071":199,"4111":202,"4135":200,"4141":202,"4142":101,"4145":200,"4153":202,"4189":202,"4230":200,"4250":205,"4254":202,"4257":106,"4258":106,"4259":106,"4260":205,"4271":106,"4275":202,"4276":202,"4277":202,"4281":106,"4283":202,"4284":106,"4291":202,"4294":101,"4295":207,"4299":207,"4300":101,"4301":106,"4322":207,"4323":207,"4329":207,"4334":202,"4409":202,"4420":202,"4456":202,"4463":202,"4471":101,"4475":200,"4510":202,"4512":200,"4518":202,"4543":106,"4587":204,"4590":204,"4597":204,"4602":204,"4613":207,"4617":207,"4620":207,"4624":207,"4625":207,"4626":207,"4667":106,"4705":202,"4733":101,"4763":101,"5053":199,"5055":106,"5056":106,"5075":199,"5076":202,"5077":106,"5078":106,"5084":207,"5087":101,"5099":202,"5100":207,"5103":207,"5105":207,"5116":207,"5125":207,"5127":202,"5136":207,"5148":101,"5150":202,"5155":202,"5156":202,"5157":207,"5160":207,"5162":207,"5164":202,"5178":200,"5180":202,"5200":106,"5205":207,"5213":207,"5216":207,"5217":202,"5230":207,"5231":202,"5232":202,"5237":106,"5242":106,"5243":202,"5253":106,"5255":202,"5260":106,"5275":199,"5356":199,"5363":199,"5375":199,"5429":103,"5495":299,"5593":204,"5621":204,"5819":199,"5899":103,"5917":200,"5923":202,"5930":106,"6153":106,"6157":199,"6216":199},"e":[["ٱلۡعَزِيزِ ٱلۡحَكِيمِ","ٱلۡعَزِيزِ ٱلۡعَلِيمِ","ٱلۡعَزِيزِ ٱلۡحَمِيدِ","ٱلۡعَزِيزِ ٱلرَّحِيمِ","ٱلۡعَزِيزِ ٱلۡوَهَّابِ","ٱلۡعَلِيِّ ٱلۡكَبِيرِ"],["ٱلۡعَظِيمُ","ٱلرَّحِيمُ","ٱلۡوَهَّابُ","ٱلۡعَلِيمُ","ٱلۡكَبِيرُ","ٱلۡقَهَّارُ","ٱلۡحَمِيدُ","ٱلۡمَتِينُ"],["ٱلۡعَزِيزُ ٱلۡحَكِيمُ","ٱلسَّمِيعُ ٱلۡعَلِيمُ","ٱلۡعَزِيزُ ٱلرَّحِيمُ","ٱلۡغَفُورُ ٱلرَّحِيمُ","ٱلتَّوَّابُ ٱلرَّحِيمُ","ٱلۡغَنِيُّ ٱلۡحَمِيدُ","ٱلۡعَلِيمُ ٱلۡحَكِيمُ","ٱلسَّمِيعُ ٱلۡبَصِيرُ","ٱلۡحَكِيمُ ٱلۡخَبِيرُ","ٱلۡعَلِيُّ ٱلۡكَبِيرُ"],["بَصِيرٗا","كَبِيرٗا","شَكُورٗا","غَفُورٗا","قَرِيبٗا","رَحِيمٗا","قَدِيرٗا","غَفَّارٗا"],["غَفُورٗا رَّحِيمٗا","عَلِيمًا حَكِيمٗا","عَزِيزًا حَكِيمٗا","سَمِيعَۢا بَصِيرٗا","خَبِيرَۢا بَصِيرٗا","تَوَّابٗا رَّحِيمًا","حَلِيمًا غَفُورٗا","عَلِيّٗا كَبِيرٗا","عَلِيمًا خَبِيرٗا","غَنِيًّا حَمِيدٗا"],["حَكِيمٍ خَبِيرٍ","حَكِيمٍ عَلِيمٍ","غَفُورٖ رَّحِيمٖ","حَكِيمٍ حَمِيدٖ"],["قَدِيرٞ","عَظِيمٞ","عَلِيمٞ","بَصِيرٞ","شَهِيدٞ","كَرِيمٞ","حَفِيظٞ","رَقِيبٞ","خَبِيرٞ","عَزِيزٞ"],["غَفُورٞ رَّحِيمٌ","سَمِيعٌ عَلِيمٞ","عَلِيمٌ حَكِيمٞ","عَزِيزٌ حَكِيمٌ","لَغَفُورٞ رَّحِيمٞ","لَرَءُوفٞ رَّحِيمٞ","غَفُورٌ حَلِيمٞ","حَكِيمٌ عَلِيمٞ","رَءُوفٞ رَّحِيمٞ","سَمِيعُۢ بَصِيرٞ"]]};
+/* the app font has no open-tanween glyphs: show them as ordinary tanween */
+const qd = t => t.replace(/\u0657/g, '\u064B').replace(/\u065E/g, '\u064C').replace(/\u0656/g, '\u064D');
+const fwBare = t => t.replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '');
+const fwK = g => FW.k[g] ? Math.floor(FW.k[g] / 100) : 0;
+function fwEnd(g){ const k = fwK(g); return k ? qd(ayahText(g)).split(' ').slice(-k).join(' ') : ''; }
+/* four endings of the same form: the right one and three that are commonly confused with it, in an order fixed per ayah */
+function fwChoices(g){
+  const sh = FW.k[g] % 100, right = fwEnd(g); if (sh === 99) return null;
+  const pool = FW.e[sh].map(qd).filter(x => fwBare(x) !== fwBare(right)).slice(0, 6); if (pool.length < 3) return null;
+  let r = g * 9301 + 49297; const rnd = () => (r = (r * 9301 + 49297) % 233280) / 233280;
+  const pick = []; while (pick.length < 3){ const x = pool[Math.floor(rnd() * pool.length)]; if (!pick.includes(x)) pick.push(x); }
+  const all = pick.concat(right); for (let i = all.length - 1; i > 0; i--){ const j = Math.floor(rnd() * (i + 1)); [all[i], all[j]] = [all[j], all[i]]; }
+  return all;
+}
+function fwMark(g, wrong){ S.fw = S.fw || {}; if (wrong) S.fw[g] = (S.fw[g] || 0) + 1; else if (S.fw[g]){ if (--S.fw[g] <= 0) delete S.fw[g]; } save(); }
+/* after reciting: a wrong ending gets its own card, with what was heard and the right ending */
+function fwCard(tay, starts){
+  const out = [];
+  tay.forEach((x, xi) => { const g = saToG(x.s, x.a), k = fwK(g); if (!k) return;
+    const n = x.txt.split(' ').length, i0 = starts[xi] + n - k, idx = [...Array(k).keys()].map(j => i0 + j);
+    if (!idx.some(i => sess.ws[i] === 'miss')) return;
+    const body = [...Array(n - k).keys()].map(j => starts[xi] + j), okN = body.filter(i => sess.ws[i] === 'ok' || sess.ws[i] === 'soft').length;
+    if (body.length && okN / body.length < .6) return;   /* the whole ayah went wrong: not an ending slip */
+    const heard = idx.map(i => sess.heard && sess.heard[i]).filter(Boolean).join(' ');
+    out.push({g, a: x.a, s: x.s, heard}); });
+  if (!out.length) return '';
+  if (sess.fwRec !== sess.pos){ sess.fwRec = sess.pos; out.forEach(o => fwMark(o.g, true)); }
+  return `<div class="card fwcard"><h3>خطأ في خاتمة الآية</h3>` + out.map(o => `<div class="fwrow"><b>الآية ${AR(o.a)}</b>${o.heard ? `<span>سمع التطبيق: «${esc(o.heard)}»</span>` : ''}<p>الصحيح: <span class="fwq">${fwEnd(o.g)}</span></p></div>`).join('')
+    + `<p class="muted">الخواتيم المتشابهة من أكثر أخطاء الحفّاظ. حُفظت هذه الآية في «خواتيمك الضعيفة» لتعود إليك في التمرين.</p><button class="btn soft" data-act="fwGo" data-v="${out[0].s}">${FW_SVG}تمرين خواتيم سورة ${Q[out[0].s - 1][0]}</button></div>`;
+}
+/* تمرين الخواتيم: the ayah without its ending, and four endings to choose from */
+const FW_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h10"/><path d="M4 12h7"/><path d="M4 18h5"/><rect x="14" y="10" width="7" height="10" rx="2"/><path d="M16.5 15l1.2 1.2 2-2.4"/></svg>';
+let FWT = null;
+const fwList = s => { const out = []; for (let a = 1; a <= Q[s - 1][1].length; a++){ const g = GBASE[s - 1] + a; if (FW.k[g] && FW.k[g] % 100 !== 99) out.push(g); } return out; };
+function fwStart(gs, title){ FWT = {gs, i: 0, pick: null, ok: 0, wrong: [], title}; view = 'fwt'; }
+function fwCardLib(){ return `<button class="card libcard" data-act="tab" data-v="fw"><span class="libic">${FW_SVG}</span><span class="libt"><b>تمرين الخواتيم</b><small>اختر خاتمة الآية الصحيحة من بين خواتيم متشابهة، مثل «العزيز الحكيم» و«السميع العليم»</small></span></button>`; }
+function vFw(){
+  const weak = Object.keys(S.fw || {}).map(Number).filter(g => FW.k[g] && FW.k[g] % 100 !== 99);
+  let h = back('lib') + `<div><h1>تمرين الخواتيم</h1><p class="muted">كثير من الآيات تُختم بأسماء الله الحسنى، ويخلط الحافظ بين خاتمة وأخرى. اختر سورة، وستظهر لك كل آية بلا خاتمتها، فاختر الخاتمة الصحيحة.</p></div>`;
+  if (weak.length) h += `<div class="card"><h3>خواتيمك الضعيفة</h3><p class="muted">${weak.length === 1 ? 'آية واحدة أخطأت' : weak.length === 2 ? 'آيتان أخطأت' : AR(weak.length) + (weak.length <= 10 ? ' آيات' : ' آية') + ' أخطأت'} في خاتمتها في التسميع أو التمرين.</p><button class="btn" data-act="fwWeak">${FW_SVG}تدرّب عليها</button></div>`;
+  h += '<div class="card wlist">';
+  Q.forEach((x, i) => { const n = fwList(i + 1).length; if (n >= 2) h += `<button class="srow" data-act="fwGo" data-v="${i + 1}"><span class="sn">${AR(i + 1)}</span><span class="st"><b>سورة ${x[0]}</b><small>${AR(n)} ${n <= 10 ? 'آيات' : 'آية'} تُختم بأسماء الله</small></span></button>`; });
+  return h + '</div>';
+}
+function vFwT(){
+  const T = FWT; if (!T) return vFw();
+  if (T.i >= T.gs.length){
+    return back('fw') + `<div><h1>${esc(T.title)}</h1></div><div class="card fwdone"><b>أصبت ${AR(T.ok)} من ${AR(T.gs.length)}</b><p class="muted">${T.wrong.length ? 'الآيات التي أخطأت فيها حُفظت في «خواتيمك الضعيفة».' : 'ما شاء الله، كل الخواتيم صحيحة.'}</p>
+      ${T.wrong.length ? `<button class="btn" data-act="fwRedo">أعد الآيات التي أخطأت فيها (${AR(T.wrong.length)})</button>` : ''}<button class="btn ghost" data-act="tab" data-v="fw">رجوع</button></div>`;
+  }
+  const g = T.gs[T.i], [s, a] = gidToSA(g), k = fwK(g), ws = qd(ayahText(g)).split(' '), ch = fwChoices(g), right = fwEnd(g);
+  let h = back('fw') + `<div><h1>${esc(T.title)}</h1><p class="muted" style="margin:0">${AR(T.i + 1)} من ${AR(T.gs.length)}</p></div>`;
+  h += `<div class="card fwq-card"><small>سورة ${Q[s - 1][0]} · الآية ${AR(a)}</small><p class="fwtext">${ws.slice(0, -k).join(' ')} ${T.pick == null ? '<span class="fwblank">؟</span>' : `<span class="fwans ${fwBare(T.pick) === fwBare(right) ? 'ok' : 'bad'}">${right}</span>`}</p></div><div class="fwch">`;
+  ch.forEach(x => { const st = T.pick == null ? '' : fwBare(x) === fwBare(right) ? ' ok' : x === T.pick ? ' bad' : ' dim';
+    h += `<button class="fwopt${st}" data-act="fwPick" data-v="${esc(x)}" ${T.pick != null ? 'disabled' : ''}>${x}</button>`; });
+  h += '</div>';
+  if (T.pick != null) h += `<p class="fwmsg ${fwBare(T.pick) === fwBare(right) ? 'ok' : 'bad'}">${fwBare(T.pick) === fwBare(right) ? 'أحسنت' : 'الصحيح: ' + right}</p><button class="btn" data-act="fwNext">${T.i + 1 < T.gs.length ? 'التالية' : 'النتيجة'}</button>`;
+  return h;
+}
 /* the two ayat with the words that differ marked */
 function mutaCard(m){
   const words = g => ayahText(g).split(' '), A = words(m.at), B = words(m.from);
@@ -2952,6 +3025,7 @@ function vSession(){
       } else {
         h += `<div class="grade${sess.draining && sess.usedMic ? ' wait' : ''}"><button class="g3 ${S3}" data-act="grev" data-v="3">ثابت<small>بلا أخطاء</small></button><button class="g2 ${S2}" data-act="grev" data-v="2">بتردد<small>أخطاء قليلة</small></button><button class="g1 ${S1}" data-act="grev" data-v="1">نسيته<small>سنعيده قريبًا</small></button></div>`;
       }
+      if (sess.usedMic && misses && !t.wasl && !sess.draining) h += fwCard(tay, sess.starts || []);
       if (!sess.cum && !t.wasl && !sess.draining) h += mtHtml(tay);   /* after reciting, the text is shown: now the similar ayat can be studied */
     }
   }
@@ -4081,7 +4155,7 @@ function vMkhS(){
   return h;
 }
 function vLib(){
-  let h = band() + `<div><h1>المكتبة</h1><p class="muted">كتب مختارة من مصادر موثوقة.</p></div>` + tjCard() + mmCard() + mtCard() + mkhCard();
+  let h = band() + `<div><h1>المكتبة</h1><p class="muted">كتب مختارة من مصادر موثوقة.</p></div>` + tjCard() + mmCard() + mtCard() + fwCardLib() + mkhCard();
   h += `<button class="card libcard" data-act="tab" data-v="n40"><span class="libic">${LIB_SVG}</span><span class="libt"><b>الأربعون النووية</b><small>اثنان وأربعون حديثًا للإمام النووي، تُقرأ داخل التطبيق ومعها البحث</small></span><span class="tgo">${CHEV}</span></button>`;
   h += `<div class="card"><h3 class="libh">${KAABA_SVG}أحكام الحج والعمرة</h3>
     <p class="muted">كتب تنشرها رئاسة الشؤون الدينية بالمسجد الحرام والمسجد النبوي. يُفتح الكتاب من موقعها الرسمي بالإنترنت، وبعضها يمكن تحميله في جهازك لتقرأه بدون إنترنت.</p>
@@ -4421,7 +4495,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !IN_CLAUDE
 /* The phone keeps the app open in the background, so a new version would only arrive after a full restart.
    When the app comes back to the screen, check a tiny version file and reload if there is a newer version
    (only when nothing is in progress, so no recitation or session is interrupted). */
-const BUILD = 'r195';
+const BUILD = 'r196';
 function checkUpdate(){
   if (sess || REC || !navigator.onLine) return;
   fetch('version.txt?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.text() : '').then(v => { v = v.trim(); if (v && v !== BUILD && !sess && !REC) location.reload(); }).catch(() => {});
@@ -4689,6 +4763,11 @@ app.addEventListener('click', e => {
   if (a === 'tfKind'){ R().tfk = v; save(); render(); return; }
   if (a === 'brTog'){ sess.brOpen = sess.brOpen === v ? null : v; const y = window.scrollY; render(); window.scrollTo(0, y); return; }
   if (a === 'waslGo'){ const q = waslQueue(+v); sess = null; startSession(q); sess.banner = 'تمرين الوصل: ' + countWord(q.length, 'مفصل واحد', 'مفصلان', 'مفاصل', 'مفصلًا') + ' في سورة ' + Q[+v - 1][0] + '. «نسيته» يعيد المفصل نفسه.'; render(); return; }
+  if (a === 'fwGo'){ fwStart(fwList(+v), 'تمرين خواتيم سورة ' + Q[+v - 1][0]); render(); window.scrollTo(0, 0); return; }
+  if (a === 'fwWeak'){ fwStart(Object.keys(S.fw || {}).map(Number).filter(g => FW.k[g] && FW.k[g] % 100 !== 99).sort((x, y) => x - y), 'خواتيمك الضعيفة'); render(); window.scrollTo(0, 0); return; }
+  if (a === 'fwPick'){ if (FWT && FWT.pick == null){ const g = FWT.gs[FWT.i], ok = fwBare(v) === fwBare(fwEnd(g)); FWT.pick = v; if (ok) FWT.ok++; else FWT.wrong.push(g); fwMark(g, !ok); } const y = window.scrollY; render(); window.scrollTo(0, y); return; }
+  if (a === 'fwNext'){ if (FWT){ FWT.i++; FWT.pick = null; } render(); window.scrollTo(0, 0); return; }
+  if (a === 'fwRedo'){ if (FWT) fwStart(FWT.wrong.slice(), FWT.title); render(); window.scrollTo(0, 0); return; }
   if (a === 'mtOpenS'){ MTSS = +v; mtOpen = null; view = 'mts'; render(); window.scrollTo(0, 0); return; }
   if (a === 'mtTog'){ mtOpen = mtOpen === v ? null : v; const y = window.scrollY; render(); window.scrollTo(0, y); return; }
   if (a === 'apTog'){ sess.apOpen = sess.apOpen === v ? null : v; const y = window.scrollY; render(); window.scrollTo(0, y); return; }
