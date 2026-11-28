@@ -1576,6 +1576,11 @@ function processSpoken(flush){
     /* the phrase around this point said twice, cut at another word («وأوفوا بعهدي وأوفوا بعهدي أوف»): a repeat, not a correction */
     const repRound = run.length && [...Array(30).keys()].some(L => { const b = q - L + 1; if (L < 2 || b < 0) return false; for (let off = 0; off < L; off++) if (run.every((w, t2) => same(E[b + (off + t2) % L], w))) return true; return false; });
     if (repRound) continue;
+    /* the passage just read said again with the recognizer garbling part of it (a class repeating after the teacher,
+       «اكرمن فان الانسان اذا ما ابتلاه» for «أكرمن فأما الإنسان إذا ما ابتلاه»): most of its words are the text around here */
+    { let hit = 0; const lo = Math.max(0, q - 30), hi = Math.min(n, q + 1);
+      run.forEach(w => { for (let z = lo; z < hi; z++) if (same(E[z], w) || soundAlike(E[z], w)){ hit++; break; } });
+      if (run.length && hit >= Math.ceil(run.length * (run.length >= 3 ? 0.6 : 0.5))) continue; }
     /* one or two odd words right where the recording was cut: the edge of a piece written twice or garbled, not the reader correcting himself */
     if (run.length <= 2 && Lo[q] != null && Hi[q] != null){ let cut = false; for (let jj = Lo[q]; jj <= Hi[q]; jj++) if (pc.has(jj)) cut = true; if (cut) continue; }
     if (run.length && !repHere && !reRead(run, q)){ let t = 0; while (t < run.length && E[q + t] && q + t < bi && same(E[q + t], run[t])) t++;   // "وما يعلمون" before "وما يشعرون": the changed word is يشعرون
@@ -4022,7 +4027,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !IN_CLAUDE
 /* The phone keeps the app open in the background, so a new version would only arrive after a full restart.
    When the app comes back to the screen, check a tiny version file and reload if there is a newer version
    (only when nothing is in progress, so no recitation or session is interrupted). */
-const BUILD = 'r168';
+const BUILD = 'r169';
 function checkUpdate(){
   if (sess || REC || !navigator.onLine) return;
   fetch('version.txt?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.text() : '').then(v => { v = v.trim(); if (v && v !== BUILD && !sess && !REC) location.reload(); }).catch(() => {});
