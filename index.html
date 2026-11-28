@@ -205,10 +205,11 @@ select{width:100%;padding:11px;border-radius:10px;border:1px solid var(--line);b
 .reader.hasau .rsheet{bottom:136px}
 .reader.hasau .mframe{padding-bottom:72px}
 .mw.pl{background-color:color-mix(in srgb,var(--accent) 16%,transparent)}
-.aurow{display:flex;gap:8px;align-items:center;margin:10px 0 4px}
+.aurow{display:flex;gap:6px;align-items:center;margin:8px 0 2px}
 .aurow .btn{flex:1;width:auto;margin:0;display:flex;align-items:center;justify-content:center;gap:8px}
 .aurow .btn svg{width:20px;height:20px}
-.aurow .repb{flex:none;min-width:84px}
+.aurow .repb{flex:none;min-width:70px;padding-inline:8px}
+.aurec{flex:0 1 34%;min-width:0}.aurec select{width:100%;font-size:.8rem;padding:8px 4px}
 .aunote{display:block;text-align:center;color:var(--muted);font-size:.8rem;margin-bottom:6px}
 .aunote button{all:unset;cursor:pointer;color:var(--accent);text-decoration:underline;text-underline-offset:3px}
 .recsel{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);max-width:180px}
@@ -226,18 +227,18 @@ select{width:100%;padding:11px;border-radius:10px;border:1px solid var(--line);b
 .mmc{align-self:center;text-align:center;background:var(--accent);color:#fff;border-radius:22px;padding:12px 18px;max-width:92%;box-shadow:0 6px 18px rgb(0 0 0 / .12);position:relative;z-index:1}
 .mmc b{display:block;font-family:var(--f-quran);font-size:1.5rem;line-height:1.5;font-weight:400}.mmc small{display:block;font-size:.88rem;line-height:1.7;opacity:.95}
 .mmway{position:relative;margin-top:10px;padding:4px 0}
-.brg{margin:4px 0 8px;border:1.5px dashed color-mix(in srgb,var(--accent) 45%,transparent);border-radius:14px;padding:8px 12px;background:var(--surface)}
+.brg{margin:6px 0 4px;border:1.5px dashed color-mix(in srgb,var(--accent) 45%,transparent);border-radius:14px;padding:6px 10px;background:var(--surface);cursor:pointer}
 .brg-t{display:flex;align-items:center;gap:8px;color:var(--accent);font-size:.92rem;font-weight:600}.brg-t svg{width:20px;height:20px;flex:none}
-.brg-i{margin-top:6px;opacity:.85}.brg-i svg{width:28px!important;height:28px!important}
-.brg-b{display:block;margin:6px auto 0;font-size:.85rem}.brg-w{font-family:var(--f-quran);font-size:1.25rem;font-weight:400;color:var(--ink)}
+.brg-i{margin-inline-start:auto;display:flex;gap:4px;font-style:normal;opacity:.85}.brg-i svg{width:22px!important;height:22px!important}
+.brg-b{display:block;text-align:center;color:var(--muted);font-size:.78rem}.brg-w{font-family:var(--f-quran);font-size:1.25rem;font-weight:400;color:var(--ink)}
 .wsl{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:6px 0}.wsl small{color:var(--muted)}.wsl>p{font-family:var(--f-quran);font-size:1.5rem;line-height:2;margin:2px 0 6px}
-.apics{display:flex;flex-direction:column;gap:8px;margin:8px 0}
-.apic{background:color-mix(in srgb,var(--accent) 7%,var(--surface));border:1px solid color-mix(in srgb,var(--accent) 25%,transparent);border-radius:14px;padding:10px 12px;cursor:pointer}
-.apic-i{display:flex;justify-content:center;gap:14px;flex-wrap:wrap}
+.apics{display:flex;flex-direction:column;gap:6px;margin:6px 0 0}
+.apic{background:color-mix(in srgb,var(--accent) 7%,var(--surface));border:1px solid color-mix(in srgb,var(--accent) 25%,transparent);border-radius:14px;padding:7px 10px;cursor:pointer}
+.apic-i{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
 .apic-i span{display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--accent);min-width:70px;text-align:center}
-.apic-i svg{width:36px;height:36px}.apic-i small{font-size:.78rem;color:var(--ink);line-height:1.4}
-.apic-g{margin:8px 0 0;font-size:.95rem;line-height:1.8;text-align:center}
-.apic-m{display:block;text-align:center;color:var(--muted);font-size:.75rem}
+.apic-i svg{width:28px;height:28px}.apic-i small{font-size:.74rem;color:var(--ink);line-height:1.35}
+.apic-g{margin:4px 0 0;font-size:.9rem;line-height:1.7;text-align:center}
+.apic-m{color:var(--accent);font-size:.75rem;white-space:nowrap}
 .apic-t{margin:8px 0 0;padding-top:8px;border-top:1px dashed var(--line);font-size:.92rem;line-height:1.9}.apic-t small{color:var(--muted);font-size:.72rem}
 .mmtest{display:block;margin:12px auto 0;border:1px dashed var(--accent);background:transparent;color:var(--accent);border-radius:999px;padding:5px 14px;font:inherit;font-size:.88rem;cursor:pointer}.mmtest[aria-pressed="true"]{background:var(--accent);color:#fff;border-style:solid}
 .mmst.hid{cursor:pointer}.mmst.hid .mmcard{border-style:dashed}.mmq{color:var(--muted);font-weight:400!important;font-size:.9rem!important}
@@ -254,7 +255,8 @@ select{width:100%;padding:11px;border-radius:10px;border:1px solid var(--line);b
 .mmp{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}.mmp span{font-family:var(--f-quran);font-size:1.05rem;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:0 10px;line-height:1.9}
 .mmp i{font-style:normal;font-family:var(--f-ui);font-size:.72rem;color:var(--muted);margin-inline-end:6px}
 .mmst.c0{--c:#0d6a60}.mmst.c1{--c:#b5771c}.mmst.c2{--c:#2f6fb0}.mmst.c3{--c:#8a4fb0}.mmst.c4{--c:#b4413a}.mmst.c5{--c:#2c8a4b}
-.mmtog{display:flex;align-items:center;gap:8px;margin:4px auto 8px;border:1px solid var(--accent);background:var(--surface);color:var(--accent);border-radius:999px;padding:6px 14px;font:inherit;font-size:.9rem;cursor:pointer}.mmtog svg{width:18px;height:18px}
+.rdbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 0 6px}.rdbar .dots{margin:0}.rdhint{margin:0 0 4px;font-size:.85rem}
+.mmtog{display:flex;align-items:center;gap:6px;margin:0 0 0 auto;border:1px solid var(--accent);background:var(--surface);color:var(--accent);border-radius:999px;padding:6px 14px;font:inherit;font-size:.9rem;cursor:pointer}.mmtog svg{width:18px;height:18px}
 .tjrow .sn.ok{background:var(--good);color:#fff}
 .tjpart p{margin:0 0 6px;line-height:1.9}
 .tjlet{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px}.tjlet span{min-width:38px;height:38px;padding:0 8px;display:grid;place-items:center;border-radius:10px;background:var(--accent-soft);color:var(--accent);font-family:var(--f-quran);font-size:1.35rem}
@@ -2799,22 +2801,21 @@ function vSession(){
     const ukey = y => y.s + ':' + y.a, key = ukey(x), r = sess.reps[key] || 0, full = r >= R0;
     const allDone = U.every(v => (sess.reps[ukey(ay[v.s])] || 0) >= R0), one = many ? 'الآيات' : 'الآية';
     h = h.replace('<span class="chip">' + kind + '</span>', `<span class="kindtxt">${kind} · ${many || x.s !== ay[ay.length - 1].s || x.s !== ay[0].s ? spanName(ay, u.s, u.e) : 'الآية ' + AR(u.s + 1) + ' من ' + AR(ay.length)}</span>`);
-    if (!many) h += `<p class="muted">اقرأ ${many ? (spanName(ay, u.s, u.e).startsWith('سورة') ? 'السورة كاملة' : 'هذه الآيات معًا') : 'الآية'} بصوت مسموع، واضغط الزر الكبير بعد كل مرة. عند ${AR(R0)} ${R0 >= 3 && R0 <= 10 ? 'مرات' : 'مرة'} ${ri === 0 && U.length > 1 ? 'ستنتقل لما بعدها تلقائيًا.' : U.length > 1 ? `ستُسمّع ${spanName(ay, 0, u.e)} معًا مرة واحدة.` : 'ستنتقل للتسميع.'}</p>`;
+    if (!many && ri === 0) h += `<p class="muted rdhint">اقرأ الآية بصوت مسموع، واضغط العدّاد بعد كل مرة (${AR(R0)} ${R0 >= 3 && R0 <= 10 ? 'مرات' : 'مرة'}).</p>`;
     { const s0 = ay[0].s, same = ay.every(y => y.s === s0);
-      if (MM[s0]) h += `<button class="mmtog" data-act="mmTog" aria-expanded="${!!sess.mmOn}">${MAP_SVG}${sess.mmOn ? 'إخفاء الخريطة الذهنية' : 'الخريطة الذهنية للسورة'}</button>` + (sess.mmOn ? mmHtml(s0, ay[0].a, same ? ay[ay.length - 1].a : 999) : ''); }
-    if (U.length > 1) h += `<div class="dots" aria-hidden="true">${U.map((v, vi) => `<i class="${(sess.reps[ukey(ay[v.s])] || 0) >= R0 ? 'ok' : vi === ri ? 'on' : ''}"></i>`).join('')}</div>`;
+      const dots = U.length > 1 ? `<div class="dots" aria-hidden="true">${U.map((v, vi) => `<i class="${(sess.reps[ukey(ay[v.s])] || 0) >= R0 ? 'ok' : vi === ri ? 'on' : ''}"></i>`).join('')}</div>` : '';
+      if (MM[s0] || dots) h += `<div class="rdbar">${dots}${MM[s0] ? `<button class="mmtog" data-act="mmTog" aria-expanded="${!!sess.mmOn}">${MAP_SVG}${sess.mmOn ? 'إخفاء الخريطة' : 'الخريطة الذهنية'}</button>` : ''}</div>` + (MM[s0] && sess.mmOn ? mmHtml(s0, ay[0].a, same ? ay[ay.length - 1].a : 999) : ''); }
     h += (x.head || ri === 0 ? headHtml(x, multi) : '') + `<div class="ay focus${many ? ' many' : ''}">${mlBuild(uay.flatMap(y => { const g = saToG(y.s, y.a), ws = y.txt.split(' '); return ws.map((w, k) => ({g, k, h: `<span>${esc(w)}</span>`})).concat({g, k: ws.length, h: `<span class="num">﴿${AR(y.a)}﴾</span>`}); }), 't')}</div>`;
-    if (uay.some(y => AP[y.s] && AP[y.s][y.a])) h += `<div class="apics">${uay.map(y => apHtml(y.s, y.a)).join('')}</div>`;
-    { const z = uay[uay.length - 1]; h += brHtml(z.s, z.a); }
     { const gs = uay.map(y => saToG(y.s, y.a)), g = gs[0], on = AU && AU.ctx === 'sess' && gs.includes(audG()), r = aRep();
       const lbl = !on ? 'استمع ل' + (many ? 'لآيات' : 'لآية') : AU.err ? 'تعذّر التشغيل، أعد المحاولة' : AU.load ? 'جاري التحميل...' : AU.paused ? 'تابع الاستماع' : (r > 1 ? `يستمع ${AR(AU.done + 1)} من ${AR(r)}` : 'إيقاف مؤقت');
-      h += `<div class="aurow"><button class="btn soft" data-act="audSess" data-v="${gs.join(',')}">${on && !AU.paused && !AU.err ? PAUSE_SVG : PLAY_SVG}${lbl}</button><button class="btn ghost repb" data-act="audRep">كرّر ×${AR(r)}</button></div>
-        <span class="aunote">القارئ: ${recSelect()}</span>`; }
-    h += `<div class="dock${many ? ' slim' : ''}"><button class="bigrep ${full ? 'full' : ''}" data-act="rep" data-v="${key}" style="--deg:${Math.min(r, R0) * 360 / R0}deg"><span class="in">${r ? `<b>${AR(r)}</b><small>من ${AR(R0)}</small>` : `<b class="go">ابدأ</b><small>${AR(R0)} ${R0 >= 3 && R0 <= 10 ? 'مرات' : 'مرة'}</small>`}</span></button>
-      ${many ? '<div class="dkr">' : `<p class="muted" style="text-align:center">${full ? 'أتممت تكرار هذه الآية' : 'اضغط بعد كل تكرار'}</p>`}`;
+      h += `<div class="aurow"><button class="btn soft" data-act="audSess" data-v="${gs.join(',')}">${on && !AU.paused && !AU.err ? PAUSE_SVG : PLAY_SVG}${lbl}</button><button class="btn ghost repb" data-act="audRep">كرّر ×${AR(r)}</button><span class="aurec" title="القارئ">${recSelect()}</span></div>`; }
+    if (uay.some(y => AP[y.s] && AP[y.s][y.a])) h += `<div class="apics">${uay.map(y => apHtml(y.s, y.a)).join('')}</div>`;
+    { const z = uay[uay.length - 1]; h += brHtml(z.s, z.a); }
+    h += `<div class="dock slim"><button class="bigrep ${full ? 'full' : ''}" data-act="rep" data-v="${key}" style="--deg:${Math.min(r, R0) * 360 / R0}deg"><span class="in">${r ? `<b>${AR(r)}</b><small>من ${AR(R0)}</small>` : `<b class="go">ابدأ</b><small>${AR(R0)} ${R0 >= 3 && R0 <= 10 ? 'مرات' : 'مرة'}</small>`}</span></button>
+      <div class="dkr">${many ? '' : `<p class="muted">${full ? 'أتممت تكرار هذه الآية' : 'اضغط العدّاد بعد كل تكرار'}</p>`}`;
     if (U.length > 1) h += `<div class="rnav"><button class="btn ghost" data-act="ri" data-v="${ri - 1}" ${ri === 0 ? 'disabled' : ''}>السابق</button><button class="btn ghost" data-act="ri" data-v="${ri + 1}" ${ri >= U.length - 1 ? 'disabled' : ''}>التالي</button></div>`;
     if (allDone || ri === U.length - 1) h += `<button class="btn" data-act="toTest">${allDone ? 'اختبر نفسك الآن' : 'جاهز، اختبرني'}</button>`;
-    h += (many ? '</div>' : '') + `</div>`;
+    h += '</div></div>';
   } else {
     let k = 0, words = '';
     const starts = [];
@@ -3902,15 +3903,15 @@ function apHtml(s, a){
   const open = sess && sess.apOpen === s + ':' + a, id = 'k' + s;
   if (open && !TF[id] && !tfErr[id]) loadTafsir(s, 'k').catch(() => {});
   return `<div class="apic" data-act="apTog" data-v="${s}:${a}"><div class="apic-i">${d[0].map(([n, l]) => `<span>${icoSvg(n)}<small>${esc(l)}</small></span>`).join('')}</div>
-    <p class="apic-g">${AR(a)}. ${esc(d[1])}</p>${open ? `<p class="apic-t">${TF[id] ? esc(TF[id][a - 1]) + '<small> المختصر في التفسير</small>' : 'جاري تحميل التفسير...'}</p>` : '<small class="apic-m">اضغط لقراءة تفسير المختصر</small>'}</div>`;
+    <p class="apic-g">${esc(d[1])} <span class="apic-m">${open ? '▴' : 'التفسير ▾'}</span></p>${open ? `<p class="apic-t">${TF[id] ? esc(TF[id][a - 1]) + '<small> المختصر في التفسير</small>' : 'جاري تحميل التفسير...'}</p>` : ''}</div>`;
 }
 /* جسر الآيات: a line linking each ayah's meaning to the next one, with the next ayah's pictures but none of its words */
 const BR = {"67":{"1":"الملك القدير ← خلق الموت والحياة ابتلاءً","2":"بعد خلق الموت والحياة ← خلق السماوات","3":"انظر مرة ← ثم انظر مرة بعد مرة","4":"السماء بلا عيب ← وزينتها: النجوم","5":"عذاب الشياطين ← وعذاب الكافرين","6":"جهنم المصير ← صوتها حين يُلقَون فيها","7":"تغلي ← تكاد تتقطع غيظًا، وسؤال الخزنة","8":"ألم يأتكم نذير؟ ← اعترافهم بمجيئه","9":"كذّبوا النذير ← ندمهم على ترك السماع والعقل","10":"ندمهم ← إقرارهم بذنبهم","11":"جزاء الكافرين ← جزاء من يخشى ربه","12":"الخشية في الخلوة ← الله يعلم السر والجهر","13":"عليم بما في الصدور ← فكيف لا يعلم خالقُهم؟","14":"علمه وخلقه ← نعمة الأرض المذللة","15":"الأرض المذللة ← احذروا أن تضطرب بكم","16":"عذاب من الأرض ← وعذاب من السماء","17":"التحذير ← مثال: من كذّب قبلهم","18":"عذاب الأمم ← آية الطير في السماء","19":"الرحمن يمسك الطير ← لا جند ينصركم من دونه","20":"من ينصركم؟ ← ومن يرزقكم؟","21":"عتوّهم ← مثل الضال والمهتدي","22":"المهتدي ← نعم السمع والأبصار والقلوب","23":"أنشأكم ← نشركم في الأرض وإليه الحشر","24":"الحشر ← سؤالهم عن موعده","25":"سؤالهم ← لا يعلم موعده إلا الله","26":"النذير ← حين يرون العذاب قريبًا","27":"استعجالهم العذاب ← لو مات النبي ومن معه","28":"لا مجير للكافرين ← إيماننا وتوكلنا","29":"التوكل ← آية الماء الغائر"}};
 function brHtml(s, a){
   const b = BR[s] && BR[s][a], n = AP[s] && AP[s][a + 1]; if (!b) return '';
   const open = sess && sess.brOpen === s + ':' + a, w2 = Q[s - 1][1][a].split(' ').slice(0, 2).join(' ');
-  return `<div class="brg"><div class="brg-t">${icoSvg('arrow-down')}<span>${esc(b)}</span></div>${n ? `<div class="apic-i brg-i">${n[0].map(([x]) => `<span>${icoSvg(x)}</span>`).join('')}</div>` : ''}
-    <button class="linkbtn brg-b" data-act="brTog" data-v="${s}:${a}">${open ? `أول الآية ${AR(a + 1)}: <b class="brg-w">${w2}</b>` : 'تذكّر الآية التالية، ثم اضغط لتتأكد'}</button></div>`;
+  return `<div class="brg" data-act="brTog" data-v="${s}:${a}"><div class="brg-t">${icoSvg('arrow-down')}<span>${esc(b)}</span>${n ? `<i class="brg-i">${n[0].map(([x]) => icoSvg(x)).join('')}</i>` : ''}</div>
+    <small class="brg-b">${open ? `أول الآية ${AR(a + 1)}: <b class="brg-w">${w2}</b>` : 'تذكّر الآية التالية، ثم اضغط لتتأكد'}</small></div>`;
 }
 /* تمرين الوصل: the end of each ayah is shown, and he says the start of the next one by voice */
 function waslQueue(s){ const n = Q[s - 1][1].length, out = [];
@@ -4324,7 +4325,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !IN_CLAUDE
 /* The phone keeps the app open in the background, so a new version would only arrive after a full restart.
    When the app comes back to the screen, check a tiny version file and reload if there is a newer version
    (only when nothing is in progress, so no recitation or session is interrupted). */
-const BUILD = 'r186';
+const BUILD = 'r187';
 function checkUpdate(){
   if (sess || REC || !navigator.onLine) return;
   fetch('version.txt?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.text() : '').then(v => { v = v.trim(); if (v && v !== BUILD && !sess && !REC) location.reload(); }).catch(() => {});
