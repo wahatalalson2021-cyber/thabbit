@@ -2545,7 +2545,9 @@ function vSettings(){
 /* ---------- session ---------- */
 function itemChunk(t){ return t.chunk || (t.page ? pageChunk(t.page) : t.arch != null ? S.arch[t.arch].c : S.chunks[t.idx]); }
 function startSession(queue){
-  sess = {queue, pos:0, from: view === 'session' && sess ? sess.from : view};
+  /* where the reader came from, to send him back there at the end («سمّع ما تختاره» belongs to the review screen) */
+  const from = view === 'session' && sess ? sess.from : view === 'recite' ? (rc && rc.hifz ? 'hifzMenu' : 'revMenu') : view;
+  sess = {queue, pos:0, from};
   initStep(); view = 'session'; render(); window.scrollTo(0, 0);
 }
 /* The words the recitation is matched against: the whole passage, or (cumulative memorizing) its first ayat. */
@@ -4080,7 +4082,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !IN_CLAUDE
 /* The phone keeps the app open in the background, so a new version would only arrive after a full restart.
    When the app comes back to the screen, check a tiny version file and reload if there is a newer version
    (only when nothing is in progress, so no recitation or session is interrupted). */
-const BUILD = 'r176';
+const BUILD = 'r177';
 function checkUpdate(){
   if (sess || REC || !navigator.onLine) return;
   fetch('beta/version.txt?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.text() : '').then(v => { v = v.trim(); if (v && v !== BUILD && !sess && !REC) location.reload(); }).catch(() => {});
