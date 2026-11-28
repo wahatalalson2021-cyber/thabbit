@@ -2545,7 +2545,7 @@ function vSettings(){
 /* ---------- session ---------- */
 function itemChunk(t){ return t.chunk || (t.page ? pageChunk(t.page) : t.arch != null ? S.arch[t.arch].c : S.chunks[t.idx]); }
 function startSession(queue){
-  sess = {queue, pos:0};
+  sess = {queue, pos:0, from: view === 'session' && sess ? sess.from : view};
   initStep(); view = 'session'; render(); window.scrollTo(0, 0);
 }
 /* The words the recitation is matched against: the whole passage, or (cumulative memorizing) its first ayat. */
@@ -2840,8 +2840,12 @@ function motivCard(){
   const facts = [pages ? 'راجعت اليوم ' + countWord(pages, 'صفحة واحدة', 'صفحتين', 'صفحات', 'صفحة') : '', st > 1 ? AR(st) + ' أيام متتالية من المحافظة' : ''].filter(Boolean).join(' · ');
   return `<div class="card motiv"><p class="mq${txt[0] === '﴿' ? ' ayah' : ''}">${txt}</p><small>${src}</small>${facts ? `<p class="mfacts">${facts}. ثبّتك الله.</p>` : '<p class="mfacts">ثبّتك الله.</p>'}</div>`;
 }
+let doneFrom = null;   /* the screen a session was started from, to go back to it at the end */
 function vSessionDone(kinds){
   const t = today(), k = kinds || new Set();
+  /* after a review, «بارك الله فيك» leads back to the review screen, not the home screen */
+  const toRev = doneFrom === 'revMenu' || (k.has('review') && doneFrom !== 'hifzMenu');
+  const backBtn = (cls, label) => `<button class="${cls}" ${toRev ? 'data-act="go" data-v="revMenu"' : 'data-act="tab" data-v="home"'}>${label}</button>`;
   const next = [...Object.values(S.learned), ...S.arch].map(c => c.due).filter(d => d > t).sort((a, b) => a - b)[0];
   let more = '';
   /* After memorizing, offer to keep going with the next section right away. */
@@ -2849,18 +2853,18 @@ function vSessionDone(kinds){
     <button class="btn" data-act="hifzToday">نعم، احفظ المقطع التالي</button><button class="btn ghost" data-act="tab" data-v="home">يكفي اليوم</button></div>`;
   else if (k.has('new') && S.hifz) more = `<div class="card askmore"><h3>أتممت حفظ ${hifzName(S.hifz)}</h3><p class="muted">ما شاء الله. تستطيع اختيار هدف جديد من قائمة الحفظ.</p><button class="btn" data-act="go" data-v="hifzMenu">اختر هدفًا جديدًا</button></div>`;
   else if (k.has('review') && reviewTodo().length) more = `<div class="card askmore"><h3>هل تريد إكمال مراجعة اليوم؟</h3><p class="muted">بقي ${(l => { const pg = l.filter(x => x.page).length, ch = l.length - pg; return [ch ? countWord(ch, 'مقطع واحد', 'مقطعان', 'مقاطع', 'مقطعًا') : '', pg ? countWord(pg, 'صفحة واحدة', 'صفحتان', 'صفحات', 'صفحة') : ''].filter(Boolean).join(' و'); })(reviewTodo())} في مراجعة اليوم.</p>
-    <button class="btn" data-act="revGo">نعم، أكمل المراجعة</button><button class="btn ghost" data-act="tab" data-v="home">لاحقًا</button></div>`;
+    <button class="btn" data-act="revGo">نعم، أكمل المراجعة</button>${backBtn('btn ghost', 'لاحقًا')}</div>`;
   else if (k.has('review') && !reviewTodo().length){ const ex = pickPages(true); if (ex.length) more = `<div class="card askmore"><h3>أنهيت مراجعة اليوم. هل تريد استكمال المراجعة؟</h3><p class="muted">${countWord(ex.length, 'صفحة واحدة', 'صفحتان', 'صفحات', 'صفحة')} ستبدأ من صفحة ${AR(ex[0])}، بعد آخر صفحة راجعتها.</p>
-    <button class="btn" data-act="revExtra">نعم، أكمل</button><button class="btn ghost" data-act="tab" data-v="home">يكفي اليوم</button></div>`; }
+    <button class="btn" data-act="revExtra">نعم، أكمل</button>${backBtn('btn ghost', 'يكفي اليوم')}</div>`; }
   const motiv = k.has('review') && !reviewTodo().length ? motivCard() : '';
   return `<main><div class="card" style="text-align:center;gap:14px;margin-top:24px"><div class="done-mark">بارك الله فيك</div>
     <p>انتهت الجلسة.</p>${next != null ? `<p class="muted">أقرب مراجعة ${next - t === 1 ? 'غدًا' : 'بعد ' + AR(next - t) + ' أيام'}.</p>` : ''}
-    ${more ? '' : '<button class="btn" data-act="tab" data-v="home">عودة إلى اليوم</button>'}</div>${motiv}${more}</main>`;
+    ${more ? '' : backBtn('btn', toRev ? 'عودة إلى المراجعة' : 'عودة إلى اليوم')}</div>${motiv}${more}</main>`;
 }
 function advance(){
   stopMic(); liveText = '';
   sess.pos++;
-  if (sess.pos >= sess.queue.length){ const kinds = new Set(sess.queue.map(q => q.type)); sess = null; if (retReader && RD){ retReader = false; openReader(RD.page, RD.back); return; } if (retMist){ retMist = false; view = 'mist'; render(); window.scrollTo(0, 0); return; } view = 'done'; app.innerHTML = vSessionDone(kinds); window.scrollTo(0, 0); return; }
+  if (sess.pos >= sess.queue.length){ const kinds = new Set(sess.queue.map(q => q.type)); doneFrom = sess.from; sess = null; if (retReader && RD){ retReader = false; openReader(RD.page, RD.back); return; } if (retMist){ retMist = false; view = 'mist'; render(); window.scrollTo(0, 0); return; } view = 'done'; app.innerHTML = vSessionDone(kinds); window.scrollTo(0, 0); return; }
   initStep(); render(); window.scrollTo(0, 0);
 }
 
@@ -4076,7 +4080,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !IN_CLAUDE
 /* The phone keeps the app open in the background, so a new version would only arrive after a full restart.
    When the app comes back to the screen, check a tiny version file and reload if there is a newer version
    (only when nothing is in progress, so no recitation or session is interrupted). */
-const BUILD = 'r175';
+const BUILD = 'r176';
 function checkUpdate(){
   if (sess || REC || !navigator.onLine) return;
   fetch('beta/version.txt?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.text() : '').then(v => { v = v.trim(); if (v && v !== BUILD && !sess && !REC) location.reload(); }).catch(() => {});
