@@ -876,6 +876,13 @@ function loadASR(onProg){
   }).catch(e => { asrLoad = null; throw e; });
   return asrLoad;
 }
+/* Load the engine into memory as soon as a recitation screen opens, and let it write one second of silence once,
+   so when the reader starts, the first words appear seconds sooner (loading took about 5 s after pressing the mic). */
+function engPreload(){
+  if (ENG.st !== 'ready' || ASR || asrLoad) return;
+  setTimeout(() => { if (ENG.st !== 'ready' || ASR || asrLoad) return;
+    loadASR().then(a => a(new Float32Array(16000), {max_new_tokens: 4}).catch(() => {}), () => {}); }, 400);
+}
 /* Is the model already saved on this phone? (look in the library's own storage, without loading it) */
 async function engCheck(){
   if (IN_CLAUDE || !('caches' in window)){ ENG.st = 'bad'; return; }
@@ -1686,6 +1693,8 @@ setInterval(() => {
 }, 500);
 function hearMsg(){
   const h = sess && sess.hear;
+  /* the engine writes after each pause: say so, or a reader who sees no words yet thinks something is wrong */
+  if (h === 'speech' && REC && !REC.pieces.length) return 'أسمعك... تظهر الكلمات بعد أول وقفة';
   return h === 'speech' ? 'أسمعك... تابع القراءة' : h === 'sound' ? 'يصلني صوت...' : h === 'audio' ? 'الميكروفون يعمل. ابدأ القراءة من أول المقطع' : 'أجهّز الميكروفون...';
 }
 const BELL_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
@@ -2583,6 +2592,7 @@ function testFrom(k){
 function initStep(){
   /* A recording still finishing from the previous page must not write into this one (and must not block the mic button). */
   if (REC){ REC.dead = true; engClose(); }
+  engPreload();
   const t = sess.queue[sess.pos];
   sess.phase = t.type === 'new' ? 'read' : 'test';
   sess.reps = {}; sess.ri = 0;
@@ -4082,7 +4092,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !IN_CLAUDE
 /* The phone keeps the app open in the background, so a new version would only arrive after a full restart.
    When the app comes back to the screen, check a tiny version file and reload if there is a newer version
    (only when nothing is in progress, so no recitation or session is interrupted). */
-const BUILD = 'r177';
+const BUILD = 'r178';
 function checkUpdate(){
   if (sess || REC || !navigator.onLine) return;
   fetch('beta/version.txt?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.text() : '').then(v => { v = v.trim(); if (v && v !== BUILD && !sess && !REC) location.reload(); }).catch(() => {});
@@ -4093,6 +4103,7 @@ window.addEventListener('pageshow', e => { if (e.persisted) checkUpdate(); });
 
 /* ---------- events ---------- */
 function go(v){
+  if (v === 'recite') engPreload();
   if (v === 'setupHifz'){ hd = newHd(); confirmBox = null; }
   if (v === 'search') sFocus = true;
   if (v === 'recite' && rc) rc.hifz = false;
