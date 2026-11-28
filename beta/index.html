@@ -2411,9 +2411,9 @@ const OLD_DEF = {page: 5, ayah: 20, juz: 1}, OLD_STEP = {page: 1, ayah: 5, juz: 
 /* the old amount as unit + number (plans from r130 kept 20 pages to mean one juz) */
 const oldAmt = h => { let u = h.oldU || 'page', n = h.oldN || OLD_DEF[u]; if (!h.oldU && n === 20){ u = 'juz'; n = 1; } return [u, n]; };
 function methodCard(m, oldU, oldN, actM, actO, actU){
-  return `<div class="card"><h3>كيف تراجع ما تحفظه؟</h3>${seg(actM, [['huffaz','جديد وقريب وقديم'],['srs','مواعيد متباعدة']], m)}
+  return `<div class="card"><h3>كيف ستراجع ما تحفظه؟</h3>${seg(actM, [['huffaz','جديد وقريب وقديم'],['srs','مواعيد متباعدة']], m)}
     <p class="muted">${m === 'huffaz' ? 'طريقة الحفّاظ: قبل كل حفظ جديد تسمّع آخر وردين حفظتهما (القريب). وما قبلهما (القديم) تراجعه بالدور كل يوم بالمقدار الذي تختاره، حتى تمر عليه كله ثم تعيد.' : 'يعود إليك كل مقطع بعد يوم، ثم بعد أيام، ثم بعد أسابيع، حسب قوة حفظك له.'}</p>
-    ${m === 'huffaz' ? `<p style="margin:8px 0 4px"><b>كم تراجع من القديم كل يوم؟</b></p>${seg(actU, [['page','صفحات'],['ayah','آيات'],['juz','أجزاء']], oldU)}
+    ${m === 'huffaz' ? `<p style="margin:8px 0 4px"><b>كم ستراجع من القديم كل يوم؟</b></p>${seg(actU, [['page','صفحات'],['ayah','آيات'],['juz','أجزاء']], oldU)}
       <div class="stepper"><button class="btn ghost" data-act="${actO}" data-v="${Math.max(1, oldN - OLD_STEP[oldU])}" aria-label="أقل">−</button><input id="${actO}In" inputmode="numeric" value="${AR(oldN)}" aria-label="العدد"><button class="btn ghost" data-act="${actO}" data-v="${Math.min(OLD_MAX[oldU], oldN + OLD_STEP[oldU])}" aria-label="أكثر">+</button></div>
       <p class="muted" style="margin:0;text-align:center">${AR(oldN)} ${oldU === 'page' ? pagesWord(oldN) : oldU === 'ayah' ? (oldN === 1 ? 'آية' : oldN === 2 ? 'آيتان' : oldN <= 10 ? 'آيات' : 'آية') : (oldN === 1 ? 'جزء' : oldN === 2 ? 'جزآن' : oldN <= 10 ? 'أجزاء' : 'جزءًا')} كل يوم. اضغط على الرقم لتكتب أي عدد.</p>` : ''}</div>`;
 }
@@ -2430,17 +2430,17 @@ function vSetupHifz(){
   if (d.ptype === 'days') sub = d.stype === 'all' ? seg('hdPn', [[365,'سنة'],[548,'سنة ونصف'],[730,'سنتان'],[1095,'٣ سنوات']], d.pn, 4) : seg('hdPn', [[7,'أسبوع'],[15,'١٥ يومًا'],[30,'شهر'],[60,'شهران'],[90,'٣ أشهر']], d.pn, 5);
   const busy = Object.keys(S.learned).length;
   return `<main>${back()}
-    <div><h1>خطة الحفظ</h1><p class="muted">اختر ما تحفظه، ومقدار الحفظ اليومي، وعدد تكرار كل آية.</p></div>
+    <div><h1>خطة الحفظ</h1><p class="muted">اختر ما ستحفظه، ومقدار الحفظ اليومي، وعدد تكرار كل آية.</p></div>
     <button class="opt" data-act="freeHifz"><span class="tic">${TI.hifz}</span><span><b>لا أريد خطة: احفظ سورة أو آيات أختارها</b><span class="muted" style="display:block">تحفظ ما تختاره متى شئت، ويدخل مراجعتك</span></span></button>
-    <div class="card"><h3>ماذا تحفظ؟</h3>${seg('hdType', [['surah','سورة'],['quarter','ربع حزب'],['juz','جزء'],['all','المصحف']], d.stype)}
+    <div class="card"><h3>ماذا ستحفظ؟</h3>${seg('hdType', [['surah','سورة'],['quarter','ربع حزب'],['juz','جزء'],['all','المصحف']], d.stype)}
       ${d.stype === 'all' ? '' : `<label class="muted" for="hdSel">اختر ${d.stype === 'surah' ? 'السورة' : d.stype === 'quarter' ? 'الربع' : 'الجزء'}</label><select id="hdSel">${list}</select>`}
       ${d.stype === 'all' ? `<button class="opt" data-act="hdRev" aria-pressed="${d.rev}"><span class="dot"></span><span><b>ابدأ من آخر المصحف</b><span class="muted" style="display:block">من سورة الناس وجزء عمّ إلى سورة البقرة، وهي الطريقة الأيسر لأغلب الناس. وإن ألغيتها تبدأ من سورة الفاتحة.</span></span></button>` : ''}
       ${d.stype === 'juz' ? `<button class="opt" data-act="hdRev" aria-pressed="${d.rev}"><span class="dot"></span><span><b>ابدأ من آخر الجزء</b><span class="muted" style="display:block">من السور القصيرة إلى الطويلة، كما يحفظ أغلب الناس جزء عمّ</span></span></button>` : ''}</div>
-    <div class="card"><h3>كم تحفظ يوميًا؟</h3>${seg('hdPtype', [['ayah','آيات'],['page','صفحة'],['quarter','ربع حزب'],['days','خلال مدة']], d.ptype)}${sub}</div>
-    <div class="card"><h3>كم مرة تكرر الآية؟</h3>${seg('hdReps', [[7,'٧ مرات'],[11,'١١ مرة'],[19,'١٩ مرة']], d.reps)}</div>
+    <div class="card"><h3>كم ستحفظ يوميًا؟</h3>${seg('hdPtype', [['ayah','آيات'],['page','صفحة'],['quarter','ربع حزب'],['days','خلال مدة']], d.ptype)}${sub}</div>
+    <div class="card"><h3>كم مرة ستكرر الآية؟</h3>${seg('hdReps', [[7,'٧ مرات'],[11,'١١ مرة'],[19,'١٩ مرة']], d.reps)}</div>
     ${methodCard(d.method, d.oldU || 'page', d.oldN, 'hdMethod', 'hdOld', 'hdOldU')}
     <div class="card"><button class="opt" data-act="strictTog" aria-pressed="${!!S.strict}"><span class="dot"></span><span><b>خطة منظمة: المراجعة قبل الجديد</b><span class="muted" style="display:block">لا يُفتح مقطع الحفظ الجديد كل يوم إلا بعد أن تنهي مراجعة ما حفظته. يمكنك تغييرها من الإعدادات.</span></span></button></div>
-    <div class="card"><h3>خطتك</h3><p>${AR(ayat)} آية في ${AR(chunks.length)} يومًا تقريبًا${chunks.length > 60 ? ' (' + durName(chunks.length) + ')' : ''}.</p><p class="muted">كل يوم مقطع جديد، وما تحفظه يدخل في مراجعتك تلقائيًا في وقته.</p></div>
+    <div class="card"><h3>خطتك</h3><p>ستحفظ ${AR(ayat)} آية في ${AR(chunks.length)} يومًا تقريبًا${chunks.length > 60 ? ' (' + durName(chunks.length) + ')' : ''}.</p><p class="muted">كل يوم ستحفظ مقطعًا جديدًا، وسيدخل ما تحفظه في مراجعتك تلقائيًا في وقته.</p></div>
     ${busy && confirmBox !== 'hd' ? '<button class="btn" data-act="ask" data-v="hd">ابدأ الخطة</button>' : busy ? `<div class="confirm"><p>ستبدأ خطة جديدة. ما حفظته من قبل يبقى في مراجعتك ولا يضيع.</p><div class="rnav"><button class="btn" data-act="hdSave">ابدأ الخطة الجديدة</button><button class="btn ghost" data-act="cancel">تراجع</button></div></div>` : '<button class="btn" data-act="hdSave">ابدأ الخطة</button>'}
   </main>`;
 }
@@ -4076,7 +4076,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !IN_CLAUDE
 /* The phone keeps the app open in the background, so a new version would only arrive after a full restart.
    When the app comes back to the screen, check a tiny version file and reload if there is a newer version
    (only when nothing is in progress, so no recitation or session is interrupted). */
-const BUILD = 'r173';
+const BUILD = 'r174';
 function checkUpdate(){
   if (sess || REC || !navigator.onLine) return;
   fetch('beta/version.txt?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.text() : '').then(v => { v = v.trim(); if (v && v !== BUILD && !sess && !REC) location.reload(); }).catch(() => {});
