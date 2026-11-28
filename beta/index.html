@@ -295,6 +295,7 @@ select{width:100%;padding:11px;border-radius:10px;border:1px solid var(--line);b
 .vbtn.on{background:var(--bad)}
 .vmsg{margin:8px 2px 0;font-weight:600;color:var(--accent)}
 .vmsg:empty{display:none}
+.vpill{display:inline-block;margin-top:6px;padding:3px 14px;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;font-weight:700;font-size:.95rem;background:rgba(255,255,255,.12)}
 .vnear{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .vnear .btn{flex:1 1 auto;width:auto}
 .vmsg.err{color:var(--bad)}
@@ -525,6 +526,13 @@ header.hero .emblem .e1{fill:#0d6a60}header.hero .emblem svg{filter:drop-shadow(
 .herotop{position:relative;display:flex;justify-content:flex-start;align-items:flex-start}
 .gear{margin-inline-start:auto;position:relative;z-index:2;display:flex;align-items:center;gap:6px;height:40px;padding:0 14px 0 12px;border-radius:999px;border:0;background:#fff;color:#0b5a51;font:inherit;font-size:.92rem;font-weight:600;cursor:pointer;box-shadow:0 4px 14px rgb(0 0 0 / .25)}
 .gear svg{width:20px;height:20px;flex:none}
+.hside{margin-inline-start:auto;position:relative;z-index:2}
+.hside .gear{margin:0}
+.hpt{position:absolute;top:calc(100% + 8px);inset-inline-end:0;display:grid;grid-template-columns:auto auto;align-items:center;column-gap:6px;padding:5px 12px;border-radius:16px;line-height:1.35;border:1px solid rgb(255 255 255 / .35);background:rgb(255 255 255 / .12);color:#fff;font:inherit;font-size:.8rem;cursor:pointer;white-space:nowrap}
+.hpt svg{grid-row:span 2;width:16px;height:16px;color:#e9cf8f}
+.hpt b{font-weight:700}
+.hpt small{opacity:.85;font-size:.74rem}
+.hpt b,.hpt small{text-align:start}
 .gear:active{transform:scale(.97)}
 .emblem svg{width:46px;height:54px;display:block;filter:drop-shadow(0 3px 6px rgb(0 0 0 / .15))}
 .emblem .e1{fill:var(--accent)}.emblem .e2{fill:none;stroke:var(--gold);stroke-width:1.5}.emblem .e3{color:var(--gold)}
@@ -630,6 +638,7 @@ header.hero .emblem svg{width:36px;height:42px}
 header.hero .gear{height:36px;font-size:.85rem;padding:0 12px 0 10px}
 header.hero .herotxt{margin-top:2px;gap:0}
 .hrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header.hero .hrow{padding-inline-end:132px;row-gap:6px}   /* room for the next-prayer box under «الإعدادات» */
 header.hero .hrow .chip{margin:0;font-size:.78rem;padding:3px 10px}
 header.hero .herotxt h1{font-size:1.45rem;margin:2px 0 0}
 .ptcard{padding:10px 12px}
@@ -2053,13 +2062,15 @@ function vsPlay(s){
 }
 function voiceCard(){
   const on = AU && AU.ctx === 'voice', s = on ? gidToSA(audG())[0] : 0;
-  return `<div class="card vcard"><button class="vbtn ${VS && VS.st === 'listen' ? 'on' : ''}" data-act="voiceSurah" aria-label="قل اسم السورة لتستمع إليها">${MIC_SVG}<span><b>${VS && VS.st === 'listen' ? 'أسمعك... قل اسم السورة' : 'قل اسم السورة لتستمع إليها'}</b><small aria-hidden="true">اضغط ثم قل مثلًا: سورة البقرة</small></span></button>
-    <p class="vmsg ${VS && VS.st === 'err' ? 'err' : ''}" role="status" aria-live="assertive">${VS && VS.st !== 'listen' && !(on && VS.st === 'ok' && VS.s !== s) ? VS.msg : ''}</p>
+  /* the surah being played shows inside the button, in a ring, instead of a line under it (saves space on the phone) */
+  const okName = VS && VS.st === 'ok' && !(on && VS.s !== s) ? VS.msg : '';
+  return `<div class="card vcard"><button class="vbtn ${VS && VS.st === 'listen' ? 'on' : ''}" data-act="voiceSurah" aria-label="قل اسم السورة لتستمع إليها">${MIC_SVG}<span><b>${VS && VS.st === 'listen' ? 'أسمعك... قل اسم السورة' : 'قل اسم السورة لتستمع إليها'}</b>${okName ? `<span class="vpill" role="status" aria-live="assertive">${okName}</span>` : '<small aria-hidden="true">اضغط ثم قل مثلًا: سورة البقرة</small>'}</span></button>
+    <p class="vmsg ${VS && VS.st === 'err' ? 'err' : ''}" role="status" aria-live="assertive">${VS && VS.st === 'err' ? VS.msg : ''}</p>
     ${VS && VS.st === 'err' && VS.near && VS.near.length ? `<div class="vnear">${VS.near.map(n => `<button class="btn soft" data-act="vsPick" data-v="${n}">سورة ${Q[n - 1][0]}</button>`).join('')}</div>` : ''}</div>`;
 }
 function vHome(){
   const st = streak(); TPCT = tilePct();
-  let h = `<header class="hero">${HERO_SVG}<div class="herotop">${EMBLEM}<button class="gear" data-act="tab" data-v="settings" >${GEAR}<span>الإعدادات</span></button></div><div class="herotxt"><div class="hrow"><p class="hello">السلام عليكم${S.name ? '، ' + esc(S.name) : ''}</p><span class="chip ${st ? '' : 'warn'}">${st ? 'أيام متتالية: ' + AR(st) : 'ابدأ سلسلتك اليوم'}</span></div><h1>ماذا تريد اليوم؟</h1></div></header><button class="homesearch" data-act="go" data-v="search">${SEARCH_SVG}<span>ابحث عن كلمة في القرآن</span></button>${voiceCard()}${ptCard()}<div class="tiles">`;
+  let h = `<header class="hero">${HERO_SVG}<div class="herotop">${EMBLEM}<div class="hside"><button class="gear" data-act="tab" data-v="settings" >${GEAR}<span>الإعدادات</span></button><button class="hpt" id="hPt" data-act="go" data-v="ptset">${hPtInner()}</button></div></div><div class="herotxt"><div class="hrow"><p class="hello">السلام عليكم${S.name ? '، ' + esc(S.name) : ''}</p><span class="chip ${st ? '' : 'warn'}">${st ? 'أيام متتالية: ' + AR(st) : 'ابدأ سلسلتك اليوم'}</span></div><h1>ماذا تريد اليوم؟</h1></div></header><button class="homesearch" data-act="go" data-v="search">${SEARCH_SVG}<span>ابحث عن كلمة في القرآن</span></button>${voiceCard()}<div class="tiles">`;
   const rp = R().page;
   h += tile('read', 'قراءة', 'المصحف والفهرس والعلامات', 'go', 'read');
   if (!S.hifz) h += tile('hifz', 'حفظ', 'اختر ما تحفظه ومقداره', 'go', 'setupHifz');
@@ -3161,6 +3172,9 @@ function ptCardInner(){
 }
 const KAABA_MINI = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="1.5" fill="currentColor"/><rect x="4" y="9" width="16" height="2.4" fill="#d4a944"/></svg>';
 const ptCard = () => `<div class="card ptcard" id="ptCard">${ptCardInner()}</div>`;
+/* the next prayer, small, in the home header under «الإعدادات»; a tap opens the full times, the city and the qibla */
+function hPtInner(){ const pl = ptPlace(); if (!pl) return `${MOSQUE_SVG}<b>مواقيت الصلاة</b>`;
+  const nx = ptNext(ptToday(pl)); return `${MOSQUE_SVG}<b>${PT_NAMES[nx.k]} ${ptFmt(nx.at)}</b><small>${ptLeftShort(nx.d)}</small>`; }
 function ptGps(){
   if (!navigator.geolocation){ alert0('هذا الجهاز لا يسمح بتحديد الموقع. اختر مدينتك من القائمة.'); return; }
   ptMsg = 'أحدد موقعك...'; render();
@@ -3187,7 +3201,7 @@ function vPtSet(){
 }
 /* When a prayer's time comes while the app is open: a calm notice, once per prayer per day. Nothing the reader is doing is lost. */
 function ptTick(){
-  const c = document.getElementById('ptCard'); if (c && view === 'home') c.innerHTML = ptCardInner();
+  const c = document.getElementById('hPt'); if (c && view === 'home') c.innerHTML = hPtInner();
   const pl = ptPlace(); if (!pl || (S.pt && S.pt.alert === false) || document.getElementById('ptAlert')) return;
   const T = ptToday(pl);
   for (const k of PT_KEYS){ if (k === 'sunrise') continue; const d = T.now - T.mins[k];
@@ -4062,7 +4076,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !IN_CLAUDE
 /* The phone keeps the app open in the background, so a new version would only arrive after a full restart.
    When the app comes back to the screen, check a tiny version file and reload if there is a newer version
    (only when nothing is in progress, so no recitation or session is interrupted). */
-const BUILD = 'r172';
+const BUILD = 'r173';
 function checkUpdate(){
   if (sess || REC || !navigator.onLine) return;
   fetch('beta/version.txt?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.text() : '').then(v => { v = v.trim(); if (v && v !== BUILD && !sess && !REC) location.reload(); }).catch(() => {});
