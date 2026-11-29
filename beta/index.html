@@ -693,7 +693,7 @@ main > .top .x{background:#fff;color:#0b5a51;border:0;border-radius:999px;paddin
 .adkcard{margin-top:0}
 .adkcard .ptop b svg,.adkcard .ptcity svg{color:var(--gold)}
 .adkok{color:var(--good)!important;font-weight:600}
-.seg{display:flex;gap:4px;background:var(--accent-soft);padding:4px;border-radius:999px;margin:4px 0 6px}.segw{flex-wrap:wrap;border-radius:18px}.rtset{display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0 4px;font-size:.9rem;color:var(--muted)}.rtset .rtb{width:34px;height:34px;flex:0 0 34px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;font-size:1.1rem;font-weight:700;cursor:pointer;padding:0}.rtset .rtb:disabled{opacity:.4}.rtset b{color:var(--ink);min-width:24px;text-align:center}.seg.segw button{flex:1 0 22%;white-space:nowrap;padding-inline:4px}
+.seg{display:flex;gap:4px;background:var(--accent-soft);padding:4px;border-radius:999px;margin:4px 0 6px}.segw{flex-wrap:wrap;border-radius:18px}.rdhero .iqra{display:flex;align-items:center;justify-content:center;gap:14px;margin:4px 0 12px}.rdhero .omush{width:150px;height:auto;flex:0 0 auto}.rdhero .iqw{font-family:var(--f-quran);font-size:3.4rem;line-height:1.3;color:#f3d27a;text-shadow:0 2px 6px rgba(0,0,0,.25)}.rdhero .btn{width:100%;margin-bottom:8px}.rdstart{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:stretch}.rdstart .btn{margin:0}.rdstart select{font:inherit;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);padding:8px;min-width:0}.rtset{display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0 4px;font-size:.9rem;color:var(--muted)}.rtset .rtb{width:34px;height:34px;flex:0 0 34px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;font-size:1.1rem;font-weight:700;cursor:pointer;padding:0}.rtset .rtb:disabled{opacity:.4}.rtset b{color:var(--ink);min-width:24px;text-align:center}.seg.segw button{flex:1 0 22%;white-space:nowrap;padding-inline:4px}
 .stepper{display:grid;grid-template-columns:56px 1fr 56px;gap:8px;align-items:center;margin:6px 0 4px}
 .stepper .btn{font-size:1.5rem;padding:6px 0;line-height:1}
 .stepper input{font:inherit;font-size:1.4rem;font-weight:700;text-align:center;border:1px solid var(--line);border-radius:12px;padding:8px;background:var(--surface);color:var(--ink);width:100%;box-sizing:border-box}
@@ -1946,13 +1946,39 @@ function doneItem(t){
 }
 
 /* ---------- daily reading (wird) ---------- */
+/* A reading plan: the daily wird (goes round the mushaf for ever) or a khatma plan (from Al-Fatiha to An-Nas once).
+   The amount is in ayat, faces (pages), quarters or ajza', or the khatma is spread over a number of days.
+   Progress is followed by the mushaf page the reader has reached (pos). */
+const isKhatma = w => !!(w && (w.days || w.khatma));
+function wirdEnd(w, from){
+  if (from > 604) return 604;
+  if (w.days) return Math.min(604, from + Math.ceil(604 / w.days) - 1);
+  const u = w.unit || 'page', n = w.n || w.per || 1, g0 = PSTART[from];
+  if (u === 'ayah') return Math.max(from, gPage(Math.min(6236, g0 + n - 1)));
+  if (u === 'quarter'){ const q = gQuarter(g0) + n; let g = g0; while (g < 6236 && gQuarter(g + 1) < q) g++; return Math.max(from, gPage(g)); }
+  if (u === 'juz'){ const j = gJuz(g0) + n; return j > 30 ? 604 : Math.max(from, juzStart(j) - 1); }
+  return Math.min(604, from + n - 1);
+}
 function wirdToday(){
   const w = S.wird; if (!w) return null;
-  const t = today(); if (w.day !== t){ w.day = t; w.from = w.pos > 604 ? (w.days ? 605 : 1) : w.pos; if (!w.days && w.pos > 604) w.pos = 1; save(); }
-  const to = Math.min(604, w.from + w.per - 1);
-  return {per:w.per, from:w.from, to, done: Math.max(0, Math.min(w.pos, to + 1) - w.from), left: w.days && w.pos > 604 ? 0 : Math.max(0, to - w.pos + 1), finished: !!(w.days && w.pos > 604)};
+  const k = isKhatma(w), t = today(); if (w.day !== t){ w.day = t; w.from = w.pos > 604 ? (k ? 605 : 1) : w.pos; if (!k && w.pos > 604) w.pos = 1; save(); }
+  const to = wirdEnd(w, w.from);
+  return {per: to - w.from + 1, from:w.from, to, done: Math.max(0, Math.min(w.pos, to + 1) - w.from), left: k && w.pos > 604 ? 0 : Math.max(0, to - w.pos + 1), finished: !!(k && w.pos > 604)};
 }
-function wirdName(w){ if (!w) return ''; if (w.days) return 'ختمة خلال ' + ({7:'أسبوع', 15:'١٥ يومًا', 30:'شهر', 60:'شهرين'}[w.days] || AR(w.days) + ' يومًا'); return w.per % 20 === 0 ? (w.per === 20 ? 'جزء يوميًا' : AR(w.per / 20) + ' أجزاء يوميًا') : AR(w.per) + ' ' + pagesWord(w.per) + ' يوميًا'; }
+const RD_UNITS = {ayah: {max: 300, def: 20}, page: {max: 60, def: 5}, quarter: {max: 40, def: 2}, juz: {max: 30, def: 1}};
+const RD_TOT = {ayah: 6236, page: 604, quarter: 240, juz: 30};
+const DU_DAYS = {day: 1, week: 7, month: 30}, DU_MAX = {day: 90, week: 52, month: 24};
+function amountName(u, n){
+  if (u === 'ayah') return countWord(n, 'آية واحدة', 'آيتان', 'آيات', 'آية');
+  if (u === 'quarter') return n === 1 ? 'ربع حزب' : n === 2 ? 'ربعا حزب' : AR(n) + (n <= 10 ? ' أرباع' : ' ربعًا');
+  if (u === 'juz') return countWord(n, 'جزء واحد', 'جزآن', 'أجزاء', 'جزءًا');
+  return countWord(n, 'وجه واحد', 'وجهان', 'أوجه', 'وجهًا');
+}
+const durN = (du, n) => du === 'day' ? countWord(n, 'يوم واحد', 'يومين', 'أيام', 'يومًا') : du === 'week' ? countWord(n, 'أسبوع واحد', 'أسبوعين', 'أسابيع', 'أسبوعًا') : countWord(n, 'شهر واحد', 'شهرين', 'أشهر', 'شهرًا');
+function wirdName(w){ if (!w) return '';
+  if (w.days) return 'ختمة خلال ' + (w.du ? durN(w.du, w.dn) : ({7:'أسبوع', 15:'١٥ يومًا', 30:'شهر', 60:'شهرين'}[w.days] || AR(w.days) + ' يومًا'));
+  if (!w.unit) return w.per % 20 === 0 ? (w.per === 20 ? 'جزء يوميًا' : AR(w.per / 20) + ' أجزاء يوميًا') : AR(w.per) + ' ' + pagesWord(w.per) + ' يوميًا';
+  return (w.khatma ? 'ختمة: ' : '') + amountName(w.unit, w.n) + ' يوميًا'; }
 
 /* ---------- ui state ---------- */
 let view = 'home';
@@ -1968,6 +1994,14 @@ const uth = s => String(s).replace(/([\u0627\u0623\u0625\u0622\u0671\u062F\u0630
   .replace(/[\u0657\u065E\u0656]/g, c => c === '\u0657' ? '\u08F0' : c === '\u065E' ? '\u08F1' : '\u08F2');
 const esc = s => uth(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const countWord = (n, one, two, few, many) => n === 1 ? one : n === 2 ? two : AR(n) + ' ' + (n <= 10 ? few : many);
+/* an open mushaf on its stand, drawn for the reading screen beside «اقرأ» */
+const OPEN_MUSHAF_SVG = `<svg class="omush" viewBox="0 0 140 100" aria-hidden="true"><defs><linearGradient id="omP" x1="0" x2="1"><stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#f3e7cc"/></linearGradient><linearGradient id="omP2" x1="1" x2="0"><stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#f3e7cc"/></linearGradient></defs>
+  <path d="M70 84 L20 92 L26 78 Z M70 84 L120 92 L114 78 Z" fill="#8a5a2b" opacity=".85"/>
+  <path d="M70 22 C55 14 30 12 10 16 L10 80 C30 76 55 78 70 86 Z" fill="#0f5c4d"/><path d="M70 22 C85 14 110 12 130 16 L130 80 C110 76 85 78 70 86 Z" fill="#0f5c4d"/>
+  <path d="M70 24 C56 17 34 16 15 19 L15 76 C34 73 56 75 70 82 Z" fill="url(#omP)"/><path d="M70 24 C84 17 106 16 125 19 L125 76 C106 73 84 75 70 82 Z" fill="url(#omP2)"/>
+  <path d="M21 25 C36 23 52 24 64 29 L64 74 C52 70 36 69 21 70 Z M119 25 C104 23 88 24 76 29 L76 74 C88 70 104 69 119 70 Z" fill="none" stroke="#c9a24a" stroke-width="1.2"/>
+  <g stroke="#7d6a4a" stroke-width="1" stroke-linecap="round" opacity=".55"><path d="M26 34h33M26 40h33M26 46h33M26 52h33M26 58h33M26 64h28M81 34h33M81 40h33M81 46h33M81 52h33M81 58h33M86 64h28"/></g>
+  <circle cx="42.5" cy="29" r="2" fill="#c9a24a"/><circle cx="97.5" cy="29" r="2" fill="#c9a24a"/><path d="M70 24 L70 82" stroke="#b9945a" stroke-width="1"/></svg>`;
 const pagesWord = n => n === 1 ? 'صفحة' : n === 2 ? 'صفحتان' : n <= 10 ? 'صفحات' : 'صفحة';
 /* memorization and review count mushaf pages as «أوجه», as huffaz do; reading (the wird) keeps «صفحة» */
 const facesWord = n => n === 1 ? 'وجه' : n === 2 ? 'وجهان' : n <= 10 ? 'أوجه' : 'وجهًا';
@@ -2638,20 +2672,28 @@ function vSetupReview(){
 
 /* ---------- setup: daily reading ---------- */
 function vSetupWird(){
-  const d = wd;
-  let sub = '';
-  if (d.mode === 'pages') sub = seg('wdN', [[1,'١'],[2,'٢'],[5,'٥'],[10,'١٠']], d.n);
-  if (d.mode === 'juz') sub = seg('wdN', [[1,'جزء'],[2,'جزآن'],[3,'٣ أجزاء']], d.n);
-  if (d.mode === 'khatma') sub = seg('wdN', [[7,'أسبوع'],[15,'١٥ يومًا'],[30,'شهر'],[60,'شهران']], d.n);
-  const per = d.mode === 'pages' ? d.n : d.mode === 'juz' ? d.n * 20 : Math.ceil(604 / d.n);
-  const rp = R().page;
-  return `<main>${back()}
-    <div><h1>الورد اليومي</h1><p class="muted">حدّد مقدار قراءتك كل يوم، وسنتابع التزامك.</p></div>
-    <div class="card"><h3>مقدار الورد</h3>${seg('wdMode', [['pages','صفحات'],['juz','أجزاء'],['khatma','ختمة']], d.mode)}${sub}
-      <p class="muted">${AR(per)} ${pagesWord(per)} يوميًا${d.mode === 'khatma' ? '، وستختم المصحف خلال المدة' : ''}.</p></div>
-    ${d.mode !== 'khatma' && rp > 1 ? `<div class="card"><h3>من أين ستبدأ؟</h3>${seg('wdFrom', [[rp, 'من صفحة ' + AR(rp)], [1, 'من أول المصحف']], d.from)}</div>` : ''}
-    <button class="btn" data-act="wdSave">حفظ</button>
-    ${S.wird ? '<button class="linkbtn" data-act="wdStop">إيقاف الورد اليومي</button>' : ''}</main>`;
+  const d = wd, kh = d.kind === 'khatma', rp = R().page;
+  const stepper = (act, id, val, max) => `<div class="stepper"><button class="btn ghost" data-act="${act}" data-v="${Math.max(1, val - 1)}" aria-label="أقل">−</button><input id="${id}" inputmode="numeric" autocomplete="off" value="${AR(val)}" aria-label="العدد"><button class="btn ghost" data-act="${act}" data-v="${Math.min(max, val + 1)}" aria-label="أكثر">+</button></div>`;
+  const units = [['ayah','آيات'],['page','وجه'],['quarter','ربع حزب'],['juz','جزء']].concat(kh ? [['dur','خلال مدة']] : []);
+  let body;
+  if (d.unit === 'dur') body = `<p style="margin:10px 0 2px"><b>في كم من الوقت تريد أن تختم؟</b></p>${seg('wdDu', [['day','يوم'],['week','أسبوع'],['month','شهر']], d.du)}${stepper('wdDn', 'wdDnIn', d.dn, DU_MAX[d.du])}<p class="muted" style="margin:0;text-align:center">خلال ${durN(d.du, d.dn)}. اضغط على الرقم لتكتب أي عدد.</p>`;
+  else body = `${stepper('wdN', 'wdNIn', d.n, RD_UNITS[d.unit].max)}<p class="muted" style="margin:0;text-align:center">${amountName(d.unit, d.n)} كل يوم. اضغط على الرقم لتكتب أي عدد.</p>`;
+  const days = d.unit === 'dur' ? d.dn * DU_DAYS[d.du] : Math.ceil(RD_TOT[d.unit] / d.n);
+  const daily = d.unit === 'dur' ? (p => 'حوالي ' + (p >= 1 ? countWord(Math.round(p), 'وجه واحد', 'وجهين', 'أوجه', 'وجهًا') : 'أقل من وجه') + ' (' + countWord(Math.max(1, Math.round(6236 / days)), 'آية واحدة', 'آيتين', 'آيات', 'آية') + ')')(604 / days) : amountName(d.unit, d.n);
+  const when = n => n > 60 ? AR(n) + ' يومًا تقريبًا (' + durName(n) + ')' : countWord(n, 'يوم واحد', 'يومين', 'أيام', 'يومًا');
+  const start = kh ? 1 : (d.from || 1), sName0 = Q[PAGE_SURA[start - 1] - 1][0];
+  const other = S.wird && isKhatma(S.wird) !== kh;
+  return `<main>${back('read')}
+    <div><h1>${kh ? 'خطة لختم المصحف كاملًا' : 'الورد اليومي'}</h1><p class="muted">${kh ? 'من سورة الفاتحة إلى سورة الناس، والتطبيق يقسّم لك القراءة على الأيام.' : 'مقدار تقرؤه كل يوم، والتطبيق يتابع التزامك.'}</p></div>
+    <div class="card"><h3>${kh ? 'كيف ستختم؟' : 'كم ستقرأ يوميًا؟'}</h3>${seg('wdUnit', units, d.unit).replace('class="seg"', units.length > 4 ? 'class="seg segw"' : 'class="seg"')}${body}</div>
+    ${!kh && rp > 1 ? `<div class="card"><h3>من أين ستبدأ؟</h3>${seg('wdFrom', [[rp, 'من صفحة ' + AR(rp)], [1, 'من أول المصحف']], d.from)}</div>` : ''}
+    <div class="card"><h3>ملخص خطتك</h3>
+      ${kh ? `<p>ستختم المصحف كاملًا، من سورة الفاتحة إلى سورة الناس.</p>` : `<p>ستبدأ من صفحة ${AR(start)} (سورة ${sName0}).</p>`}
+      <p>كل يوم: ${daily}.</p>
+      <p>${kh ? 'ستتم الختمة في ' + when(days) + ' بإذن الله.' : 'بهذا المقدار تختم المصحف كل ' + when(days) + '.'}</p>
+      <p class="muted">كلما قلبت صفحة في المصحف يتابع التطبيق تقدّمك وحده.${other ? (kh ? ' وستحل هذه الخطة محل وردك اليومي.' : ' وسيحل هذا الورد محل خطة الختم.') : ''}</p></div>
+    <button class="btn" data-act="wdSave">${kh ? 'ابدأ الختمة' : 'ابدأ الورد'}</button>
+    ${S.wird && isKhatma(S.wird) === kh ? `<button class="linkbtn" data-act="wdStop">${kh ? 'إيقاف خطة الختم' : 'إيقاف الورد اليومي'}</button>` : ''}</main>`;
 }
 
 /* ---------- progress ---------- */
@@ -3754,7 +3796,7 @@ function vReader(){
   let kl = '';
   const wt = wirdToday();
   if (wt && !wt.finished){ kl = `<p class="muted kline">${wt.left ? `الورد اليومي: قرأت ${AR(Math.min(wt.done, wt.per))} من ${AR(wt.per)} ${pagesWord(wt.per)}` : 'أتممت وردك اليوم، بارك الله فيك'}</p>`; }
-  const fin = S.wird && S.wird.days && S.wird.pos === 604 && p === 604;
+  const fin = S.wird && isKhatma(S.wird) && S.wird.pos === 604 && p === 604;
   return `<div class="reader${AU && AU.ctx === 'reader' ? ' hasau' : ''}">
     <header class="rhead">${DECO}<div class="rrow">
       <button class="rb" data-act="rdBack">→ رجوع</button>
@@ -4413,15 +4455,19 @@ function vN40h(){
 function vRead(){
   const r = R();
   let h = back('home') + `<h1>قراءة</h1>`;
-  h += r.page ? `<div class="card hero"><p class="muted">أكمل من حيث توقفت</p><h2>صفحة ${AR(r.page)} · سورة ${Q[PAGE_SURA[r.page - 1] - 1][0]}</h2><button class="btn soft" data-act="rdOpen" data-v="${r.page}">افتح المصحف</button></div>`
-    : `<div class="card hero"><h2>المصحف الشريف</h2><p class="muted">مصحف المدينة النبوية برواية حفص عن عاصم، بنفس صفحات المصحف الورقي.</p><button class="btn soft" data-act="rdOpen" data-v="1">ابدأ من سورة الفاتحة</button></div>`;
-  const wt = wirdToday();
-  if (!wt) h += `<div class="card wsetc"><h3>${TI.wird}الورد اليومي</h3><p class="muted">حدّد مقدار قراءتك كل يوم: صفحات، أو أجزاء، أو ختمة في مدة تختارها.</p><button class="btn" data-act="go" data-v="setupWird">${TI.wird}حدّد وردك</button></div>`;
-  else if (wt.finished) h += `<div class="card" style="text-align:center"><div class="done-mark">ختمت القرآن</div><p>تقبّل الله منك.</p><button class="btn soft" data-act="go" data-v="setupWird">ابدأ وردًا جديدًا</button></div>`;
-  else { const pct = S.wird.days ? Math.round((S.wird.pos - 1) / 604 * 100) : null;
-    h += `<div class="card"><div class="row"><h3>الورد اليومي · ${wirdName(S.wird)}</h3>${pct != null ? `<b>${AR(pct)}٪</b>` : ''}</div>${pct != null ? `<div class="bar" style="color:var(--accent)"><i style="width:${pct}%"></i></div>` : ''}
+  h += `<div class="card hero rdhero"><div class="iqra">${OPEN_MUSHAF_SVG}<span class="iqw">اقْرَأْ</span></div>
+    ${r.page ? `<button class="btn" data-act="rdOpen" data-v="${r.page}">أكمل من حيث توقفت: صفحة ${AR(r.page)} · سورة ${Q[PAGE_SURA[r.page - 1] - 1][0]}</button>` : ''}
+    <div class="rdstart"><button class="btn soft" data-act="rdOpen" data-v="1">ابدأ بسورة الفاتحة</button><select id="rdSuraSel" aria-label="اختر سورة"><option value="">أو اختر سورة</option>${Q.map((q, i) => `<option value="${i + 1}">${AR(i + 1)}. ${q[0]}</option>`).join('')}</select></div></div>`;
+  const wt = wirdToday(), kh = isKhatma(S.wird);
+  const planCard = (isK) => {
+    const title = isK ? 'خطة لختم المصحف كاملًا' : 'الورد اليومي', setup = isK ? 'setupKhatma' : 'setupWird';
+    if (!wt || kh !== isK) return `<div class="card wsetc"><h3>${TI.wird}${title}</h3><p class="muted">${isK ? 'اختم المصحف بمقدار يومي تختاره (آيات أو أوجه أو أرباع أو أجزاء) أو خلال مدة تحددها.' : 'حدّد مقدار قراءتك كل يوم: آيات أو أوجه أو أرباع أو أجزاء.'}</p><button class="btn" data-act="go" data-v="${setup}">${TI.wird}${isK ? 'ضع خطة الختم' : 'حدّد وردك'}</button></div>`;
+    if (wt.finished) return `<div class="card" style="text-align:center"><div class="done-mark">ختمت القرآن</div><p>تقبّل الله منك.</p><button class="btn soft" data-act="go" data-v="${setup}">ابدأ ختمة جديدة</button></div>`;
+    const pct = isK ? Math.round((S.wird.pos - 1) / 604 * 100) : null;
+    return `<div class="card"><div class="row"><h3>${title} · ${wirdName(S.wird)}</h3>${pct != null ? `<b>${AR(pct)}٪</b>` : ''}</div>${pct != null ? `<div class="bar" style="color:var(--accent)"><i style="width:${pct}%"></i></div>` : ''}
       <p>اليوم: من صفحة ${AR(wt.from)} إلى ${AR(wt.to)}</p><p class="muted">${wt.left ? 'بقي ' + AR(wt.left) + ' ' + pagesWord(wt.left) : 'أتممت ورد اليوم، بارك الله فيك'}</p>
-      <div class="rnav">${wt.left ? `<button class="btn" data-act="rdOpen" data-v="${S.wird.pos}">${wt.done ? 'أكمل الورد' : 'ابدأ الورد'}</button>` : ''}<button class="btn ghost" data-act="go" data-v="setupWird">تعديل</button></div></div>`; }
+      <div class="rnav">${wt.left ? `<button class="btn" data-act="rdOpen" data-v="${S.wird.pos}">${wt.done ? 'أكمل' : 'ابدأ'}</button>` : ''}<button class="btn ghost" data-act="go" data-v="${setup}">تعديل</button></div></div>`; };
+  h += planCard(false) + planCard(true);
   h += dlCard();
   h += `<div class="card"><div class="tabs3" role="group" aria-label="الفهرس">${[['sura','السور'],['juz','الأجزاء'],['marks','علاماتي']].map(([k2, l]) => `<button data-act="rdTab" data-v="${k2}" aria-pressed="${rdTab === k2}">${l}</button>`).join('')}</div>`;
   if (rdTab === 'sura') h += `<input class="search" id="rdSearch" type="search" placeholder="ابحث عن سورة" value="${esc(rdQuery)}" autocomplete="off"><div id="rdList">${suraRows()}</div>`;
@@ -4551,7 +4597,8 @@ const GUIDE = [
  ['المراجعة', ['اضغط «مراجعة» وحدّد ما حفظته من قبل، وكم ستراجع كل يوم.',
    'اضغط الجزء أو السورة مرة: «أحفظه». مرة ثانية: «حفظي فيه ضعيف»، فسيأتي أولًا في مراجعتك.',
    'الآيات التي ستخطئ فيها ستُجمع في «مواضع الضعف»، وستخرج منها إذا سمّعتها مرتين بلا خطأ.']],
- ['الورد اليومي', ['اضغط «ورد يومي» وحدّد المقدار: صفحات، أو أجزاء، أو ختمة في مدة تختارها، ومن أين ستبدأ.',
+ ['الورد اليومي وخطة الختم', ['من «قراءة» اضغط «الورد اليومي» وحدّد ما تقرؤه كل يوم: آيات أو أوجه أو أرباع أو أجزاء، ومن أين ستبدأ.',
+   'أو اضغط «خطة لختم المصحف كاملًا»: بمقدار يومي تختاره، أو خلال مدة (أيام أو أسابيع أو أشهر)، وسيقسّم التطبيق المصحف على الأيام.',
    'اضغط على مربع الورد ليفتح المصحف على ورد اليوم، والتطبيق يتابع ما قرأته.']],
  ['مواقيت الصلاة والقبلة', ['اضغط شريط المواقيت في الشاشة الرئيسية ليظهر جدول اليوم كاملًا.',
    'المدينة وطريقة الحساب من الإعدادات، «مواقيت الصلاة»، أو اضغط «استخدم موقعي».',
@@ -4601,7 +4648,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !IN_CLAUDE
 /* The phone keeps the app open in the background, so a new version would only arrive after a full restart.
    When the app comes back to the screen, check a tiny version file and reload if there is a newer version
    (only when nothing is in progress, so no recitation or session is interrupted). */
-const BUILD = 'r221';
+const BUILD = 'r222';
 function checkUpdate(){
   if (sess || REC || !navigator.onLine) return;
   fetch('beta/version.txt?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.text() : '').then(v => { v = v.trim(); if (v && v !== BUILD && !sess && !REC) location.reload(); }).catch(() => {});
@@ -4618,7 +4665,12 @@ function go(v){
   if (v === 'recite' && rc) rc.hifz = false;
   if (v === 'recite' && !rc){ const p = R().page || 1, sa = gidToSA(PSTART[p]); rc = {kind:'surah', s:sa[0], j:juzOf(p), a:p, b:Math.min(604, p + 1), fa:1, ta:nAy(sa[0])}; }
   if (v === 'setupReview') rvd = {known:[...(S.rev.known || [])], weak:[...(S.rev.weak || [])], ksur:[...(S.rev.ksur || [])], wsur:[...(S.rev.wsur || [])], tab:'juz', unit:S.rev.unit || 'pages', n:S.rev.n || 5};
-  if (v === 'setupWird'){ const w = S.wird; wd = w ? {mode: w.days ? 'khatma' : w.per % 20 === 0 ? 'juz' : 'pages', n: w.days || (w.per % 20 === 0 ? w.per / 20 : w.per), from: w.pos} : {mode:'pages', n:5, from: R().page || 1}; }
+  if (v === 'setupWird' || v === 'setupKhatma'){ const kind = v === 'setupKhatma' ? 'khatma' : 'wird', w = S.wird && isKhatma(S.wird) === (kind === 'khatma') ? S.wird : null;
+    wd = {kind, unit: w ? (w.days ? 'dur' : w.unit || (w.per % 20 === 0 ? 'juz' : 'page')) : (kind === 'khatma' ? 'dur' : 'page'), n: w && !w.days ? (w.n || (w.per % 20 === 0 ? w.per / 20 : w.per)) : 5,
+      du: w && w.du || 'month', dn: w && w.dn || (w && w.days ? w.days : 1), from: w ? w.pos : R().page || 1};
+    if (w && w.days && !w.du){ wd.du = 'day'; }
+    if (!RD_UNITS[wd.unit] && wd.unit !== 'dur') wd.unit = 'page';
+    v = 'setupWird'; }
   view = v; render(); window.scrollTo(0, 0);
 }
 /* Computer with a mouse: rest the pointer on a dotted word to see its meaning. */
@@ -4707,14 +4759,16 @@ app.addEventListener('click', e => {
     else { view = 'home'; render(); toast(rvd.known.length || Object.keys(S.learned).length ? 'حُفظت خطة المراجعة. لا مراجعة متبقية اليوم.' : 'حُفظت خطة المراجعة. اختر الأجزاء التي تحفظها، أو ابدأ الحفظ، لتظهر لك مراجعة.'); }
     window.scrollTo(0, 0); return; }
   /* daily reading setup */
-  if (a === 'wdMode'){ wd.mode = v; wd.n = v === 'pages' ? 5 : v === 'juz' ? 1 : 30; render(); return; }
+  if (a === 'wdUnit'){ wd.unit = v; if (v !== 'dur') wd.n = RD_UNITS[v].def; render(); return; }
   if (a === 'wdN'){ wd.n = +v; render(); return; }
+  if (a === 'wdDu'){ wd.du = v; wd.dn = v === 'day' ? 30 : v === 'week' ? 4 : 1; render(); return; }
+  if (a === 'wdDn'){ wd.dn = +v; render(); return; }
   if (a === 'wdFrom'){ wd.from = +v; render(); return; }
   if (a === 'wdSave'){
-    const per = wd.mode === 'pages' ? wd.n : wd.mode === 'juz' ? wd.n * 20 : Math.ceil(604 / wd.n);
-    const pos = wd.mode === 'khatma' ? 1 : (wd.from || 1);
-    S.wird = {per, days: wd.mode === 'khatma' ? wd.n : null, pos, day: today(), from: pos}; save();
-    const wt = wirdToday(); openReader(pos, 'home'); toast(`بدأ وردك: ${wirdName(S.wird)}. اليوم من صفحة ${AR(wt.from)} إلى ${AR(wt.to)}.`); return;
+    const kh = wd.kind === 'khatma', pos = kh ? 1 : (wd.from || 1);
+    S.wird = wd.unit === 'dur' ? {kind:'khatma', khatma:true, days: wd.dn * DU_DAYS[wd.du], du: wd.du, dn: wd.dn, per: Math.ceil(604 / (wd.dn * DU_DAYS[wd.du])), pos, day: today(), from: pos}
+      : {kind: wd.kind, khatma: kh, unit: wd.unit, n: wd.n, days: null, per: 1, pos, day: today(), from: pos}; save();
+    const wt = wirdToday(); openReader(pos, 'home'); toast(`${isKhatma(S.wird) ? 'بدأت ختمتك' : 'بدأ وردك'}: ${wirdName(S.wird)}. اليوم من صفحة ${AR(wt.from)} إلى ${AR(wt.to)}.`); return;
   }
   if (a === 'wdStop'){ S.wird = null; save(); view = 'home'; render(); return; }
   /* start sessions */
@@ -4918,6 +4972,9 @@ app.addEventListener('change', e => {
   if (e.target.id === 'recSel'){ S.reciter = e.target.value; save(); if (AU){ const l = AU.list.slice(AU.i), c = AU.ctx; audPlay(l, c); } else render(); return; }
   if (e.target.id === 'mtSel'){ const id = e.target.value, d = MT && MT.devs.find(x => x.deviceId === id); S.micId = id; S.micLabel = d ? d.label : ''; save(); mtStart(); return; }
   if (e.target.id === 'hdSel'){ hd.n = +e.target.value; render(); }
+  if (e.target.id === 'wdNIn'){ const n = toNum(e.target.value); if (n) wd.n = Math.max(1, Math.min(RD_UNITS[wd.unit].max, n)); setTimeout(render, 0); return; }
+  if (e.target.id === 'wdDnIn'){ const n = toNum(e.target.value); if (n) wd.dn = Math.max(1, Math.min(DU_MAX[wd.du], n)); setTimeout(render, 0); return; }
+  if (e.target.id === 'rdSuraSel'){ const s = +e.target.value; if (s) setTimeout(() => openReader(gPage(GBASE[s - 1] + 1), 'read'), 0); return; }
   if (e.target.id === 'hdRepsIn'){ const n = toNum(e.target.value); if (n) hd.reps = Math.max(1, Math.min(40, n)); setTimeout(render, 0); return; }
   if (e.target.id === 'hdPnIn'){ const n = toNum(e.target.value); if (n) hd.pn = Math.max(1, Math.min(PN_MAX[hd.ptype] || 50, n)); setTimeout(render, 0); return; }
   if (e.target.id === 'hdOldIn' || e.target.id === 'hmOldIn'){ const n = toNum(e.target.value);
