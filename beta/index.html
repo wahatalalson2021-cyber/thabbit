@@ -2038,6 +2038,13 @@ function bandTitle(){
   w.appendChild(h); top.appendChild(w);
   if (nx !== h && !nx.children.length && !nx.textContent.trim()) nx.remove();
 }
+/* Redraw without losing the reader's place: the page scroll and the scroll inside surah / juz grids stay where they were
+   (tapping a surah in a long list must not jump back to the top). */
+function keepScroll(fn){
+  const y = window.scrollY, gs = [...document.querySelectorAll('.sgrid, .jgrid')].map(e => e.scrollTop);
+  fn();
+  window.scrollTo(0, y); document.querySelectorAll('.sgrid, .jgrid').forEach((e, i) => { if (gs[i] != null) e.scrollTop = gs[i]; });
+}
 function render(){
   let h = '';
   if (AU && ((AU.ctx === 'voice' && (view === 'session' || view === 'reader' || view === 'mictest')) || (AU.ctx === 'reader' && view !== 'reader') || (AU.ctx === 'tj' && view !== 'tjl') || (AU.ctx === 'sess' && (view !== 'session' || !sess || sess.phase !== 'read')))) audStop(true);
@@ -4677,7 +4684,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !IN_CLAUDE
 /* The phone keeps the app open in the background, so a new version would only arrive after a full restart.
    When the app comes back to the screen, check a tiny version file and reload if there is a newer version
    (only when nothing is in progress, so no recitation or session is interrupted). */
-const BUILD = 'r227';
+const BUILD = 'r228';
 function checkUpdate(){
   if (sess || REC || !navigator.onLine) return;
   fetch('beta/version.txt?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.text() : '').then(v => { v = v.trim(); if (v && v !== BUILD && !sess && !REC) location.reload(); }).catch(() => {});
@@ -4776,7 +4783,7 @@ app.addEventListener('click', e => {
   /* review setup */
   if (a === 'rvJuz' || a === 'rvSur'){ rvd.err = ''; const x = +v, k = a === 'rvJuz' ? rvd.known : rvd.ksur, w = a === 'rvJuz' ? rvd.weak : rvd.wsur;
     if (!k.includes(x)) k.push(x); else if (!w.includes(x)) w.push(x); else { k.splice(k.indexOf(x), 1); w.splice(w.indexOf(x), 1); }   // none -> known -> weak -> none
-    render(); return; }
+    keepScroll(render); return; }
   if (a === 'rvTab'){ rvd.tab = v; render(); return; }
   if (a === 'rvAll'){ rvd.known = v === '1' ? Array.from({length:30}, (_, i) => i + 1) : []; rvd.weak = []; if (v !== '1'){ rvd.ksur = []; rvd.wsur = []; } render(); return; }
   if (a === 'rvUnit'){ rvd.unit = v; rvd.n = v === 'pages' ? 5 : 1; render(); return; }
@@ -4813,7 +4820,7 @@ app.addEventListener('click', e => {
   if (a === 'freeHifz'){ go('recite'); rc.hifz = true; if (!['ayat','pages','surah','juz'].includes(rc.kind)) rc.kind = 'ayat';
     if (!rc.fhInit){ rc.fhInit = 1; rc.kind = 'ayat'; rc.j = 1; rc.fa = 1; rc.ta = Math.min(nAy(rc.s), 3); rc.b = rc.a; } render(); return; }
   if (a === 'fhSet'){ const [f, n] = v.split(':'); fhApply(f, +n); render(); return; }
-  if (a === 'fhSur'){ rc.s = +v; rc.fa = 1; rc.ta = nAy(rc.s); render(); return; }
+  if (a === 'fhSur'){ rc.s = +v; rc.fa = 1; rc.ta = nAy(rc.s); keepScroll(render); return; }
   if (a === 'mistGo'){ const ks = v === 'all' ? mistKeys() : [+v]; if (ks.length){ retMist = true;
       startSession(ks.map(g => ({type:'recite', mist:true, page:gPage(g), chunk:{r:[[g, g]]}})));
       sess.banner = 'تسميع مواضع أخطائك: ' + countWord(ks.length, 'آية واحدة', 'آيتان', 'آيات', 'آية') + '. الآية التي تسمّعها مرتين بلا خطأ ستخرج من القائمة.'; render(); } return; }
