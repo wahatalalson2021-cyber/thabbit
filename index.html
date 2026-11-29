@@ -693,7 +693,13 @@ main > .top .x{background:#fff;color:#0b5a51;border:0;border-radius:999px;paddin
 .adkcard{margin-top:0}
 .adkcard .ptop b svg,.adkcard .ptcity svg{color:var(--gold)}
 .adkok{color:var(--good)!important;font-weight:600}
-.seg{display:flex;gap:4px;background:var(--accent-soft);padding:4px;border-radius:999px;margin:4px 0 6px}.segw{flex-wrap:wrap;border-radius:18px}.rdhero .iqra{display:flex;align-items:center;justify-content:center;gap:14px;margin:4px 0 12px}.rdhero .omush{width:150px;height:auto;flex:0 0 auto}.rdhero .iqw{font-family:var(--f-quran);font-size:3.4rem;line-height:1.3;color:#f3d27a;text-shadow:0 2px 6px rgba(0,0,0,.25)}.rdhero .btn{width:100%;margin-bottom:8px}.rdstart select{padding:10px 8px}.rdstart{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:stretch}.rdstart .btn{margin:0}.rdstart select{font:inherit;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);padding:8px;min-width:0}.rtset{display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0 4px;font-size:.9rem;color:var(--muted)}.rtset .rtb{width:34px;height:34px;flex:0 0 34px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;font-size:1.1rem;font-weight:700;cursor:pointer;padding:0}.rtset .rtb:disabled{opacity:.4}.rtset b{color:var(--ink);min-width:24px;text-align:center}.seg.segw button{flex:1 0 22%;white-space:nowrap;padding-inline:4px}
+.seg{display:flex;gap:4px;background:var(--accent-soft);padding:4px;border-radius:999px;margin:4px 0 6px}.segw{flex-wrap:wrap;border-radius:18px}:root{--pg-part:#9fc9bd}.pgtop{display:flex;align-items:center;gap:14px}.pring{width:120px;height:120px;flex:0 0 120px;color:var(--ink)}.pgbig{font-size:1.5rem}
+.pgmap{display:grid;gap:5px;margin:10px 0 0}.pgmap.juz{grid-template-columns:repeat(6,1fr)}.pgmap.sur{grid-template-columns:repeat(3,1fr);max-height:420px;overflow:auto}
+.pgmap button{border:1.5px solid var(--line);border-radius:9px;padding:9px 2px;font:inherit;font-size:.85rem;background:var(--surface);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.pgmap button[data-st="part"]{background:linear-gradient(to left,var(--pg-part) var(--p),var(--surface) var(--p));border-color:var(--pg-part)}
+.pgmap button[data-st="full"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}.pgmap button[data-st="weak"]{background:var(--bad);border-color:var(--bad);color:#fff}
+.achv{display:flex;flex-wrap:wrap;gap:6px}.achv span{display:flex;flex-direction:column;align-items:center;border:1px solid var(--line);border-radius:10px;padding:5px 10px;background:var(--surface)}.achv small{color:var(--muted);font-size:.72rem}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:10px 0 0}.cal i{aspect-ratio:1;border-radius:5px;background:var(--line);opacity:.6}.cal i.on{background:var(--accent);opacity:1}.cal i.today{outline:2px solid var(--warn);outline-offset:1px}.rdhero .iqra{display:flex;align-items:center;justify-content:center;gap:14px;margin:4px 0 12px}.rdhero .omush{width:150px;height:auto;flex:0 0 auto}.rdhero .iqw{font-family:var(--f-quran);font-size:3.4rem;line-height:1.3;color:#f3d27a;text-shadow:0 2px 6px rgba(0,0,0,.25)}.rdhero .btn{width:100%;margin-bottom:8px}.rdstart select{padding:10px 8px}.rdstart{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:stretch}.rdstart .btn{margin:0}.rdstart select{font:inherit;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);padding:8px;min-width:0}.rtset{display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0 4px;font-size:.9rem;color:var(--muted)}.rtset .rtb{width:34px;height:34px;flex:0 0 34px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;font-size:1.1rem;font-weight:700;cursor:pointer;padding:0}.rtset .rtb:disabled{opacity:.4}.rtset b{color:var(--ink);min-width:24px;text-align:center}.seg.segw button{flex:1 0 22%;white-space:nowrap;padding-inline:4px}
 .stepper{display:grid;grid-template-columns:56px 1fr 56px;gap:8px;align-items:center;margin:6px 0 4px}
 .stepper .btn{font-size:1.5rem;padding:6px 0;line-height:1}
 .stepper input{font:inherit;font-size:1.4rem;font-weight:700;text-align:center;border:1px solid var(--line);border-radius:12px;padding:8px;background:var(--surface);color:var(--ink);width:100%;box-sizing:border-box}
@@ -929,6 +935,11 @@ const DAY = 86400000;
 function realDay(){ const d = new Date(); return Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / DAY); }
 function today(){ return realDay() + ((S && S.dayOffset) || 0); }
 function markDay(){ S.days[today()] = 1; }
+/* A small daily log for «تقدّمي»: a = ayat memorized, r = faces reviewed, p = mushaf pages read, w / k = words judged / right
+   in voice recitation. Kept for the last 120 days. */
+function logDay(k, n){ if (!n) return; const t = today(); S.log = S.log || {}; const d = S.log[t] = S.log[t] || {}; d[k] = (d[k] || 0) + n;
+  for (const x in S.log) if (+x < t - 120) delete S.log[x]; }
+const chunkFaces = c => { const ps = new Set(); c.r.forEach(([a, b]) => { for (let g = a; g <= b; g++) ps.add(gPage(g)); }); return ps.size; };
 function streak(){
   let t = today(); if (!S.days[t]) t--;
   let n = 0; while (S.days[t]){ n++; t--; } return n;
@@ -1826,7 +1837,7 @@ function schedule(c, g){
 function learnNew(idx, g){
   const t = today();
   S.learned[idx] = {iv:1, ef: g === 3 ? 2.5 : 2.2, reps:1, lapses:0, due:t + 1, last:t, on:t};
-  S.nextNew = Math.max(S.nextNew, idx + 1); S.lastNewDay = t; if (S.inprog && S.inprog.idx === idx) S.inprog = null; markDay(); save();
+  S.nextNew = Math.max(S.nextNew, idx + 1); S.lastNewDay = t; if (S.inprog && S.inprog.idx === idx) S.inprog = null; logDay('a', nAyat(S.chunks[idx])); markDay(); save();
 }
 function dueList(){
   const t = today();
@@ -2040,7 +2051,7 @@ function bandTitle(){
 }
 /* Redraw without losing the reader's place: the page scroll and the scroll inside surah / juz grids stay where they were
    (tapping a surah in a long list must not jump back to the top). */
-const SCROLLERS = '.sgrid, .jgrid, .mlist, .tfbox';
+const SCROLLERS = '.sgrid, .jgrid, .mlist, .tfbox, .pgmap';
 function keepScroll(fn){
   const y = window.scrollY, gs = [...document.querySelectorAll(SCROLLERS)].map(e => e.scrollTop);
   fn();
@@ -2421,7 +2432,7 @@ function learnFree(c, g){
   const t = today(), key = JSON.stringify(c.r), old = S.arch.find(x => JSON.stringify(x.c.r) === key);
   const rec = {iv:1, ef: g === 3 ? 2.5 : 2.2, reps:1, lapses:0, due:t + 1, last:t, on:t, free:1};
   if (old) Object.assign(old, rec); else S.arch.push(Object.assign({c:{r:c.r}}, rec));
-  S.rev.day = null; markDay(); save();
+  S.rev.day = null; logDay('a', nAyat(c)); markDay(); save();
 }
 /* The number fields of «احفظ ما تختاره»: kept in range (a juz from 1 to 30, ayat within the surah, pages within the mushaf). */
 function fhApply(f, n){
@@ -2465,6 +2476,7 @@ function vRecite(){
    Kept until the reader recites that ayah twice with no red word. */
 function noteMistakes(t){
   if (!sess || !sess.usedMic || !t || t.wasl) return;
+  { let w = 0, ok = 0; for (let i = 0; i < (sess.p || 0); i++){ w++; if (sess.ws[i] === 'ok') ok++; } logDay('w', w); logDay('k', ok); }
   const ay = chunkAyat(itemChunk(t)); let k = 0;
   ay.forEach(x => { const ws = x.txt.split(' '), idx = ws.map((_, j) => k + j); k += ws.length;
     if (idx.some(i => i >= sess.p)) return;                       // not reached: no judgement
@@ -2741,30 +2753,76 @@ function vSetupWird(){
 }
 
 /* ---------- progress ---------- */
+/* ---------- my progress ---------- */
+/* Everything memorized, as a set of ayat: the plan, «احفظ ما تختاره», and what the reader marked as memorized before the app. */
+function memoInfo(){
+  const set = new Set(), on = new Map(), add = (a, b, d) => { for (let g = a; g <= b; g++){ set.add(g); if (d != null && !(on.get(g) <= d)) on.set(g, d); } };
+  Object.keys(S.learned).forEach(i => { const c = S.chunks[i]; if (c) c.r.forEach(([a, b]) => add(a, b, S.learned[i].on)); });
+  S.arch.forEach(x => x.c.r.forEach(([a, b]) => add(a, b, x.on)));
+  (S.rev.known || []).forEach(j => add(JSTART[j], j === 30 ? GBASE[114] : JSTART[j + 1] - 1));
+  (S.rev.ksur || []).forEach(n => add(GBASE[n - 1] + 1, GBASE[n]));
+  const weak = new Set(); weakPages().forEach(p => { for (let g = PSTART[p]; g < PSTART[p + 1]; g++) weak.add(g); });
+  Object.keys(S.mist || {}).forEach(g => weak.add(+g));
+  Object.keys(S.learned).forEach(i => { const c = S.chunks[i]; if (c && strength(S.learned[i]) === 'weak') c.r.forEach(([a, b]) => { for (let g = a; g <= b; g++) weak.add(g); }); });
+  return {set, on, weak};
+}
+function unitState(info, a, b){
+  let m = 0, w = false, last = null, known = true;
+  for (let g = a; g <= b; g++) if (info.set.has(g)){ m++; if (info.weak.has(g)) w = true; const d = info.on.get(g); if (d != null){ known = false; if (last == null || d > last) last = d; } }
+  const tot = b - a + 1;
+  return {st: !m ? 'none' : m < tot ? 'part' : w ? 'weak' : 'full', pct: Math.round(m / tot * 100), last, before: known && m === tot};
+}
+const dayDate = d => { try { return new Date(d * DAY).toLocaleDateString('ar-EG', {day: 'numeric', month: 'long', timeZone: 'UTC'}); } catch (e) { return ''; } };
+let pgTab = 'juz';
 function vProgress(){
-  const ids = Object.keys(S.learned).map(Number).filter(i => S.chunks[i]);
-  const learnedAyat = ids.reduce((n, i) => n + nAyat(S.chunks[i]), 0) + S.arch.reduce((n, x) => n + nAyat(x.c), 0);
-  const weak = ids.filter(i => strength(S.learned[i]) === 'weak');
+  const info = memoInfo(), N = info.set.size, pct = Math.round(N / 6236 * 1000) / 10, t = today();
+  const faces = (() => { const ps = new Set(); info.set.forEach(g => ps.add(gPage(g))); return ps.size; })();
+  const R0 = 52, C0 = 2 * Math.PI * R0;
   let h = band() + `<h1>تقدّمي</h1>
-  <div class="grid3"><div class="stat"><b>${AR(learnedAyat)}</b><span>آية محفوظة</span></div>
-  <div class="stat"><b>${AR(streak())}</b><span>أيام متتالية</span></div>
-  <div class="stat"><b>${AR(weak.length)}</b><span>مواضع ضعف</span></div></div>`;
-  if (weak.length){
-    h += `<div class="card"><h3>مواضع تحتاج عناية</h3><p class="muted">مقاطع نسيتها أكثر من مرة. راجعها الآن.</p>
-      <div class="chips">${weak.map(i => `<button class="chip" style="border:0" data-act="practice" data-v="${i}">${cShort(S.chunks[i])}</button>`).join('')}</div></div>`;
-  }
-  if (!S.hifz) return h + `<div class="card"><p class="muted">لم تبدأ خطة حفظ بعد.</p><button class="btn soft" data-act="go" data-v="setupHifz">ابدأ خطة حفظ</button></div>`;
-  h += `<div class="card"><h3>خريطة الحفظ · ${hifzName(S.hifz)}</h3><p class="muted">كل مربع مقطع يوم. اضغط على مقطع محفوظ لتراجعه.</p>
-    <div class="legend"><span><i style="background:var(--line)"></i>لم يُحفظ</span><span><i style="background:var(--warn)"></i>جديد</span><span><i style="background:var(--accent)"></i>جيد</span><span><i style="background:var(--good)"></i>ثابت</span><span><i style="background:var(--bad)"></i>ضعيف</span></div>`;
-  let lastS = null, row = '';
-  S.chunks.forEach((c, i) => {
-    const s = cFirstSurah(c);
-    if (s !== lastS){ if (row) h += row + '</div></div>'; row = `<div class="surah"><div class="row"><span>${sName(s)}</span><span class="muted">${AR(Q[s - 1][1].length)} آية</span></div><div class="segs">`; lastS = s; }
-    const st = strength(S.learned[i]);
-    row += `<button data-act="practice" data-v="${i}" data-st="${st}" ${st === 'none' ? 'disabled' : ''} aria-label="${cLabel(c)}"></button>`;
-  });
-  if (row) h += row + '</div></div>';
-  return h + '</div>';
+  <div class="card pgtop"><svg class="pring" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="${R0}" fill="none" stroke="var(--line)" stroke-width="10"/><circle cx="60" cy="60" r="${R0}" fill="none" stroke="var(--accent)" stroke-width="10" stroke-linecap="round" stroke-dasharray="${(C0 * N / 6236).toFixed(1)} ${C0.toFixed(1)}" transform="rotate(-90 60 60)"/><text x="60" y="58" text-anchor="middle" font-size="20" font-weight="700" fill="currentColor">${AR(String(pct))}٪</text><text x="60" y="78" text-anchor="middle" font-size="10" fill="currentColor" opacity=".7">من المصحف</text></svg>
+    <div><b class="pgbig">${AR(N.toLocaleString('en'))} آية</b><p class="muted" style="margin:2px 0">حفظتها من ${AR('6,236')} آية</p><p class="muted" style="margin:0">تعادل ${countWord(faces, 'وجهًا واحدًا', 'وجهين', 'أوجه', 'وجهًا')}${(x => x < 1 ? '، أي أقل من جزء' : '، أي حوالي ' + (x === 1 ? 'جزء واحد' : x === 2 ? 'جزأين' : AR(String(x)) + (x <= 10 ? ' أجزاء' : ' جزءًا')))(Math.round(faces / 20 * 10) / 10)}</p></div></div>`;
+  /* the mushaf map */
+  const units = pgTab === 'juz' ? Array.from({length: 30}, (_, i) => ({k: 'j', n: i + 1, a: JSTART[i + 1], b: i === 29 ? GBASE[114] : JSTART[i + 2] - 1, l: AR(i + 1)}))
+    : Q.map((q, i) => ({k: 's', n: i + 1, a: GBASE[i] + 1, b: GBASE[i + 1], l: AR(i + 1) + '. ' + q[0]}));
+  const us = units.map(u => Object.assign(u, unitState(info, u.a, u.b)));
+  h += `<div class="card"><h3>خريطة المصحف</h3>${seg('pgTab', [['juz','الأجزاء'],['sur','السور']], pgTab)}
+    <div class="legend"><span><i style="background:var(--line)"></i>لم يُحفظ</span><span><i style="background:var(--pg-part)"></i>جارٍ</span><span><i style="background:var(--accent)"></i>محفوظ</span><span><i style="background:var(--bad)"></i>يحتاج تثبيتًا</span></div>
+    <div class="pgmap ${pgTab}">${us.map(u => `<button data-act="pgUnit" data-v="${u.k}:${u.n}" data-st="${u.st}" style="--p:${u.pct}%" aria-label="${pgTab === 'juz' ? 'الجزء ' + u.l : 'سورة ' + Q[u.n - 1][0]}: ${u.st === 'none' ? 'لم يُحفظ' : u.pct + '٪'}">${u.l}</button>`).join('')}</div>
+    <p class="muted" style="margin:6px 0 0">اضغط على ${pgTab === 'juz' ? 'جزء' : 'سورة'} محفوظة لتسمّعها، أو غير محفوظة لتبدأ حفظها.</p></div>`;
+  /* achievements */
+  const doneJ = Array.from({length: 30}, (_, i) => i + 1).map(j => Object.assign({n: j}, unitState(info, JSTART[j], j === 30 ? GBASE[114] : JSTART[j + 1] - 1))).filter(x => x.st === 'full' || x.st === 'weak');
+  const doneS = Q.map((q, i) => Object.assign({n: i + 1}, unitState(info, GBASE[i] + 1, GBASE[i + 1]))).filter(x => x.st === 'full' || x.st === 'weak');
+  const when = x => x.before ? 'قبل التطبيق' : x.last != null ? dayDate(x.last) : '';
+  h += `<div class="card"><h3>إنجازاتي</h3>${doneJ.length || doneS.length ? `
+    ${doneJ.length ? `<p class="muted" style="margin:0 0 4px">الأجزاء التي أتممتها (${AR(doneJ.length)})</p><div class="achv">${doneJ.map(x => `<span><b>الجزء ${AR(x.n)}</b><small>${when(x)}</small></span>`).join('')}</div>` : ''}
+    <p class="muted" style="margin:8px 0 4px">السور التي أتممتها (${AR(doneS.length)})</p><div class="achv">${doneS.slice().sort((a, b) => (b.last || 0) - (a.last || 0)).map(x => `<span><b>${Q[x.n - 1][0]}</b><small>${when(x)}</small></span>`).join('')}</div>`
+    : '<p class="muted">حين تتم حفظ سورة أو جزء كامل سيظهر هنا مع تاريخه.</p>'}</div>`;
+  /* commitment: the last 35 days */
+  const days = Object.keys(S.days || {}).map(Number).sort((a, b) => a - b); let best = 0, run = 0, prev = null;
+  days.forEach(d => { run = prev != null && d === prev + 1 ? run + 1 : 1; best = Math.max(best, run); prev = d; });
+  const cal = Array.from({length: 35}, (_, i) => t - 34 + i);
+  const active30 = cal.slice(-30).filter(d => S.days[d]).length;
+  h += `<div class="card"><h3>التزامي</h3><div class="grid3"><div class="stat"><b>${AR(streak())}</b><span>أيام متتالية الآن</span></div><div class="stat"><b>${AR(best)}</b><span>أطول سلسلة</span></div><div class="stat"><b>${AR(active30)}</b><span>من آخر ٣٠ يومًا</span></div></div>
+    <div class="cal">${cal.map(d => `<i class="${S.days[d] ? 'on' : ''}${d === t ? ' today' : ''}" title="${dayDate(d)}"></i>`).join('')}</div><p class="muted" style="margin:4px 0 0">آخر ٥ أسابيع: كل مربع يوم، والملوّن يوم حفظت أو راجعت أو قرأت فيه.</p></div>`;
+  /* this week */
+  const sum = (k, from, to) => { let s = 0; for (let d = from; d <= to; d++) s += (S.log && S.log[d] && S.log[d][k]) || 0; return s; };
+  const wa = sum('a', t - 6, t), wr = sum('r', t - 6, t), wp = sum('p', t - 6, t), ww = sum('w', t - 6, t), wk = sum('k', t - 6, t), pw = sum('w', t - 13, t - 7), pk = sum('k', t - 13, t - 7);
+  const acc = ww ? Math.round(wk / ww * 100) : null, pacc = pw ? Math.round(pk / pw * 100) : null;
+  h += `<div class="card"><h3>هذا الأسبوع</h3><div class="grid3"><div class="stat"><b>${AR(wa)}</b><span>آية حفظتها</span></div><div class="stat"><b>${AR(wr)}</b><span>وجهًا راجعته</span></div><div class="stat"><b>${AR(wp)}</b><span>صفحة قرأتها</span></div></div>
+    <p style="margin:10px 0 0">${acc != null ? `دقة تسميعك بالصوت: <b>${AR(acc)}٪</b> من الكلمات صحيحة${pacc != null ? (acc > pacc ? ` · أفضل من الأسبوع الماضي (${AR(pacc)}٪)` : acc < pacc ? ` · الأسبوع الماضي ${AR(pacc)}٪` : ' · مثل الأسبوع الماضي') : ''}.` : '<span class="muted">سمّع بصوتك لتظهر هنا دقة تسميعك.</span>'}</p>
+    ${!S.log || !Object.keys(S.log).length ? '<p class="muted" style="margin:4px 0 0">بدأ التطبيق يسجّل هذه الأرقام من اليوم.</p>' : ''}</div>`;
+  /* the plan and its forecast */
+  if (S.hifz){ const left = S.chunks.length - S.nextNew, done = Object.keys(S.learned).length;
+    h += `<div class="card"><h3>خطة الحفظ · ${hifzName(S.hifz)}</h3><div class="bar" style="color:var(--accent)"><i style="width:${Math.round(done / Math.max(1, S.chunks.length) * 100)}%"></i></div>
+      <p>${left > 0 ? `أتممت ${AR(done)} من ${countWord(S.chunks.length, 'مقطع واحد', 'مقطعين', 'مقاطع', 'مقطعًا')}. بمقطع كل يوم ستتم خطتك في ${dayDate(t + left)}${left > 300 ? ' ' + AR(new Date((t + left) * DAY).getUTCFullYear()) : ''} تقريبًا (بعد ${left > 60 ? durName(left).replace(/^حوالي /, '') : countWord(left, 'يوم واحد', 'يومين', 'أيام', 'يومًا')}).` : 'أتممت خطتك، ما شاء الله.'}</p></div>`; }
+  /* reading */
+  if (S.wird || S.kc){ const k = S.wird && isKhatma(S.wird);
+    h += `<div class="card"><h3>القراءة</h3>${S.wird ? `<p>${k ? 'الختمة' : 'الورد اليومي'}: ${wirdName(S.wird)}${k ? ` · وصلت إلى صفحة ${AR(Math.min(604, S.wird.pos))} (${AR(Math.round((Math.min(605, S.wird.pos) - 1) / 604 * 100))}٪)` : ''}</p>` : ''}${S.kc ? `<p>ختمات أتممتها في التطبيق: <b>${AR(S.kc)}</b></p>` : ''}</div>`; }
+  /* what needs care */
+  const mk = Object.keys(S.mist || {}).length, weakIds = Object.keys(S.learned).map(Number).filter(i => S.chunks[i] && strength(S.learned[i]) === 'weak');
+  if (mk || weakIds.length) h += `<div class="card"><h3>ما يحتاج عناية</h3><p class="muted">${[mk ? countWord(mk, 'آية واحدة', 'آيتان', 'آيات', 'آية') + ' أخطأت فيها' : '', weakIds.length ? countWord(weakIds.length, 'مقطع واحد', 'مقطعان', 'مقاطع', 'مقطعًا') + ' نسيتها أكثر من مرة' : ''].filter(Boolean).join('، و')}.</p>
+    ${weakIds.length ? `<div class="chips">${weakIds.map(i => `<button class="chip" style="border:0" data-act="practice" data-v="${i}">${cShort(S.chunks[i])}</button>`).join('')}</div>` : ''}${mk ? '<button class="btn soft" data-act="go" data-v="mist">مواضع الضعف</button>' : ''}</div>`;
+  return h;
 }
 
 /* ---------- settings ---------- */
@@ -3334,6 +3392,7 @@ function goPage(np){
   fullPrefetch(np);
   const w = S.wird, p = RD.page;
   if (w && np === p + 1 && w.pos === p){ w.pos = np; markDay(); }
+  if (np === p + 1) logDay('p', 1);
   RD.page = np; RD.sel = null; RD.sheet = ''; RD.fs = null; RD.focus = null; R().page = np; save();
   RD.status = pageReady(np) ? 'ok' : 'loading';
   render(); window.scrollTo(0, 0);
@@ -4691,7 +4750,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !IN_CLAUDE
 /* The phone keeps the app open in the background, so a new version would only arrive after a full restart.
    When the app comes back to the screen, check a tiny version file and reload if there is a newer version
    (only when nothing is in progress, so no recitation or session is interrupted). */
-const BUILD = 'r229';
+const BUILD = 'r230';
 function checkUpdate(){
   if (sess || REC || !navigator.onLine) return;
   fetch('version.txt?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.text() : '').then(v => { v = v.trim(); if (v && v !== BUILD && !sess && !REC) location.reload(); }).catch(() => {});
@@ -4779,6 +4838,11 @@ app.addEventListener('click', e => {
   if (a === 'hdMore'){ hd.more = !hd.more; render(); return; }
   if (a === 'hdWk'){ hd.wk = +v; render(); return; }
   if (a === 'hmWk'){ if (S.hifz) S.hifz.wk = +v; S.rev.wk = +v; S.rev.day = null; save(); render(); return; }
+  if (a === 'pgTab'){ pgTab = v; render(); return; }
+  if (a === 'pgUnit'){ const [k, n0] = v.split(':'), n = +n0, info = memoInfo();
+    const s = k === 's' ? n : gidToSA(JSTART[n])[0], a0 = k === 's' ? GBASE[n - 1] + 1 : JSTART[n], b0 = k === 's' ? GBASE[n] : (n === 30 ? GBASE[114] : JSTART[n + 1] - 1);
+    rc = {kind: k === 's' ? 'surah' : 'juz', s, j: k === 'j' ? n : juzOf(gPage(a0)), a: gPage(a0), b: gPage(b0), fa: 1, ta: nAy(s), fhInit: 1};
+    if (unitState(info, a0, b0).st === 'none'){ go('recite'); rc.hifz = true; render(); } else go('recite'); return; }
   if (a === 'rvMode'){ rvd.cyc = v === 'cyc' ? 14 : 0; render(); return; }
   if (a === 'rvCyc'){ rvd.cyc = +v; render(); return; }
   if (a === 'rvWk'){ rvd.wk = +v; render(); return; }
@@ -4920,7 +4984,7 @@ app.addEventListener('click', e => {
       if (t.page) gradePage(t.page, g);
       else if (t.arch != null) schedule(S.arch[t.arch], g);
       else if (!t.chunk && S.learned[t.idx]) schedule(S.learned[t.idx], g);
-      if (t.type === 'review') doneItem(t);
+      if (t.type === 'review'){ doneItem(t); logDay('r', t.page ? 1 : chunkFaces(itemChunk(t))); }
     }
     const wasMic = sess.usedMic;
     markDay(); save();
@@ -4998,7 +5062,7 @@ app.addEventListener('click', e => {
   if (a === 'rdUnsel'){ RD.sel = null; RD.selW = null; render(); return; }
   if (a === 'rdMark'){ const r = R(), i = r.marks.findIndex(m => m.g === RD.sel); if (i >= 0) r.marks.splice(i, 1); else r.marks.unshift({g:RD.sel, p:RD.page}); save(); render(); return; }
   if (a === 'rdRecite'){ const g = RD.sel; retReader = true; startSession([{type:'practice', chunk:{r:[[g, g]]}}]); return; }
-  if (a === 'rdFinish'){ if (S.wird){ S.wird.pos = 605; markDay(); save(); } KH_FROM = 'home'; view = 'khatm'; render(); window.scrollTo(0, 0); return; }
+  if (a === 'rdFinish'){ if (S.wird){ S.wird.pos = 605; S.kc = (S.kc || 0) + 1; markDay(); save(); } KH_FROM = 'home'; view = 'khatm'; render(); window.scrollTo(0, 0); return; }
   if (a === 'rdTab'){ rdTab = v; render(); return; }
   if (a === 'rdJump'){ rdTab = v; view = 'read'; render(); const el2 = document.querySelector('.tabs3'); if (el2) el2.scrollIntoView({block:'start'}); return; }
   if (a === 'rdSheet'){ RD.sel = null; RD.sheet = RD.sheet === v ? '' : v; render(); return; }
