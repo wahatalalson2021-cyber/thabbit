@@ -693,7 +693,7 @@ main > .top .x{background:#fff;color:#0b5a51;border:0;border-radius:999px;paddin
 .adkcard{margin-top:0}
 .adkcard .ptop b svg,.adkcard .ptcity svg{color:var(--gold)}
 .adkok{color:var(--good)!important;font-weight:600}
-.seg{display:flex;gap:4px;background:var(--accent-soft);padding:4px;border-radius:999px;margin:4px 0 6px}
+.seg{display:flex;gap:4px;background:var(--accent-soft);padding:4px;border-radius:999px;margin:4px 0 6px}.segw{flex-wrap:wrap;border-radius:18px}.seg.segw button{flex:1 0 22%}
 .stepper{display:grid;grid-template-columns:56px 1fr 56px;gap:8px;align-items:center;margin:6px 0 4px}
 .stepper .btn{font-size:1.5rem;padding:6px 0;line-height:1}
 .stepper input{font:inherit;font-size:1.4rem;font-weight:700;text-align:center;border:1px solid var(--line);border-radius:12px;padding:8px;background:var(--surface);color:var(--ink);width:100%;box-sizing:border-box}
@@ -1850,8 +1850,24 @@ function weakPages(){
 const huffaz = () => !!(S.hifz && S.hifz.method === 'huffaz');
 const learnedIdx = () => Object.keys(S.learned).map(Number).filter(i => S.chunks[i]).sort((a, b) => a - b);
 function mergeChunks(ids){ const r = []; ids.forEach(i => S.chunks[i].r.forEach(x => { const l = r[r.length - 1]; if (l && l[1] + 1 === x[0]) l[1] = x[1]; else r.push([x[0], x[1]]); })); return {r}; }
+/* Weekly review (huffaz way): on the day the reader chose (Friday unless changed), everything memorized in the last 7 days
+   is recited together, in pieces of about a page, in place of the recent review before the new portion. */
+const WDAYS = ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+const wkDayOf = h => h && h.wk != null ? h.wk : 5;
+const weekdayToday = () => new Date(today() * DAY).getUTCDay();
+const weekIdx = () => { if (!huffaz() || wkDayOf(S.hifz) < 0 || weekdayToday() !== wkDayOf(S.hifz)) return []; const t = today(); return learnedIdx().filter(i => S.learned[i].on != null && S.learned[i].on > t - 7 && S.learned[i].on < t); };
+function weekItems(){
+  const L = weekIdx(); if (!L.length) return [];
+  if (!PAGE_L){ let s = 0; Q.forEach(q => q[1].forEach(x => s += strip(x))); PAGE_L = s / 604; }
+  const items = []; let cur = [], curL = 0;
+  L.forEach(i => { if (cur.length && i !== cur[cur.length - 1] + 1){ items.push(cur); cur = []; curL = 0; }
+    cur.push(i); curL += chunkLetters(S.chunks[i]); if (curL >= PAGE_L * 0.9){ items.push(cur); cur = []; curL = 0; } });
+  if (cur.length) items.push(cur);
+  return items.map(ids => ({type:'review', wk: ids, chunk: mergeChunks(ids)}));
+}
 function recentItem(){
   if (!huffaz()) return null;
+  if (weekIdx().length) return null;   /* weekly review day: the week's portions are recited in the review instead */
   const rc = learnedIdx().slice(-2); if (!rc.length) return null;
   if (S.rev.rcKey === today() + ':' + rc.join(',')) return null;   /* already recited these today */
   return {type:'review', rc: rc, chunk: mergeChunks(rc)};
@@ -1876,7 +1892,7 @@ function oldItems(){
 }
 function genReview(){
   const r = S.rev, t = today(), items = [];
-  if (huffaz()) oldItems().forEach(x => items.push(x));
+  if (huffaz()){ weekItems().forEach(x => items.push(x)); oldItems().forEach(x => items.push(x)); }
   else dueList().forEach(i => items.push({type:'review', idx:i}));
   archDue().forEach(i => items.push({type:'review', arch:i}));
   pickPages().forEach(p => items.push({type:'review', page:p}));
@@ -1917,7 +1933,7 @@ function gradePage(p, g){
   const kp = knownPages(); if (kp.length && kp[r.ptr % kp.length] === p) r.ptr = (r.ptr + 1) % kp.length;
 }
 function doneItem(t){
-  const key = x => [x.idx, x.arch, x.page, x.old && x.old.join(','), x.rc && x.rc.join(',')].join('|');
+  const key = x => [x.idx, x.arch, x.page, x.old && x.old.join(','), x.rc && x.rc.join(','), x.wk && x.wk.join(',')].join('|');
   const todo = S.rev.todo || []; const i = todo.findIndex(x => key(x) === key(t));
   if (i >= 0) todo.splice(i, 1);
 }
@@ -2454,7 +2470,7 @@ function vRevMenu(){
   opts.push(`<button class="opt big" data-act="go" data-v="recite"><span class="tic">${MIC_SVG}</span><span><b>سمّع ما تختاره</b><span class="muted" style="display:block">سورة أو جزء أو صفحات تحفظها، تسمّعها بصوتك</span></span></button>`);
   opts.push(`<button class="opt big" data-act="go" data-v="setupReview"><span class="tic">+</span><span><b>مراجعة جديدة</b><span class="muted" style="display:block">غيّر ما تراجعه ومقدار مراجعتك اليومية</span></span></button>`);
   const r = S.rev, kn = (r.known || []).length, ksn = (r.ksur || []).length, wn = weakPages().length;
-  return `<main>${back()}<div><h1>المراجعة</h1>${(kn || ksn) && r.n ? `<p class="muted">خطتك الحالية: تحفظ ${[kn ? countWord(kn, 'جزءًا واحدًا', 'جزأين', 'أجزاء', 'جزءًا') : '', ksn ? countWord(ksn, 'سورة واحدة', 'سورتين', 'سور', 'سورة') : ''].filter(Boolean).join(' و')}${wn ? ' (فيها ' + countWord(wn, 'صفحة واحدة ضعيفة', 'صفحتان ضعيفتان', 'صفحات ضعيفة', 'صفحة ضعيفة') + ')' : ''} · تراجع ${r.unit === 'surah' ? countWord(r.n, 'سورة واحدة', 'سورتين', 'سور', 'سورة') : r.unit === 'juz' ? countWord(r.n, 'جزءًا واحدًا', 'جزأين', 'أجزاء', 'جزءًا') : countWord(r.n, 'صفحة واحدة', 'صفحتين', 'صفحات', 'صفحة')} يوميًا</p>` : ''}</div><div class="btns">${opts.join('')}</div>${S.hifz ? (a => methodCard(S.hifz.method || 'srs', a[0], a[1], 'hmMethod', 'hmOld', 'hmOldU'))(oldAmt(S.hifz)) : ''}</main>`;
+  return `<main>${back()}<div><h1>المراجعة</h1>${(kn || ksn) && r.n ? `<p class="muted">خطتك الحالية: تحفظ ${[kn ? countWord(kn, 'جزءًا واحدًا', 'جزأين', 'أجزاء', 'جزءًا') : '', ksn ? countWord(ksn, 'سورة واحدة', 'سورتين', 'سور', 'سورة') : ''].filter(Boolean).join(' و')}${wn ? ' (فيها ' + countWord(wn, 'صفحة واحدة ضعيفة', 'صفحتان ضعيفتان', 'صفحات ضعيفة', 'صفحة ضعيفة') + ')' : ''} · تراجع ${r.unit === 'surah' ? countWord(r.n, 'سورة واحدة', 'سورتين', 'سور', 'سورة') : r.unit === 'juz' ? countWord(r.n, 'جزءًا واحدًا', 'جزأين', 'أجزاء', 'جزءًا') : countWord(r.n, 'صفحة واحدة', 'صفحتين', 'صفحات', 'صفحة')} يوميًا</p>` : ''}</div><div class="btns">${opts.join('')}</div>${S.hifz ? (a => methodCard(S.hifz.method || 'srs', a[0], a[1], 'hmMethod', 'hmOld', 'hmOldU', wkDayOf(S.hifz), 'hmWk'))(oldAmt(S.hifz)) : ''}</main>`;
 }
 const LOCK_SVG = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
 /* Organized plan (optional): new memorization opens only after today's review is done. Returns how many review items are left, or 0. */
@@ -2469,7 +2485,7 @@ function vHifzMenu(){
     opts.push(`<button class="opt big" data-act="hifzToday"><span class="tic">${done ? '+' : '١'}</span><span><b>${done ? 'احفظ المقطع التالي' : ip && ip.idx === S.nextNew ? 'أعد مقطع اليوم من أوله' : 'حفظ اليوم'}</b><span class="muted" style="display:block">${cLabel(c)}${done ? ' · أنهيت ورد اليوم، هذا مقطع إضافي' : ''}</span></span></button>`); }
   opts.push(`<button class="opt big" data-act="freeHifz"><span class="tic">${TI.hifz}</span><span><b>احفظ ما تختاره</b><span class="muted" style="display:block">سورة أو آيات تختارها، دون أن تتغير خطتك</span></span></button>`);
   opts.push(`<button class="opt big" data-act="go" data-v="setupHifz"><span class="tic">+</span><span><b>حفظ جديد</b><span class="muted" style="display:block">اختر سورة أو ربعًا أو جزءًا آخر، ومقداره اليومي</span></span></button>`);
-  return `<main>${back()}<div><h1>الحفظ</h1>${S.hifz ? `<p class="muted">خطتك الحالية: ${hifzName(S.hifz)} · ${paceName(S.hifz)}</p>` : ''}</div><div class="btns">${opts.join('')}</div>${S.hifz ? (a => methodCard(S.hifz.method || 'srs', a[0], a[1], 'hmMethod', 'hmOld', 'hmOldU'))(oldAmt(S.hifz)) : ''}</main>`;
+  return `<main>${back()}<div><h1>الحفظ</h1>${S.hifz ? `<p class="muted">خطتك الحالية: ${hifzName(S.hifz)} · ${paceName(S.hifz)}</p>` : ''}</div><div class="btns">${opts.join('')}</div>${S.hifz ? (a => methodCard(S.hifz.method || 'srs', a[0], a[1], 'hmMethod', 'hmOld', 'hmOldU', wkDayOf(S.hifz), 'hmWk'))(oldAmt(S.hifz)) : ''}</main>`;
 }
 /* ---------- search the Quran text (works offline; ignores diacritics and hamza forms) ---------- */
 const SEARCH_SVG = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>';
@@ -2513,7 +2529,7 @@ function newHd(){
   return h ? {stype:h.scope.type, n:h.scope.n, ptype:h.pace.type, pn:h.pace.n || 1, rev:!!h.rev, reps:h.reps || 7, method:h.method || 'srs', oldU:oldAmt(h)[0], oldN:oldAmt(h)[1]}
     : {stype:'juz', n:30, ptype:'ayah', pn:3, rev:true, reps: (S.hifz && S.hifz.reps) || 7, method:'huffaz', oldU:'page', oldN:5};
 }
-const hdToHifz = d => ({scope:{type:d.stype, n:d.n}, pace:{type:d.ptype, n: d.ptype === 'page' || d.ptype === 'quarter' ? 1 : d.pn}, rev: (d.stype === 'juz' || d.stype === 'all') && d.rev, reps:d.reps, method:d.method || 'srs', oldU:d.oldU || 'page', oldN:d.oldN || 5});
+const hdToHifz = d => ({scope:{type:d.stype, n:d.n}, pace:{type:d.ptype, n: d.ptype === 'page' || d.ptype === 'quarter' ? 1 : d.pn}, rev: (d.stype === 'juz' || d.stype === 'all') && d.rev, reps:d.reps, method:d.method || 'srs', oldU:d.oldU || 'page', oldN:d.oldN || 5, wk: d.wk == null ? 5 : d.wk});
 /* Days in plain words for long plans: about a year and 8 months. */
 function durName(n){ const m = Math.round(n / 30.4); if (m < 12) return 'حوالي ' + countWord(m, 'شهر', 'شهرين', 'أشهر', 'شهرًا');
   const y = Math.floor(m / 12), r = m % 12, ys = y === 1 ? 'سنة' : y === 2 ? 'سنتين' : AR(y) + (y <= 10 ? ' سنوات' : ' سنة');
@@ -2522,12 +2538,14 @@ const OLDN = {page: [[1,'١'],[2,'٢'],[5,'٥'],[10,'١٠']], ayah: [[10,'١٠']
 const OLD_DEF = {page: 5, ayah: 20, juz: 1}, OLD_STEP = {page: 1, ayah: 5, juz: 1}, OLD_MAX = {page: 604, ayah: 6236, juz: 30};
 /* the old amount as unit + number (plans from r130 kept 20 pages to mean one juz) */
 const oldAmt = h => { let u = h.oldU || 'page', n = h.oldN || OLD_DEF[u]; if (!h.oldU && n === 20){ u = 'juz'; n = 1; } return [u, n]; };
-function methodCard(m, oldU, oldN, actM, actO, actU){
+function methodCard(m, oldU, oldN, actM, actO, actU, wk, actW){
   return `<div class="card"><h3>كيف ستراجع ما تحفظه؟</h3>${seg(actM, [['huffaz','جديد وقريب وقديم'],['srs','مواعيد متباعدة']], m)}
     <p class="muted">${m === 'huffaz' ? 'طريقة الحفّاظ: قبل كل حفظ جديد ستسمّع آخر وردين حفظتهما (القريب). وما قبلهما (القديم) ستراجعه بالدور كل يوم بالمقدار الذي تختاره، حتى تمر عليه كله ثم تعيد.' : 'سيعود إليك كل مقطع بعد يوم، ثم بعد أيام، ثم بعد أسابيع، حسب قوة حفظك له.'}</p>
     ${m === 'huffaz' ? `<p style="margin:8px 0 4px"><b>كم ستراجع من القديم كل يوم؟</b></p>${seg(actU, [['page','صفحات'],['ayah','آيات'],['juz','أجزاء']], oldU)}
       <div class="stepper"><button class="btn ghost" data-act="${actO}" data-v="${Math.max(1, oldN - OLD_STEP[oldU])}" aria-label="أقل">−</button><input id="${actO}In" inputmode="numeric" value="${AR(oldN)}" aria-label="العدد"><button class="btn ghost" data-act="${actO}" data-v="${Math.min(OLD_MAX[oldU], oldN + OLD_STEP[oldU])}" aria-label="أكثر">+</button></div>
-      <p class="muted" style="margin:0;text-align:center">${AR(oldN)} ${oldU === 'page' ? pagesWord(oldN) : oldU === 'ayah' ? (oldN === 1 ? 'آية' : oldN === 2 ? 'آيتان' : oldN <= 10 ? 'آيات' : 'آية') : (oldN === 1 ? 'جزء' : oldN === 2 ? 'جزآن' : oldN <= 10 ? 'أجزاء' : 'جزءًا')} كل يوم. اضغط على الرقم لتكتب أي عدد.</p>` : ''}</div>`;
+      <p class="muted" style="margin:0;text-align:center">${AR(oldN)} ${oldU === 'page' ? pagesWord(oldN) : oldU === 'ayah' ? (oldN === 1 ? 'آية' : oldN === 2 ? 'آيتان' : oldN <= 10 ? 'آيات' : 'آية') : (oldN === 1 ? 'جزء' : oldN === 2 ? 'جزآن' : oldN <= 10 ? 'أجزاء' : 'جزءًا')} كل يوم. اضغط على الرقم لتكتب أي عدد.</p>
+      <p style="margin:12px 0 4px"><b>مراجعة الأسبوع</b></p><p class="muted" style="margin:0 0 6px">في اليوم الذي تختاره ستسمّع كل ما حفظته في الأيام السبعة الماضية، بدل القريب.</p>
+      ${seg(actW, [[6,'السبت'],[0,'الأحد'],[1,'الاثنين'],[2,'الثلاثاء'],[3,'الأربعاء'],[4,'الخميس'],[5,'الجمعة'],[-1,'بدونها']], wk == null ? 5 : wk).replace('class="seg"', 'class="seg segw"')}` : ''}</div>`;
 }
 function vSetupHifz(){
   const d = hd;
@@ -2550,7 +2568,7 @@ function vSetupHifz(){
       ${d.stype === 'juz' ? `<button class="opt" data-act="hdRev" aria-pressed="${d.rev}"><span class="dot"></span><span><b>ابدأ من آخر الجزء</b><span class="muted" style="display:block">من السور القصيرة إلى الطويلة، كما يحفظ أغلب الناس جزء عمّ</span></span></button>` : ''}</div>
     <div class="card"><h3>كم ستحفظ يوميًا؟</h3>${seg('hdPtype', [['ayah','آيات'],['page','صفحة'],['quarter','ربع حزب'],['days','خلال مدة']], d.ptype)}${sub}</div>
     <div class="card"><h3>كم مرة ستكرر الآية؟</h3>${seg('hdReps', [[7,'٧ مرات'],[11,'١١ مرة'],[19,'١٩ مرة']], d.reps)}</div>
-    ${methodCard(d.method, d.oldU || 'page', d.oldN, 'hdMethod', 'hdOld', 'hdOldU')}
+    ${methodCard(d.method, d.oldU || 'page', d.oldN, 'hdMethod', 'hdOld', 'hdOldU', d.wk, 'hdWk')}
     <div class="card"><button class="opt" data-act="strictTog" aria-pressed="${!!S.strict}"><span class="dot"></span><span><b>خطة منظمة: المراجعة قبل الجديد</b><span class="muted" style="display:block">لن يُفتح مقطع الحفظ الجديد كل يوم إلا بعد أن تنهي مراجعة ما حفظته. يمكنك تغييرها من الإعدادات.</span></span></button></div>
     <div class="card"><h3>خطتك</h3><p>ستحفظ ${AR(ayat)} آية في ${AR(chunks.length)} يومًا تقريبًا${chunks.length > 60 ? ' (' + durName(chunks.length) + ')' : ''}.</p><p class="muted">كل يوم ستحفظ مقطعًا جديدًا، وسيدخل ما تحفظه في مراجعتك تلقائيًا في وقته.</p></div>
     ${busy && confirmBox !== 'hd' ? '<button class="btn" data-act="ask" data-v="hd">ابدأ الخطة</button>' : busy ? `<div class="confirm"><p>ستبدأ خطة جديدة. ما حفظته من قبل سيبقى في مراجعتك ولن يضيع.</p><div class="rnav"><button class="btn" data-act="hdSave">ابدأ الخطة الجديدة</button><button class="btn ghost" data-act="cancel">تراجع</button></div></div>` : '<button class="btn" data-act="hdSave">ابدأ الخطة</button>'}
@@ -2974,8 +2992,8 @@ function vSession(){
   const steps = sess.queue.map((_, i) => `<i class="${i <= sess.pos ? 'on' : ''}"></i>`).join('');
   const revs = sess.queue.filter(q => q.type === 'review');
   const recs = sess.queue.filter(q => q.type === 'recite');
-  const olds = sess.queue.filter(q => q.old);
-  const kind = t.rc ? 'القريب: سمّع آخر ما حفظته قبل الجديد' : t.old ? `القديم ${AR(olds.indexOf(t) + 1)} من ${AR(olds.length)}` : t.type === 'new' ? (t.free ? 'احفظ ما تختاره' : 'حفظ جديد') : t.wasl ? `تمرين الوصل: المفصل ${AR(sess.pos + 1)} من ${AR(sess.queue.length)}` : t.type === 'practice' ? 'مراجعة حرة' : t.type === 'recite' ? `تسميع ${AR(recs.indexOf(t) + 1)} من ${AR(recs.length)}` : `مراجعة ${AR(revs.indexOf(t) + 1)} من ${AR(revs.length)}`;
+  const olds = sess.queue.filter(q => q.old), wks = sess.queue.filter(q => q.wk);
+  const kind = t.rc ? 'القريب: سمّع آخر ما حفظته قبل الجديد' : t.wk ? `مراجعة الأسبوع ${AR(wks.indexOf(t) + 1)} من ${AR(wks.length)}` : t.old ? `القديم ${AR(olds.indexOf(t) + 1)} من ${AR(olds.length)}` : t.type === 'new' ? (t.free ? 'احفظ ما تختاره' : 'حفظ جديد') : t.wasl ? `تمرين الوصل: المفصل ${AR(sess.pos + 1)} من ${AR(sess.queue.length)}` : t.type === 'practice' ? 'مراجعة حرة' : t.type === 'recite' ? `تسميع ${AR(recs.indexOf(t) + 1)} من ${AR(recs.length)}` : `مراجعة ${AR(revs.indexOf(t) + 1)} من ${AR(revs.length)}`;
   const title = t.page ? `صفحة ${AR(t.page)} · ${cShort(c)}` : cLabel(c);
   let h = `<main><div class="sess-top"><button class="x homebtn" data-act="quit">${HOME_SVG}الرئيسية</button><div class="steps">${steps}</div></div>${confirmBox === 'quit' ? `<div class="confirm"><p>هل تريد الخروج؟ ${t.type === 'new' ? 'تكرارك في هذا المقطع لن يُحفظ، وتستطيع العودة إليه من شاشة «اليوم».' : 'ما أنهيته من مراجعات محفوظ، والباقي سينتظرك.'}</p><div class="rnav"><button class="btn" data-act="cancel">أكمل</button><button class="btn danger" data-act="quit">خروج</button></div></div>` : ''}
     <div><span class="chip">${kind}</span><h2 style="margin-top:8px">${title}</h2></div>${sess.banner ? `<div class="okbanner">✓ ${sess.banner}</div>` : ''}${sess.retryOn === sess.pos && sess.retryN ? `<div class="okbanner retry">↻ لا بأس، سمّعه مرة أخرى. وإذا أتقنته اضغط «ثابت» أو «بتردد» لتنتقل.</div>` : ''}`;
@@ -4487,6 +4505,7 @@ const GUIDE = [
    'لتستمع لسورة بصوتك: اضغط «قل اسم السورة لتستمع إليها» في الشاشة الرئيسية، ثم قل مثلًا «سورة البقرة»، فيبدأ القارئ. يفيد الكفيف ومن يقود السيارة.',
    'لا تريد خطة؟ اضغط «احفظ ما تختاره» واختر سورة أو آيات، فتحفظها متى شئت، وستدخل مراجعتك دون أن تتغير خطتك.',
    'طريقة «جديد وقريب وقديم»: قبل كل حفظ جديد ستسمّع آخر وردين حفظتهما، وما قبلهما ستراجعه بالدور من «مراجعة» بمقدار تختاره. تغيّرها من شاشة «حفظ» أسفل الخيارات.',
+   'مراجعة الأسبوع: في يوم تختاره (الجمعة إن لم تغيّره) ستسمّع كل ما حفظته في الأيام السبعة الماضية، بدل القريب. تختار اليوم أو تلغيها من شاشة «حفظ».',
    'إن فعّلت «الخطة المنظمة» لن يُفتح مقطع الحفظ الجديد إلا بعد أن تنهي مراجعة اليوم.']],
  ['التسميع بالصوت', ['حمّل «محرك التسميع» مرة واحدة من الشاشة الرئيسية، ليكون التسميع أدق ويعمل بدون إنترنت.',
    'اضغط «سمّع بصوتك» واقرأ بصوت مسموع، فتظهر الكلمات وأنت تقرأ.',
@@ -4546,7 +4565,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !IN_CLAUDE
 /* The phone keeps the app open in the background, so a new version would only arrive after a full restart.
    When the app comes back to the screen, check a tiny version file and reload if there is a newer version
    (only when nothing is in progress, so no recitation or session is interrupted). */
-const BUILD = 'r213';
+const BUILD = 'r214';
 function checkUpdate(){
   if (sess || REC || !navigator.onLine) return;
   fetch('beta/version.txt?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.text() : '').then(v => { v = v.trim(); if (v && v !== BUILD && !sess && !REC) location.reload(); }).catch(() => {});
@@ -4625,6 +4644,8 @@ app.addEventListener('click', e => {
   if (a === 'hdReps'){ hd.reps = +v; render(); return; }
   if (a === 'hdMethod'){ hd.method = v; render(); return; }
   if (a === 'hdOld'){ hd.oldN = +v; render(); return; }
+  if (a === 'hdWk'){ hd.wk = +v; render(); return; }
+  if (a === 'hmWk'){ if (S.hifz){ S.hifz.wk = +v; S.rev.day = null; save(); } render(); return; }
   if (a === 'hdOldU'){ hd.oldU = v; hd.oldN = OLD_DEF[v]; render(); return; }
   if (a === 'hmOldU'){ if (S.hifz){ S.hifz.oldU = v; S.hifz.oldN = OLD_DEF[v]; S.rev.day = null; save(); } render(); return; }
   if (a === 'hmMethod'){ if (S.hifz){ S.hifz.method = v; S.hifz.oldN = S.hifz.oldN || 5; S.rev.day = null; save(); } render(); return; }
