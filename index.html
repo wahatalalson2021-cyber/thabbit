@@ -4770,7 +4770,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !IN_CLAUDE
 /* The phone keeps the app open in the background, so a new version would only arrive after a full restart.
    When the app comes back to the screen, check a tiny version file and reload if there is a newer version
    (only when nothing is in progress, so no recitation or session is interrupted). */
-const BUILD = 'r232';
+const BUILD = 'r233';
 function checkUpdate(){
   if (sess || REC || !navigator.onLine) return;
   fetch('version.txt?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.text() : '').then(v => { v = v.trim(); if (v && v !== BUILD && !sess && !REC) location.reload(); }).catch(() => {});
@@ -5119,6 +5119,8 @@ app.addEventListener('change', e => {
   if (RCF[e.target.id]){ rcRead(e.target); e.target.value = AR(rc[RCF[e.target.id]]); }
 });
 render();
+/* developer self-test: ?selftest=husary runs Al-Husary's recitation through the recording pipeline (see selftest.js) */
+if (/[?&]selftest=husary/.test(location.search)){ const st = document.createElement('script'); st.src = 'selftest.js?v=' + Date.now(); document.body.appendChild(st); }
 /* Opening screen: the app's name, and a supplication the reader taps to enter. */
 /* The picture fills the screen; a real button sits exactly over the button drawn in it (found from the picture's size). */
 const SPL = {w: 854, h: 1842, btn: [108, 1520, 746, 1650]};
