@@ -2202,7 +2202,7 @@ function vHome(){
   let h = `<header class="hero">${HERO_SVG}<div class="herotop">${EMBLEM}<div class="hside"><button class="gear" data-act="tab" data-v="settings" >${GEAR}<span>الإعدادات</span></button><button class="hpt" id="hPt" data-act="go" data-v="ptset">${hPtInner()}</button></div></div><div class="herotxt"><div class="hrow"><p class="hello">السلام عليكم${S.name ? '، ' + esc(S.name) : ''}</p><span class="chip ${st ? '' : 'warn'}">${st ? 'أيام متتالية: ' + AR(st) : 'ابدأ سلسلتك اليوم'}</span></div><h1>ماذا تريد اليوم؟</h1></div></header><button class="homesearch" data-act="go" data-v="search">${SEARCH_SVG}<span>ابحث عن كلمة في القرآن</span></button>${voiceCard()}<div class="tiles">`;
   const rp = R().page;
   h += tile('read', 'قراءة', 'المصحف والفهرس والعلامات', 'go', 'read');
-  if (!S.hifz) h += tile('hifz', 'حفظ', 'اختر ما ستحفظه ومقداره', 'go', 'setupHifz');
+  if (!S.hifz) h += tile('hifz', 'حفظ', 'آيات أو سورة تختارها، أو خطة حفظ يومية', 'go', 'hifzMenu');
   else if (!hasNewLeft()) h += tile('hifz', 'حفظ', 'أتممت ' + hifzName(S.hifz) + '. اختر هدفًا جديدًا', 'go', 'hifzMenu', true);
   else if (strictLeft()) h += tile('hifz', 'حفظ', 'سيُفتح بعد مراجعة اليوم', 'go', 'hifzMenu', false, 'goHifz');
   else if (inprog()) h += tile('hifz', 'حفظ', 'أكمل من حيث توقفت: ' + cShort(S.chunks[S.inprog.idx]), 'go', 'hifzMenu', false, 'goHifz');
@@ -2316,7 +2316,7 @@ function rcRange(d){
   const a = Math.min(d.a, d.b), b = Math.max(d.a, d.b); return [PSTART[a], PSTART[b + 1] - 1];
 }
 function rcName(d){ if (d.kind === 'ayat'){ const [g1, g2] = rcRange(d); return 'سورة ' + Q[d.s - 1][0] + ': الآيات ' + AR(gidToSA(g1)[1]) + ' إلى ' + AR(gidToSA(g2)[1]); }
-  return d.kind === 'surah' ? 'سورة ' + Q[d.s - 1][0] : d.kind === 'juz' ? 'الجزء ' + AR(d.j) : 'الصفحات ' + AR(Math.min(d.a, d.b)) + ' إلى ' + AR(Math.max(d.a, d.b)); }
+  return d.kind === 'surah' ? 'سورة ' + Q[d.s - 1][0] : d.kind === 'juz' ? 'الجزء ' + AR(d.j) : d.a === d.b ? 'الصفحة ' + AR(d.a) : 'الصفحات ' + AR(Math.min(d.a, d.b)) + ' إلى ' + AR(Math.max(d.a, d.b)); }
 /* One item per mushaf page, holding only the ayat of the chosen range on that page. */
 /* A short surah (one page or less of text) that the mushaf splits across two pages stays whole: it goes with the page holding most of it. */
 const gWords = g => { const [s, a] = gidToSA(g); return Q[s - 1][1][a - 1].split(' ').length; };
@@ -2357,6 +2357,15 @@ function learnFree(c, g){
   if (old) Object.assign(old, rec); else S.arch.push(Object.assign({c:{r:c.r}}, rec));
   S.rev.day = null; markDay(); save();
 }
+/* The number fields of «احفظ ما تختاره»: kept in range (a juz from 1 to 30, ayat within the surah, pages within the mushaf). */
+function fhApply(f, n){
+  const d = rc; if (!n && n !== 0) return; const N = nAy(d.s), cl = (x, a, b) => Math.max(a, Math.min(b, x));
+  if (f === 'fa'){ const c = d.ta - d.fa + 1; d.fa = cl(n, 1, N); d.ta = Math.min(N, d.fa + c - 1); }
+  else if (f === 'cnt'){ d.ta = d.fa + cl(n, 1, N - d.fa + 1) - 1; }
+  else if (f === 'a'){ const c = d.b - d.a + 1; d.a = cl(n, 1, 604); d.b = Math.min(604, d.a + c - 1); }
+  else if (f === 'pc'){ d.b = d.a + cl(n, 1, 604 - d.a + 1) - 1; }
+  else if (f === 'j') d.j = cl(n, 1, 30);
+}
 function rcSum(d){ const [G1, G2] = rcRange(d), n = gPage(G2) - gPage(G1) + 1;
   if (d.hifz){ const k = freePieces(G1, G2).length; return `${rcName(d)}${k > 1 ? ' · ' + countWord(k, 'مقطع واحد', 'مقطعان', 'مقاطع', 'مقطعًا') + ' بحسب صفحات المصحف، ستحفظها مقطعًا بعد مقطع' : ''}.`; }
   return `${rcName(d)} · ${countWord(n, 'صفحة واحدة', 'صفحتان', 'صفحات', 'صفحة')}${n > 1 ? '، ستسمّعها صفحة بعد صفحة' : ''}.`; }
@@ -2368,11 +2377,18 @@ function vRecite(){
   else if (d.kind === 'ayat') body = suraSel + `<div class="rnav">${numIn('rcFA', 'من آية', d.fa)}${numIn('rcTA', 'إلى آية', d.ta)}</div><p class="muted" style="margin:0">عدد آيات السورة: ${AR(nAy(d.s))}</p>`;
   else if (d.kind === 'juz') body = `<div class="jgrid">${Array.from({length:30}, (_, i) => `<button data-act="rcJuz" data-v="${i + 1}" aria-pressed="${d.j === i + 1}">${AR(i + 1)}</button>`).join('')}</div>`;
   else body = `<div class="rnav">${numIn('rcA', 'من صفحة', d.a)}${numIn('rcB', 'إلى صفحة', d.b)}</div>`;
-  if (d.hifz) return `<main>${back('hifzMenu')}
-    <div><h1>احفظ ما تختاره</h1><p class="muted">سورة أو آيات تختارها، ستحفظها بالتكرار ثم تسمّعها، وستدخل مراجعتك تلقائيًا${S.hifz ? '، ولن تتغير خطتك' : ''}.</p></div>
-    <div class="card"><h3>ماذا تريد أن تحفظ؟</h3>${seg('rcKind', [['surah','سورة'],['ayat','آيات']], d.kind)}${body}
+  if (d.hifz){
+    const stp = (f, val, lbl) => `<p style="margin:10px 0 2px"><b>${lbl}</b></p><div class="stepper"><button class="btn ghost" data-act="fhSet" data-v="${f}:${val - 1}" aria-label="أقل">−</button><input id="fh_${f}" inputmode="numeric" autocomplete="off" value="${AR(val)}" aria-label="${lbl}"><button class="btn ghost" data-act="fhSet" data-v="${f}:${val + 1}" aria-label="أكثر">+</button></div>`;
+    let fb;
+    if (d.kind === 'ayat') fb = suraSel + stp('fa', d.fa, 'من الآية') + stp('cnt', d.ta - d.fa + 1, 'كم آية؟') + `<p class="muted" style="margin:0">عدد آيات السورة: ${AR(nAy(d.s))}</p>`;
+    else if (d.kind === 'pages') fb = stp('a', d.a, 'من الصفحة') + stp('pc', d.b - d.a + 1, 'كم صفحة؟');
+    else if (d.kind === 'juz') fb = stp('j', d.j, 'اختر الجزء (من ١ إلى ٣٠)');
+    else fb = `<p style="margin:10px 0 6px"><b>اختر السورة</b></p><div class="sgrid">${Q.map((q, i) => `<button data-act="fhSur" data-v="${i + 1}" data-st="${d.s === i + 1 ? 'known' : ''}">${AR(i + 1)}. ${q[0]}</button>`).join('')}</div>`;
+    return `<main>${back('hifzMenu')}
+    <div><h1>احفظ ما تختاره</h1><p class="muted">ستحفظه بالتكرار ثم تسمّعه، وسيدخل مراجعتك تلقائيًا${S.hifz ? '، ولن تتغير خطتك' : ''}.</p></div>
+    <div class="card"><h3>ماذا تريد أن تحفظ؟</h3>${seg('rcKind', [['ayat','آيات'],['pages','صفحة'],['surah','سورة'],['juz','جزء']], d.kind)}${fb}
       <p class="muted" id="rcSum">${rcSum(d)}</p></div>
-    <button class="btn" data-act="fhGo">ابدأ الحفظ</button></main>`;
+    <button class="btn" data-act="fhGo">ابدأ الحفظ</button></main>`; }
   return `<main>${back('revMenu')}
     <div><h1>سمّع ما تختاره</h1><p class="muted">اختبر حفظك لسورة أو جزء أو صفحات تحفظها. ستكون الكلمات مخفية، وستسمّع بصوتك صفحة بعد صفحة.</p></div>
     <div class="card"><h3>ماذا تريد أن تسمّع؟</h3>${seg('rcKind', [['surah','سورة'],['ayat','آيات'],['juz','جزء'],['pages','صفحات']], d.kind)}${body}
@@ -2484,8 +2500,8 @@ function vHifzMenu(){
     opts.push(`<button class="opt big" data-act="hifzResume"><span class="tic">${TI.hifz}</span><span><b>أكمل من حيث توقفت</b><span class="muted" style="display:block">${cLabel(c)} · ${(r => r <= 1 ? 'بقيت آية واحدة' : r === 2 ? 'بقيت آيتان' : 'بقيت ' + countWord(r, '', '', 'آيات', 'آية'))(n - Math.min(ip.ri || 0, n - 1))}</span></span></button>`); }
   if (!lk && hasNewLeft()){ const c = S.chunks[S.nextNew], done = newDoneToday();
     opts.push(`<button class="opt big" data-act="hifzToday"><span class="tic">${done ? '+' : '١'}</span><span><b>${done ? 'احفظ المقطع التالي' : ip && ip.idx === S.nextNew ? 'أعد مقطع اليوم من أوله' : 'حفظ اليوم'}</b><span class="muted" style="display:block">${cLabel(c)}${done ? ' · أنهيت ورد اليوم، هذا مقطع إضافي' : ''}</span></span></button>`); }
-  opts.push(`<button class="opt big" data-act="freeHifz"><span class="tic">${TI.hifz}</span><span><b>احفظ ما تختاره</b><span class="muted" style="display:block">سورة أو آيات تختارها، دون أن تتغير خطتك</span></span></button>`);
-  opts.push(`<button class="opt big" data-act="go" data-v="setupHifz"><span class="tic">+</span><span><b>حفظ جديد</b><span class="muted" style="display:block">اختر سورة أو ربعًا أو جزءًا آخر، ومقداره اليومي</span></span></button>`);
+  opts.push(`<button class="opt big" data-act="freeHifz"><span class="tic">${TI.hifz}</span><span><b>احفظ ما تختاره</b><span class="muted" style="display:block">آيات أو صفحة أو سورة أو جزء، تحفظه متى شئت${S.hifz ? '، دون أن تتغير خطتك' : ''}</span></span></button>`);
+  opts.push(`<button class="opt big" data-act="go" data-v="setupHifz"><span class="tic">+</span><span><b>${S.hifz ? 'خطة حفظ جديدة' : 'خطة حفظ'}</b><span class="muted" style="display:block">تحفظ كل يوم مقدارًا تحدده، والتطبيق يرتّب لك الحفظ والمراجعة</span></span></button>`);
   return `<main>${back()}<div><h1>الحفظ</h1>${S.hifz ? `<p class="muted">خطتك الحالية: ${hifzName(S.hifz)} · ${paceName(S.hifz)}</p>` : ''}</div><div class="btns">${opts.join('')}</div>${S.hifz ? `<button class="opt" data-act="mcTog" aria-expanded="${mcOpen}"><span class="tic">${mcOpen ? '−' : '+'}</span><span><b>${mcOpen ? 'إخفاء طريقة المراجعة' : 'طريقة المراجعة'}</b><span class="muted" style="display:block">${moreSummary({method: S.hifz.method || 'srs', reps: S.hifz.reps || 7, oldU: oldAmt(S.hifz)[0], oldN: oldAmt(S.hifz)[1], wk: wkDayOf(S.hifz)}, true)}</span></span></button>` + (mcOpen ? (a => methodCard(S.hifz.method || 'srs', a[0], a[1], 'hmMethod', 'hmOld', 'hmOldU', wkDayOf(S.hifz), 'hmWk'))(oldAmt(S.hifz)) : '') : ''}</main>`;
 }
 /* ---------- search the Quran text (works offline; ignores diacritics and hamza forms) ---------- */
@@ -2573,7 +2589,6 @@ function vSetupHifz(){
   const busy = Object.keys(S.learned).length;
   return `<main>${back()}
     <div><h1>خطة الحفظ</h1><p class="muted">اختر ما ستحفظه وكم ستحفظ كل يوم، ثم اضغط «ابدأ الخطة». الباقي مضبوط لك مسبقًا.</p></div>
-    <button class="opt" data-act="freeHifz"><span class="tic">${TI.hifz}</span><span><b>لا أريد خطة: احفظ سورة أو آيات أختارها</b><span class="muted" style="display:block">ستحفظ ما تختاره متى شئت، وسيدخل مراجعتك</span></span></button>
     <div class="card"><h3>ماذا ستحفظ؟</h3>${seg('hdType', [['surah','سورة'],['quarter','ربع حزب'],['juz','جزء'],['all','المصحف']], d.stype)}
       ${d.stype === 'all' ? '' : `<label class="muted" for="hdSel">اختر ${d.stype === 'surah' ? 'السورة' : d.stype === 'quarter' ? 'الربع' : 'الجزء'}</label><select id="hdSel">${list}</select>`}
       ${d.stype === 'all' ? `<button class="opt" data-act="hdRev" aria-pressed="${d.rev}"><span class="dot"></span><span><b>ابدأ من آخر المصحف</b><span class="muted" style="display:block">من سورة الناس وجزء عمّ إلى سورة البقرة، وهي الطريقة الأيسر لأغلب الناس. وإن ألغيتها ستبدأ من سورة الفاتحة.</span></span></button>` : ''}
@@ -4576,7 +4591,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !IN_CLAUDE
 /* The phone keeps the app open in the background, so a new version would only arrive after a full restart.
    When the app comes back to the screen, check a tiny version file and reload if there is a newer version
    (only when nothing is in progress, so no recitation or session is interrupted). */
-const BUILD = 'r215';
+const BUILD = 'r216';
 function checkUpdate(){
   if (sess || REC || !navigator.onLine) return;
   fetch('beta/version.txt?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.text() : '').then(v => { v = v.trim(); if (v && v !== BUILD && !sess && !REC) location.reload(); }).catch(() => {});
@@ -4698,7 +4713,10 @@ app.addEventListener('click', e => {
   if (a === 'rcJuz'){ rc.j = +v; render(); return; }
   if (a === 'rcGo'){ startRecite(rc); return; }
   if (a === 'fhGo'){ startFree(rc); return; }
-  if (a === 'freeHifz'){ go('recite'); rc.hifz = true; if (rc.kind !== 'surah' && rc.kind !== 'ayat') rc.kind = 'surah'; render(); return; }
+  if (a === 'freeHifz'){ go('recite'); rc.hifz = true; if (!['ayat','pages','surah','juz'].includes(rc.kind)) rc.kind = 'ayat';
+    if (!rc.fhInit){ rc.fhInit = 1; rc.kind = 'ayat'; rc.j = 1; rc.fa = 1; rc.ta = Math.min(nAy(rc.s), 3); rc.b = rc.a; } render(); return; }
+  if (a === 'fhSet'){ const [f, n] = v.split(':'); fhApply(f, +n); render(); return; }
+  if (a === 'fhSur'){ rc.s = +v; rc.fa = 1; rc.ta = nAy(rc.s); render(); return; }
   if (a === 'mistGo'){ const ks = v === 'all' ? mistKeys() : [+v]; if (ks.length){ retMist = true;
       startSession(ks.map(g => ({type:'recite', mist:true, page:gPage(g), chunk:{r:[[g, g]]}})));
       sess.banner = 'تسميع مواضع أخطائك: ' + countWord(ks.length, 'آية واحدة', 'آيتان', 'آيات', 'آية') + '. الآية التي تسمّعها مرتين بلا خطأ ستخرج من القائمة.'; render(); } return; }
@@ -4893,7 +4911,8 @@ app.addEventListener('change', e => {
     if (e.target.id === 'hdOldIn'){ if (n) hd.oldN = Math.min(OLD_MAX[hd.oldU || 'page'], n); }
     else if (S.hifz && n){ const u = oldAmt(S.hifz)[0]; S.hifz.oldU = u; S.hifz.oldN = Math.min(OLD_MAX[u], n); S.rev.day = null; save(); }
     setTimeout(render, 0); return; }
-  if (e.target.id === 'rcSel'){ rc.s = +e.target.value; rc.fa = 1; rc.ta = nAy(rc.s); render(); }
+  if (e.target.id === 'rcSel'){ const c = rc.ta - rc.fa + 1; rc.s = +e.target.value; rc.fa = 1; rc.ta = rc.hifz ? Math.min(nAy(rc.s), Math.max(1, c)) : nAy(rc.s); render(); }
+  if (e.target.id && e.target.id.startsWith('fh_')){ fhApply(e.target.id.slice(3), toNum(e.target.value)); setTimeout(render, 0); return; }
   if (RCF[e.target.id]){ rcRead(e.target); e.target.value = AR(rc[RCF[e.target.id]]); }
 });
 render();
