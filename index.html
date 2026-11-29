@@ -488,7 +488,7 @@ input.search{width:100%;padding:11px;border-radius:10px;border:1px solid var(--l
 .gtxt small{color:var(--muted)}
 .guide{border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
 
-.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tiles>:last-child:nth-child(odd){grid-column:1/-1}
 .tile{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:16px;display:flex;flex-direction:column}
 .tile.done{border-color:color-mix(in srgb,var(--good) 45%,var(--line))}
 .tmain{flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:start;background:none;border:0;padding:14px 14px 12px;border-radius:16px}
@@ -2244,7 +2244,7 @@ function vHome(){
   const st = streak(); TPCT = tilePct();
   let h = `<header class="hero">${HERO_SVG}<div class="herotop">${EMBLEM}<div class="hside"><button class="gear" data-act="tab" data-v="settings" >${GEAR}<span>الإعدادات</span></button><button class="hpt" id="hPt" data-act="go" data-v="ptset">${hPtInner()}</button></div></div><div class="herotxt"><div class="hrow"><p class="hello">السلام عليكم${S.name ? '، ' + esc(S.name) : ''}</p><span class="chip ${st ? '' : 'warn'}">${st ? 'أيام متتالية: ' + AR(st) : 'ابدأ سلسلتك اليوم'}</span></div><h1>ماذا تريد اليوم؟</h1></div></header><button class="homesearch" data-act="go" data-v="search">${SEARCH_SVG}<span>ابحث عن كلمة في القرآن</span></button>${voiceCard()}<div class="tiles">`;
   const rp = R().page;
-  h += tile('read', 'قراءة', 'المصحف والفهرس والعلامات', 'go', 'read');
+  h += tile('read', 'قراءة', 'المصحف والورد اليومي وخطة الختم', 'go', 'read');
   if (!S.hifz) h += tile('hifz', 'حفظ', 'آيات أو سورة تختارها، أو خطة حفظ يومية', 'go', 'hifzMenu');
   else if (!hasNewLeft()) h += tile('hifz', 'حفظ', 'أتممت ' + hifzName(S.hifz) + '. اختر هدفًا جديدًا', 'go', 'hifzMenu', true);
   else if (strictLeft()) h += tile('hifz', 'حفظ', 'سيُفتح بعد مراجعة اليوم', 'go', 'hifzMenu', false, 'goHifz');
@@ -2256,11 +2256,7 @@ function vHome(){
   else if (!todo.length) h += tile('rev', 'مراجعة', 'أنهيت مراجعة اليوم، تقبّل الله منك', 'go', 'revMenu', true, 'goReview');
   else { const pg = todo.filter(x => x.page).length, ch = todo.length - pg, dn = (S.rev.tot || 0) - todo.length;
     h += tile('rev', 'مراجعة', (dn > 0 ? 'أكمل مراجعتك: بقي ' : 'اليوم: ') + [ch ? countWord(ch, 'مقطع واحد', 'مقطعان', 'مقاطع', 'مقطعًا') : '', pg ? countWord(pg, 'وجه واحد', 'وجهان', 'أوجه', 'وجهًا') : ''].filter(Boolean).join(' و'), 'go', 'revMenu', false, 'goReview'); }
-  const wt = wirdToday();
-  if (!wt) h += tile('wird', 'ورد يومي', 'حدّد وردك اليومي من القراءة', 'go', 'setupWird');
-  else if (wt.finished) h += tile('wird', 'ورد يومي', 'ختمت القرآن، تقبّل الله منك', 'go', 'setupWird', true);
-  else if (!wt.left) h += tile('wird', 'ورد يومي', 'أتممت ورد اليوم', 'rdOpen', S.wird.pos > 604 ? 1 : S.wird.pos, true, 'goWird');
-  else h += tile('wird', 'ورد يومي', `صفحة ${AR(wt.from)} إلى ${AR(wt.to)} · بقي ${AR(wt.left)}`, 'rdOpen', S.wird.pos, false, 'goWird');
+  /* the daily wird and the khatma plan live in «قراءة», not on the home screen */
   h += '</div>';
   h += contCard();
   h += dlCard(true);
@@ -4647,7 +4643,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !IN_CLAUDE
 /* The phone keeps the app open in the background, so a new version would only arrive after a full restart.
    When the app comes back to the screen, check a tiny version file and reload if there is a newer version
    (only when nothing is in progress, so no recitation or session is interrupted). */
-const BUILD = 'r223';
+const BUILD = 'r224';
 function checkUpdate(){
   if (sess || REC || !navigator.onLine) return;
   fetch('version.txt?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.text() : '').then(v => { v = v.trim(); if (v && v !== BUILD && !sess && !REC) location.reload(); }).catch(() => {});
