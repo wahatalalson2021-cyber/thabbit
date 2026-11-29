@@ -694,7 +694,7 @@ main > .top .x{background:#fff;color:#0b5a51;border:0;border-radius:999px;paddin
 .adkcard .ptop b svg,.adkcard .ptcity svg{color:var(--gold)}
 .adkok{color:var(--good)!important;font-weight:600}
 .seg{display:flex;gap:4px;background:var(--accent-soft);padding:4px;border-radius:999px;margin:4px 0 6px}.segw{flex-wrap:wrap;border-radius:18px}:root{--pg-part:#9fc9bd}.pgtop{display:flex;align-items:center;gap:14px}.pring{width:120px;height:120px;flex:0 0 120px;color:var(--ink)}.pgbig{font-size:1.5rem}
-.pgmap{display:grid;gap:5px;margin:10px 0 0}.pgmap.juz{grid-template-columns:repeat(6,1fr)}.pgmap.sur{grid-template-columns:repeat(3,1fr);max-height:420px;overflow:auto}
+.pgmap{display:grid;gap:5px;margin:10px 0 0}.pgmap.juz{grid-template-columns:repeat(6,1fr)}.pgmap.ay{display:block;max-height:460px;overflow:auto}.ayrow{padding:8px 0;border-bottom:1px solid var(--line)}.ayrow:last-child{border-bottom:0}.pgmap .ayrow button{display:flex;justify-content:space-between;align-items:baseline;gap:8px;width:100%;border:0;background:none;padding:0 2px 6px;text-align:start}.ayrow small{color:var(--muted);font-size:.8rem}.aygrid{display:flex;flex-wrap:wrap;gap:3px}.aygrid i{width:9px;height:9px;border-radius:2px;background:var(--line)}.aygrid i[data-st="full"]{background:var(--accent)}.aygrid i[data-st="weak"]{background:var(--bad)}.pgmap.sur{grid-template-columns:repeat(3,1fr);max-height:420px;overflow:auto}
 .pgmap button{border:1.5px solid var(--line);border-radius:9px;padding:9px 2px;font:inherit;font-size:.85rem;background:var(--surface);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
 .pgmap button[data-st="part"]{background:linear-gradient(to left,var(--pg-part) var(--p),var(--surface) var(--p));border-color:var(--pg-part)}
 .pgmap button[data-st="full"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}.pgmap button[data-st="weak"]{background:var(--bad);border-color:var(--bad);color:#fff}
@@ -2801,10 +2801,10 @@ function vProgress(){
   const units = pgTab === 'juz' ? Array.from({length: 30}, (_, i) => ({k: 'j', n: i + 1, a: JSTART[i + 1], b: i === 29 ? GBASE[114] : JSTART[i + 2] - 1, l: AR(i + 1)}))
     : Q.map((q, i) => ({k: 's', n: i + 1, a: GBASE[i] + 1, b: GBASE[i + 1], l: AR(i + 1) + '. ' + q[0]}));
   const us = units.map(u => Object.assign(u, unitState(info, u.a, u.b)));
-  h += `<div class="card"><h3>خريطة المصحف</h3>${seg('pgTab', [['juz','الأجزاء'],['sur','السور']], pgTab)}
-    <div class="legend"><span><i style="background:var(--line)"></i>لم يُحفظ</span><span><i style="background:var(--pg-part)"></i>جارٍ</span><span><i style="background:var(--accent)"></i>محفوظ</span><span><i style="background:var(--bad)"></i>يحتاج تثبيتًا</span></div>
-    <div class="pgmap ${pgTab}">${us.map(u => `<button data-act="pgUnit" data-v="${u.k}:${u.n}" data-st="${u.st}" style="--p:${u.pct}%" aria-label="${pgTab === 'juz' ? 'الجزء ' + u.l : 'سورة ' + Q[u.n - 1][0]}: ${u.st === 'none' ? 'لم يُحفظ' : u.pct + '٪'}">${u.l}</button>`).join('')}</div>
-    <p class="muted" style="margin:6px 0 0">اضغط على ${pgTab === 'juz' ? 'جزء' : 'سورة'} محفوظة لتسمّعها، أو غير محفوظة لتبدأ حفظها.</p></div>`;
+  h += `<div class="card"><h3>خريطة المصحف</h3>${seg('pgTab', [['juz','الأجزاء'],['sur','السور'],['ay','الآيات']], pgTab)}
+    <div class="legend"><span><i style="background:var(--line)"></i>لم يُحفظ</span>${pgTab === 'ay' ? '' : '<span><i style="background:var(--pg-part)"></i>جارٍ</span>'}<span><i style="background:var(--accent)"></i>محفوظ</span><span><i style="background:var(--bad)"></i>يحتاج تثبيتًا</span></div>
+    ${pgTab === 'ay' ? `<div class="pgmap ay">${Q.map((q, i) => { const a = GBASE[i] + 1, b = GBASE[i + 1], n = b - a + 1; let m = 0, cells = ''; for (let g = a; g <= b; g++){ const st = info.set.has(g) ? (info.weak.has(g) ? 'weak' : 'full') : 'none'; if (st !== 'none') m++; cells += `<i data-st="${st}" title="${AR(g - a + 1)}"></i>`; } return `<div class="ayrow"><button data-act="pgUnit" data-v="s:${i + 1}"><b>${AR(i + 1)}. ${q[0]}</b><small>${countWord(n, 'آية واحدة', 'آيتان', 'آيات', 'آية')}${m ? ' · حفظت ' + AR(m) : ''}</small></button><div class="aygrid">${cells}</div></div>`; }).join('')}</div>` : `<div class="pgmap ${pgTab}">${us.map(u => `<button data-act="pgUnit" data-v="${u.k}:${u.n}" data-st="${u.st}" style="--p:${u.pct}%" aria-label="${pgTab === 'juz' ? 'الجزء ' + u.l : 'سورة ' + Q[u.n - 1][0]}: ${u.st === 'none' ? 'لم يُحفظ' : u.pct + '٪'}">${u.l}</button>`).join('')}</div>`}
+    <p class="muted" style="margin:6px 0 0">${pgTab === 'ay' ? 'كل مربع آية، والملوّن ما حفظته. ' : ''}اضغط على ${pgTab === 'juz' ? 'جزء' : 'سورة'} محفوظة لتسمّعها، أو غير محفوظة لتبدأ حفظها.</p></div>`;
   /* achievements */
   const doneJ = Array.from({length: 30}, (_, i) => i + 1).map(j => Object.assign({n: j}, unitState(info, JSTART[j], j === 30 ? GBASE[114] : JSTART[j + 1] - 1))).filter(x => x.st === 'full' || x.st === 'weak');
   const doneS = Q.map((q, i) => Object.assign({n: i + 1}, unitState(info, GBASE[i] + 1, GBASE[i + 1]))).filter(x => x.st === 'full' || x.st === 'weak');
@@ -4770,7 +4770,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !IN_CLAUDE
 /* The phone keeps the app open in the background, so a new version would only arrive after a full restart.
    When the app comes back to the screen, check a tiny version file and reload if there is a newer version
    (only when nothing is in progress, so no recitation or session is interrupted). */
-const BUILD = 'r234';
+const BUILD = 'r235';
 function checkUpdate(){
   if (sess || REC || !navigator.onLine) return;
   fetch('beta/version.txt?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.text() : '').then(v => { v = v.trim(); if (v && v !== BUILD && !sess && !REC) location.reload(); }).catch(() => {});
