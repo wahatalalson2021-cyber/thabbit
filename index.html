@@ -1951,6 +1951,7 @@ function wirdName(w){ if (!w) return ''; if (w.days) return 'ختمة خلال '
 let view = 'home';
 let sess = null, confirmBox = null;
 let hd = null, rvd = null, wd = null;
+let mcOpen = false;   /* the review-method card on the memorization and review menus, folded unless opened */
 const app = document.getElementById('app');
 /* The Quran text marks open tanween with older code points (U+0657, U+065E, U+0656) that the Quran font lacks or draws wrongly
    (U+065E broke words like بَصِيرٞ apart). Shown with the standard open-tanween characters instead; matching still uses the original. */
@@ -2470,7 +2471,7 @@ function vRevMenu(){
   opts.push(`<button class="opt big" data-act="go" data-v="recite"><span class="tic">${MIC_SVG}</span><span><b>سمّع ما تختاره</b><span class="muted" style="display:block">سورة أو جزء أو صفحات تحفظها، تسمّعها بصوتك</span></span></button>`);
   opts.push(`<button class="opt big" data-act="go" data-v="setupReview"><span class="tic">+</span><span><b>مراجعة جديدة</b><span class="muted" style="display:block">غيّر ما تراجعه ومقدار مراجعتك اليومية</span></span></button>`);
   const r = S.rev, kn = (r.known || []).length, ksn = (r.ksur || []).length, wn = weakPages().length;
-  return `<main>${back()}<div><h1>المراجعة</h1>${(kn || ksn) && r.n ? `<p class="muted">خطتك الحالية: تحفظ ${[kn ? countWord(kn, 'جزءًا واحدًا', 'جزأين', 'أجزاء', 'جزءًا') : '', ksn ? countWord(ksn, 'سورة واحدة', 'سورتين', 'سور', 'سورة') : ''].filter(Boolean).join(' و')}${wn ? ' (فيها ' + countWord(wn, 'صفحة واحدة ضعيفة', 'صفحتان ضعيفتان', 'صفحات ضعيفة', 'صفحة ضعيفة') + ')' : ''} · تراجع ${r.unit === 'surah' ? countWord(r.n, 'سورة واحدة', 'سورتين', 'سور', 'سورة') : r.unit === 'juz' ? countWord(r.n, 'جزءًا واحدًا', 'جزأين', 'أجزاء', 'جزءًا') : countWord(r.n, 'صفحة واحدة', 'صفحتين', 'صفحات', 'صفحة')} يوميًا</p>` : ''}</div><div class="btns">${opts.join('')}</div>${S.hifz ? (a => methodCard(S.hifz.method || 'srs', a[0], a[1], 'hmMethod', 'hmOld', 'hmOldU', wkDayOf(S.hifz), 'hmWk'))(oldAmt(S.hifz)) : ''}</main>`;
+  return `<main>${back()}<div><h1>المراجعة</h1>${(kn || ksn) && r.n ? `<p class="muted">خطتك الحالية: تحفظ ${[kn ? countWord(kn, 'جزءًا واحدًا', 'جزأين', 'أجزاء', 'جزءًا') : '', ksn ? countWord(ksn, 'سورة واحدة', 'سورتين', 'سور', 'سورة') : ''].filter(Boolean).join(' و')}${wn ? ' (فيها ' + countWord(wn, 'صفحة واحدة ضعيفة', 'صفحتان ضعيفتان', 'صفحات ضعيفة', 'صفحة ضعيفة') + ')' : ''} · تراجع ${r.unit === 'surah' ? countWord(r.n, 'سورة واحدة', 'سورتين', 'سور', 'سورة') : r.unit === 'juz' ? countWord(r.n, 'جزءًا واحدًا', 'جزأين', 'أجزاء', 'جزءًا') : countWord(r.n, 'صفحة واحدة', 'صفحتين', 'صفحات', 'صفحة')} يوميًا</p>` : ''}</div><div class="btns">${opts.join('')}</div>${S.hifz ? `<button class="opt" data-act="mcTog" aria-expanded="${mcOpen}"><span class="tic">${mcOpen ? '−' : '+'}</span><span><b>${mcOpen ? 'إخفاء طريقة المراجعة' : 'طريقة المراجعة'}</b><span class="muted" style="display:block">${moreSummary({method: S.hifz.method || 'srs', reps: S.hifz.reps || 7, oldU: oldAmt(S.hifz)[0], oldN: oldAmt(S.hifz)[1], wk: wkDayOf(S.hifz)}, true)}</span></span></button>` + (mcOpen ? (a => methodCard(S.hifz.method || 'srs', a[0], a[1], 'hmMethod', 'hmOld', 'hmOldU', wkDayOf(S.hifz), 'hmWk'))(oldAmt(S.hifz)) : '') : ''}</main>`;
 }
 const LOCK_SVG = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
 /* Organized plan (optional): new memorization opens only after today's review is done. Returns how many review items are left, or 0. */
@@ -2485,7 +2486,7 @@ function vHifzMenu(){
     opts.push(`<button class="opt big" data-act="hifzToday"><span class="tic">${done ? '+' : '١'}</span><span><b>${done ? 'احفظ المقطع التالي' : ip && ip.idx === S.nextNew ? 'أعد مقطع اليوم من أوله' : 'حفظ اليوم'}</b><span class="muted" style="display:block">${cLabel(c)}${done ? ' · أنهيت ورد اليوم، هذا مقطع إضافي' : ''}</span></span></button>`); }
   opts.push(`<button class="opt big" data-act="freeHifz"><span class="tic">${TI.hifz}</span><span><b>احفظ ما تختاره</b><span class="muted" style="display:block">سورة أو آيات تختارها، دون أن تتغير خطتك</span></span></button>`);
   opts.push(`<button class="opt big" data-act="go" data-v="setupHifz"><span class="tic">+</span><span><b>حفظ جديد</b><span class="muted" style="display:block">اختر سورة أو ربعًا أو جزءًا آخر، ومقداره اليومي</span></span></button>`);
-  return `<main>${back()}<div><h1>الحفظ</h1>${S.hifz ? `<p class="muted">خطتك الحالية: ${hifzName(S.hifz)} · ${paceName(S.hifz)}</p>` : ''}</div><div class="btns">${opts.join('')}</div>${S.hifz ? (a => methodCard(S.hifz.method || 'srs', a[0], a[1], 'hmMethod', 'hmOld', 'hmOldU', wkDayOf(S.hifz), 'hmWk'))(oldAmt(S.hifz)) : ''}</main>`;
+  return `<main>${back()}<div><h1>الحفظ</h1>${S.hifz ? `<p class="muted">خطتك الحالية: ${hifzName(S.hifz)} · ${paceName(S.hifz)}</p>` : ''}</div><div class="btns">${opts.join('')}</div>${S.hifz ? `<button class="opt" data-act="mcTog" aria-expanded="${mcOpen}"><span class="tic">${mcOpen ? '−' : '+'}</span><span><b>${mcOpen ? 'إخفاء طريقة المراجعة' : 'طريقة المراجعة'}</b><span class="muted" style="display:block">${moreSummary({method: S.hifz.method || 'srs', reps: S.hifz.reps || 7, oldU: oldAmt(S.hifz)[0], oldN: oldAmt(S.hifz)[1], wk: wkDayOf(S.hifz)}, true)}</span></span></button>` + (mcOpen ? (a => methodCard(S.hifz.method || 'srs', a[0], a[1], 'hmMethod', 'hmOld', 'hmOldU', wkDayOf(S.hifz), 'hmWk'))(oldAmt(S.hifz)) : '') : ''}</main>`;
 }
 /* ---------- search the Quran text (works offline; ignores diacritics and hamza forms) ---------- */
 const SEARCH_SVG = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>';
@@ -2526,7 +2527,7 @@ function vSearch(){
 /* ---------- setup: memorization ---------- */
 function newHd(){
   const h = S.hifz && !S.hifz.name && S.hifz.pace.type !== 'mins' ? S.hifz : null;
-  return h ? {stype:h.scope.type, n:h.scope.n, ptype:h.pace.type, pn:h.pace.n || 1, rev:!!h.rev, reps:h.reps || 7, method:h.method || 'srs', oldU:oldAmt(h)[0], oldN:oldAmt(h)[1]}
+  return h ? {stype:h.scope.type, n:h.scope.n, ptype:h.pace.type, pn:h.pace.n || 1, rev:!!h.rev, reps:h.reps || 7, method:h.method || 'srs', oldU:oldAmt(h)[0], oldN:oldAmt(h)[1], wk:wkDayOf(h)}
     : {stype:'juz', n:30, ptype:'ayah', pn:3, rev:true, reps: (S.hifz && S.hifz.reps) || 7, method:'huffaz', oldU:'page', oldN:5};
 }
 const hdToHifz = d => ({scope:{type:d.stype, n:d.n}, pace:{type:d.ptype, n: d.ptype === 'page' || d.ptype === 'quarter' ? 1 : d.pn}, rev: (d.stype === 'juz' || d.stype === 'all') && d.rev, reps:d.reps, method:d.method || 'srs', oldU:d.oldU || 'page', oldN:d.oldN || 5, wk: d.wk == null ? 5 : d.wk});
@@ -2547,6 +2548,17 @@ function methodCard(m, oldU, oldN, actM, actO, actU, wk, actW){
       <p style="margin:12px 0 4px"><b>مراجعة الأسبوع</b></p><p class="muted" style="margin:0 0 6px">في اليوم الذي تختاره ستسمّع كل ما حفظته في الأيام السبعة الماضية، بدل القريب.</p>
       ${seg(actW, [[6,'السبت'],[0,'الأحد'],[1,'الاثنين'],[2,'الثلاثاء'],[3,'الأربعاء'],[4,'الخميس'],[5,'الجمعة'],[-1,'بدونها']], wk == null ? 5 : wk).replace('class="seg"', 'class="seg segw"')}` : ''}</div>`;
 }
+/* The optional settings of a memorization plan, folded away so a new reader sees only the two choices that matter.
+   Defaults: each ayah 7 times, the huffaz way with 5 old pages a day, weekly review on Friday. */
+function moreSummary(d, noReps){
+  const m = d.method === 'huffaz', wk = d.wk == null ? 5 : d.wk, [u, n] = [d.oldU || 'page', d.oldN || 5];
+  return (noReps ? '' : 'تكرار كل آية ' + (d.reps === 7 ? '٧ مرات' : AR(d.reps) + ' مرة') + ' · ') + (m ? 'تراجع القديم ' + AR(n) + ' ' + (u === 'page' ? pagesWord(n) : u === 'ayah' ? (n <= 10 ? 'آيات' : 'آية') : (n <= 2 ? 'جزء' : 'أجزاء')) + ' يوميًا' + (wk >= 0 ? '، وحفظ الأسبوع يوم ' + WDAYS[wk] : '') : 'مراجعة بمواعيد متباعدة');
+}
+function hdMoreHtml(d){
+  return `<div class="card"><h3>كم مرة ستكرر الآية؟</h3>${seg('hdReps', [[7,'٧ مرات'],[11,'١١ مرة'],[19,'١٩ مرة']], d.reps)}</div>
+    ${methodCard(d.method, d.oldU || 'page', d.oldN, 'hdMethod', 'hdOld', 'hdOldU', d.wk, 'hdWk')}
+    <div class="card"><button class="opt" data-act="strictTog" aria-pressed="${!!S.strict}"><span class="dot"></span><span><b>خطة منظمة: المراجعة قبل الجديد</b><span class="muted" style="display:block">لن يُفتح مقطع الحفظ الجديد كل يوم إلا بعد أن تنهي مراجعة ما حفظته. يمكنك تغييرها من الإعدادات.</span></span></button></div>`;
+}
 function vSetupHifz(){
   const d = hd;
   let list;
@@ -2560,16 +2572,15 @@ function vSetupHifz(){
   if (d.ptype === 'days') sub = d.stype === 'all' ? seg('hdPn', [[365,'سنة'],[548,'سنة ونصف'],[730,'سنتان'],[1095,'٣ سنوات']], d.pn, 4) : seg('hdPn', [[7,'أسبوع'],[15,'١٥ يومًا'],[30,'شهر'],[60,'شهران'],[90,'٣ أشهر']], d.pn, 5);
   const busy = Object.keys(S.learned).length;
   return `<main>${back()}
-    <div><h1>خطة الحفظ</h1><p class="muted">اختر ما ستحفظه، ومقدار الحفظ اليومي، وعدد تكرار كل آية.</p></div>
+    <div><h1>خطة الحفظ</h1><p class="muted">اختر ما ستحفظه وكم ستحفظ كل يوم، ثم اضغط «ابدأ الخطة». الباقي مضبوط لك مسبقًا.</p></div>
     <button class="opt" data-act="freeHifz"><span class="tic">${TI.hifz}</span><span><b>لا أريد خطة: احفظ سورة أو آيات أختارها</b><span class="muted" style="display:block">ستحفظ ما تختاره متى شئت، وسيدخل مراجعتك</span></span></button>
     <div class="card"><h3>ماذا ستحفظ؟</h3>${seg('hdType', [['surah','سورة'],['quarter','ربع حزب'],['juz','جزء'],['all','المصحف']], d.stype)}
       ${d.stype === 'all' ? '' : `<label class="muted" for="hdSel">اختر ${d.stype === 'surah' ? 'السورة' : d.stype === 'quarter' ? 'الربع' : 'الجزء'}</label><select id="hdSel">${list}</select>`}
       ${d.stype === 'all' ? `<button class="opt" data-act="hdRev" aria-pressed="${d.rev}"><span class="dot"></span><span><b>ابدأ من آخر المصحف</b><span class="muted" style="display:block">من سورة الناس وجزء عمّ إلى سورة البقرة، وهي الطريقة الأيسر لأغلب الناس. وإن ألغيتها ستبدأ من سورة الفاتحة.</span></span></button>` : ''}
       ${d.stype === 'juz' ? `<button class="opt" data-act="hdRev" aria-pressed="${d.rev}"><span class="dot"></span><span><b>ابدأ من آخر الجزء</b><span class="muted" style="display:block">من السور القصيرة إلى الطويلة، كما يحفظ أغلب الناس جزء عمّ</span></span></button>` : ''}</div>
     <div class="card"><h3>كم ستحفظ يوميًا؟</h3>${seg('hdPtype', [['ayah','آيات'],['page','صفحة'],['quarter','ربع حزب'],['days','خلال مدة']], d.ptype)}${sub}</div>
-    <div class="card"><h3>كم مرة ستكرر الآية؟</h3>${seg('hdReps', [[7,'٧ مرات'],[11,'١١ مرة'],[19,'١٩ مرة']], d.reps)}</div>
-    ${methodCard(d.method, d.oldU || 'page', d.oldN, 'hdMethod', 'hdOld', 'hdOldU', d.wk, 'hdWk')}
-    <div class="card"><button class="opt" data-act="strictTog" aria-pressed="${!!S.strict}"><span class="dot"></span><span><b>خطة منظمة: المراجعة قبل الجديد</b><span class="muted" style="display:block">لن يُفتح مقطع الحفظ الجديد كل يوم إلا بعد أن تنهي مراجعة ما حفظته. يمكنك تغييرها من الإعدادات.</span></span></button></div>
+    <button class="opt" data-act="hdMore" aria-expanded="${!!d.more}"><span class="tic">${d.more ? '−' : '+'}</span><span><b>${d.more ? 'إخفاء الخيارات الإضافية' : 'خيارات إضافية (ليست ضرورية)'}</b><span class="muted" style="display:block">${moreSummary(d)}</span></span></button>
+    ${d.more ? hdMoreHtml(d) : ''}
     <div class="card"><h3>خطتك</h3><p>ستحفظ ${AR(ayat)} آية في ${AR(chunks.length)} يومًا تقريبًا${chunks.length > 60 ? ' (' + durName(chunks.length) + ')' : ''}.</p><p class="muted">كل يوم ستحفظ مقطعًا جديدًا، وسيدخل ما تحفظه في مراجعتك تلقائيًا في وقته.</p></div>
     ${busy && confirmBox !== 'hd' ? '<button class="btn" data-act="ask" data-v="hd">ابدأ الخطة</button>' : busy ? `<div class="confirm"><p>ستبدأ خطة جديدة. ما حفظته من قبل سيبقى في مراجعتك ولن يضيع.</p><div class="rnav"><button class="btn" data-act="hdSave">ابدأ الخطة الجديدة</button><button class="btn ghost" data-act="cancel">تراجع</button></div></div>` : '<button class="btn" data-act="hdSave">ابدأ الخطة</button>'}
   </main>`;
@@ -4565,7 +4576,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !IN_CLAUDE
 /* The phone keeps the app open in the background, so a new version would only arrive after a full restart.
    When the app comes back to the screen, check a tiny version file and reload if there is a newer version
    (only when nothing is in progress, so no recitation or session is interrupted). */
-const BUILD = 'r214';
+const BUILD = 'r215';
 function checkUpdate(){
   if (sess || REC || !navigator.onLine) return;
   fetch('version.txt?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.text() : '').then(v => { v = v.trim(); if (v && v !== BUILD && !sess && !REC) location.reload(); }).catch(() => {});
@@ -4644,6 +4655,8 @@ app.addEventListener('click', e => {
   if (a === 'hdReps'){ hd.reps = +v; render(); return; }
   if (a === 'hdMethod'){ hd.method = v; render(); return; }
   if (a === 'hdOld'){ hd.oldN = +v; render(); return; }
+  if (a === 'mcTog'){ mcOpen = !mcOpen; render(); return; }
+  if (a === 'hdMore'){ hd.more = !hd.more; render(); return; }
   if (a === 'hdWk'){ hd.wk = +v; render(); return; }
   if (a === 'hmWk'){ if (S.hifz){ S.hifz.wk = +v; S.rev.day = null; save(); } render(); return; }
   if (a === 'hdOldU'){ hd.oldU = v; hd.oldN = OLD_DEF[v]; render(); return; }
