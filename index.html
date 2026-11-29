@@ -693,7 +693,7 @@ main > .top .x{background:#fff;color:#0b5a51;border:0;border-radius:999px;paddin
 .adkcard{margin-top:0}
 .adkcard .ptop b svg,.adkcard .ptcity svg{color:var(--gold)}
 .adkok{color:var(--good)!important;font-weight:600}
-.seg{display:flex;gap:4px;background:var(--accent-soft);padding:4px;border-radius:999px;margin:4px 0 6px}.segw{flex-wrap:wrap;border-radius:18px}.rtset{display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0 4px;font-size:.9rem;color:var(--muted)}.rtset .rtb{width:34px;height:34px;flex:0 0 34px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;font-size:1.1rem;font-weight:700;cursor:pointer;padding:0}.rtset .rtb:disabled{opacity:.4}.rtset b{color:var(--ink);min-width:24px;text-align:center}.seg.segw button{flex:1 0 22%}
+.seg{display:flex;gap:4px;background:var(--accent-soft);padding:4px;border-radius:999px;margin:4px 0 6px}.segw{flex-wrap:wrap;border-radius:18px}.rtset{display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0 4px;font-size:.9rem;color:var(--muted)}.rtset .rtb{width:34px;height:34px;flex:0 0 34px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;font-size:1.1rem;font-weight:700;cursor:pointer;padding:0}.rtset .rtb:disabled{opacity:.4}.rtset b{color:var(--ink);min-width:24px;text-align:center}.seg.segw button{flex:1 0 22%;white-space:nowrap;padding-inline:4px}
 .stepper{display:grid;grid-template-columns:56px 1fr 56px;gap:8px;align-items:center;margin:6px 0 4px}
 .stepper .btn{font-size:1.5rem;padding:6px 0;line-height:1}
 .stepper input{font:inherit;font-size:1.4rem;font-weight:700;text-align:center;border:1px solid var(--line);border-radius:12px;padding:8px;background:var(--surface);color:var(--ink);width:100%;box-sizing:border-box}
@@ -883,12 +883,13 @@ function hifzName(h){
   const sc = h.scope;
   return sc.type === 'all' ? 'القرآن كاملًا' : sc.type === 'surah' ? sName(sc.n) : sc.type === 'quarter' ? quarterName(sc.n) : 'الجزء ' + AR(sc.n);
 }
+const DURS = [[183,'٦ أشهر'],[365,'سنة'],[548,'سنة ونصف'],[730,'سنتان'],[1095,'٣ سنوات']];
 function paceName(h){
   const p = h.pace, n = p.n || 1;
   if (p.type === 'ayah') return n === 1 ? 'آية يوميًا' : n === 2 ? 'آيتان يوميًا' : AR(n) + ' آيات يوميًا';
   if (p.type === 'page') return 'صفحة يوميًا';
   if (p.type === 'quarter') return 'ربع حزب يوميًا';
-  if (p.type === 'days') return 'خلال ' + AR(n) + ' يومًا';
+  if (p.type === 'days'){ const k = DURS.find(x => x[0] === n); return 'خلال ' + (k ? (k[0] === 730 ? 'سنتين' : k[1]) : AR(n) + ' يومًا'); }
   return 'حسب الوقت: ' + AR(n) + ' دقيقة';
 }
 
@@ -2578,17 +2579,20 @@ function hdMoreHtml(d){
     <div class="card"><button class="opt" data-act="strictTog" aria-pressed="${!!S.strict}"><span class="dot"></span><span><b>خطة منظمة: المراجعة قبل الجديد</b><span class="muted" style="display:block">لن يُفتح مقطع الحفظ الجديد كل يوم إلا بعد أن تنهي مراجعة ما حفظته. يمكنك تغييرها من الإعدادات.</span></span></button></div>`;
 }
 function vSetupHifz(){
-  const d = hd; d.stype = 'all'; if (!['ayah','page','quarter'].includes(d.ptype)){ d.ptype = 'ayah'; d.pn = 3; }
+  const d = hd; d.stype = 'all'; if (!['ayah','page','quarter','days'].includes(d.ptype)){ d.ptype = 'ayah'; d.pn = 3; }
   const chunks = planChunks(hdToHifz(d)), ayat = chunks.reduce((n, c) => n + nAyat(c), 0);
-  const sub = d.ptype === 'ayah' ? `<div class="stepper"><button class="btn ghost" data-act="hdPn" data-v="${Math.max(1, d.pn - 1)}" aria-label="أقل">−</button><input id="hdPnIn" inputmode="numeric" autocomplete="off" value="${AR(d.pn)}" aria-label="عدد الآيات"><button class="btn ghost" data-act="hdPn" data-v="${Math.min(50, d.pn + 1)}" aria-label="أكثر">+</button></div><p class="muted" style="margin:0;text-align:center">${AR(d.pn)} ${d.pn === 1 ? 'آية' : d.pn === 2 ? 'آيتان' : d.pn <= 10 ? 'آيات' : 'آية'} كل يوم. اضغط على الرقم لتكتب أي عدد.</p>` : '';
-  const pace = d.ptype === 'ayah' ? countWord(d.pn, 'آية واحدة', 'آيتين', 'آيات', 'آية') : d.ptype === 'page' ? 'صفحة واحدة' : 'ربع حزب';
+  const sub = d.ptype === 'ayah' ? `<div class="stepper"><button class="btn ghost" data-act="hdPn" data-v="${Math.max(1, d.pn - 1)}" aria-label="أقل">−</button><input id="hdPnIn" inputmode="numeric" autocomplete="off" value="${AR(d.pn)}" aria-label="عدد الآيات"><button class="btn ghost" data-act="hdPn" data-v="${Math.min(50, d.pn + 1)}" aria-label="أكثر">+</button></div><p class="muted" style="margin:0;text-align:center">${AR(d.pn)} ${d.pn === 1 ? 'آية' : d.pn === 2 ? 'آيتان' : d.pn <= 10 ? 'آيات' : 'آية'} كل يوم. اضغط على الرقم لتكتب أي عدد.</p>`
+    : d.ptype === 'days' ? `<p style="margin:10px 0 2px"><b>في كم من الوقت تريد أن تحفظ المصحف؟</b></p>${seg('hdPn', DURS, d.pn).replace('class="seg"', 'class="seg segw"')}` : '';
+  const perDay = Math.round(ayat / Math.max(1, chunks.length)), pgDay = Math.round(604 / Math.max(1, chunks.length) * 10) / 10;
+  const pace = d.ptype === 'ayah' ? countWord(d.pn, 'آية واحدة', 'آيتين', 'آيات', 'آية') : d.ptype === 'page' ? 'صفحة واحدة' : d.ptype === 'quarter' ? 'ربع حزب'
+    : 'حوالي ' + countWord(perDay, 'آية واحدة', 'آيتين', 'آيات', 'آية') + ' (' + (pgDay >= 1 ? AR(String(pgDay)) + ' صفحة' : 'أقل من صفحة') + ')';
   const wk = d.wk == null ? 5 : d.wk, [ou, on] = [d.oldU || 'page', d.oldN || 5];
   const busy = Object.keys(S.learned).length;
   return `<main>${back()}
     <div><h1>خطة الحفظ</h1><p class="muted">اختر كم ستحفظ كل يوم، ثم اضغط «ابدأ الخطة».</p></div>
     <div class="card"><h3>نويت أن أحفظ المصحف كاملًا</h3>
       <button class="opt" data-act="hdRev" aria-pressed="${d.rev}"><span class="dot"></span><span><b>ابدأ من آخر المصحف</b><span class="muted" style="display:block">من سورة الناس وجزء عمّ إلى سورة البقرة، وهي الطريقة الأيسر لأغلب الناس. وإن ألغيتها ستبدأ من سورة الفاتحة.</span></span></button></div>
-    <div class="card"><h3>كم ستحفظ يوميًا؟</h3>${seg('hdPtype', [['ayah','آيات'],['page','صفحة'],['quarter','ربع حزب']], d.ptype)}${sub}</div>
+    <div class="card"><h3>كم ستحفظ يوميًا؟</h3>${seg('hdPtype', [['ayah','آيات'],['page','صفحة'],['quarter','ربع حزب'],['days','خلال مدة']], d.ptype)}${sub}</div>
     <button class="opt" data-act="hdMore" aria-expanded="${!!d.more}"><span class="tic">${d.more ? '−' : '+'}</span><span><b>${d.more ? 'إخفاء الخيارات الإضافية' : 'خيارات إضافية (ليست ضرورية)'}</b><span class="muted" style="display:block">تكرار كل آية ${d.reps === 7 ? '٧ مرات' : AR(d.reps) + ' مرة'}</span></span></button>
     ${d.more ? `<div class="card"><h3>كم مرة ستكرر الآية؟</h3>${seg('hdReps', [[7,'٧ مرات'],[11,'١١ مرة'],[19,'١٩ مرة']], d.reps)}<p class="muted" style="margin:6px 0 0">وأنت تحفظ تستطيع أن تغيّر العدد لأي آية وحدها: الآية السهلة قد تكفيها مرة واحدة.</p></div>` : ''}
     <div class="card"><h3>ملخص خطتك</h3>
@@ -4591,7 +4595,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !IN_CLAUDE
 /* The phone keeps the app open in the background, so a new version would only arrive after a full restart.
    When the app comes back to the screen, check a tiny version file and reload if there is a newer version
    (only when nothing is in progress, so no recitation or session is interrupted). */
-const BUILD = 'r217';
+const BUILD = 'r218';
 function checkUpdate(){
   if (sess || REC || !navigator.onLine) return;
   fetch('version.txt?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.text() : '').then(v => { v = v.trim(); if (v && v !== BUILD && !sess && !REC) location.reload(); }).catch(() => {});
@@ -4665,7 +4669,7 @@ app.addEventListener('click', e => {
   /* memorization setup */
   if (a === 'hdType'){ hd.stype = v; hd.n = v === 'juz' ? 30 : 1; hd.rev = v === 'juz' || v === 'all'; if (v === 'all' && hd.ptype === 'ayah' && hd.pn < 5) hd.ptype = 'page', hd.pn = 1; if (hd.ptype === 'days') hd.pn = v === 'all' ? 730 : 30; render(); return; }
   if (a === 'hdRev'){ hd.rev = !hd.rev; render(); return; }
-  if (a === 'hdPtype'){ hd.ptype = v; hd.pn = v === 'days' ? (hd.stype === 'all' ? 730 : 30) : v === 'ayah' ? 3 : 1; render(); return; }
+  if (a === 'hdPtype'){ hd.ptype = v; hd.pn = v === 'days' ? (hd.stype === 'all' ? 365 : 30) : v === 'ayah' ? 3 : 1; render(); return; }
   if (a === 'hdPn'){ hd.pn = +v; render(); return; }
   if (a === 'hdReps'){ hd.reps = +v; render(); return; }
   if (a === 'hdMethod'){ hd.method = v; render(); return; }
