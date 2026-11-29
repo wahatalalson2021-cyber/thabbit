@@ -693,7 +693,7 @@ main > .top .x{background:#fff;color:#0b5a51;border:0;border-radius:999px;paddin
 .adkcard{margin-top:0}
 .adkcard .ptop b svg,.adkcard .ptcity svg{color:var(--gold)}
 .adkok{color:var(--good)!important;font-weight:600}
-.seg{display:flex;gap:4px;background:var(--accent-soft);padding:4px;border-radius:999px;margin:4px 0 6px}.segw{flex-wrap:wrap;border-radius:18px}.rdhero .iqra{display:flex;align-items:center;justify-content:center;gap:14px;margin:4px 0 12px}.rdhero .omush{width:150px;height:auto;flex:0 0 auto}.rdhero .iqw{font-family:var(--f-quran);font-size:3.4rem;line-height:1.3;color:#f3d27a;text-shadow:0 2px 6px rgba(0,0,0,.25)}.rdhero .btn{width:100%;margin-bottom:8px}.rdstart{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:stretch}.rdstart .btn{margin:0}.rdstart select{font:inherit;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);padding:8px;min-width:0}.rtset{display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0 4px;font-size:.9rem;color:var(--muted)}.rtset .rtb{width:34px;height:34px;flex:0 0 34px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;font-size:1.1rem;font-weight:700;cursor:pointer;padding:0}.rtset .rtb:disabled{opacity:.4}.rtset b{color:var(--ink);min-width:24px;text-align:center}.seg.segw button{flex:1 0 22%;white-space:nowrap;padding-inline:4px}
+.seg{display:flex;gap:4px;background:var(--accent-soft);padding:4px;border-radius:999px;margin:4px 0 6px}.segw{flex-wrap:wrap;border-radius:18px}.rdhero .iqra{display:flex;align-items:center;justify-content:center;gap:14px;margin:4px 0 12px}.rdhero .omush{width:150px;height:auto;flex:0 0 auto}.rdhero .iqw{font-family:var(--f-quran);font-size:3.4rem;line-height:1.3;color:#f3d27a;text-shadow:0 2px 6px rgba(0,0,0,.25)}.rdhero .btn{width:100%;margin-bottom:8px}.rdstart select{padding:10px 8px}.rdstart{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:stretch}.rdstart .btn{margin:0}.rdstart select{font:inherit;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);padding:8px;min-width:0}.rtset{display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0 4px;font-size:.9rem;color:var(--muted)}.rtset .rtb{width:34px;height:34px;flex:0 0 34px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;font-size:1.1rem;font-weight:700;cursor:pointer;padding:0}.rtset .rtb:disabled{opacity:.4}.rtset b{color:var(--ink);min-width:24px;text-align:center}.seg.segw button{flex:1 0 22%;white-space:nowrap;padding-inline:4px}
 .stepper{display:grid;grid-template-columns:56px 1fr 56px;gap:8px;align-items:center;margin:6px 0 4px}
 .stepper .btn{font-size:1.5rem;padding:6px 0;line-height:1}
 .stepper input{font:inherit;font-size:1.4rem;font-weight:700;text-align:center;border:1px solid var(--line);border-radius:12px;padding:8px;background:var(--surface);color:var(--ink);width:100%;box-sizing:border-box}
@@ -4457,7 +4457,8 @@ function vRead(){
   let h = back('home') + `<h1>قراءة</h1>`;
   h += `<div class="card hero rdhero"><div class="iqra">${OPEN_MUSHAF_SVG}<span class="iqw">اقْرَأْ</span></div>
     ${r.page ? `<button class="btn" data-act="rdOpen" data-v="${r.page}">أكمل من حيث توقفت: صفحة ${AR(r.page)} · سورة ${Q[PAGE_SURA[r.page - 1] - 1][0]}</button>` : ''}
-    <div class="rdstart"><button class="btn soft" data-act="rdOpen" data-v="1">ابدأ بسورة الفاتحة</button><select id="rdSuraSel" aria-label="اختر سورة"><option value="">أو اختر سورة</option>${Q.map((q, i) => `<option value="${i + 1}">${AR(i + 1)}. ${q[0]}</option>`).join('')}</select></div></div>`;
+    <button class="btn soft" data-act="rdOpen" data-v="1">ابدأ بسورة الفاتحة</button>
+    <div class="rdstart"><select id="rdSuraSel" aria-label="اختر سورة"><option value="">أو اختر سورة</option>${Q.map((q, i) => `<option value="${i + 1}">${AR(i + 1)}. ${q[0]}</option>`).join('')}</select><select id="rdJuzSel" aria-label="اختر جزءًا"><option value="">أو اختر جزءًا</option>${Array.from({length:30}, (_, i) => `<option value="${i + 1}">الجزء ${AR(i + 1)}</option>`).join('')}</select></div></div>`;
   const wt = wirdToday(), kh = isKhatma(S.wird);
   const planCard = (isK) => {
     const title = isK ? 'خطة لختم المصحف كاملًا' : 'الورد اليومي', setup = isK ? 'setupKhatma' : 'setupWird';
@@ -4469,11 +4470,9 @@ function vRead(){
       <div class="rnav">${wt.left ? `<button class="btn" data-act="rdOpen" data-v="${S.wird.pos}">${wt.done ? 'أكمل' : 'ابدأ'}</button>` : ''}<button class="btn ghost" data-act="go" data-v="${setup}">تعديل</button></div></div>`; };
   h += planCard(false) + planCard(true);
   h += dlCard();
-  h += `<div class="card"><div class="tabs3" role="group" aria-label="الفهرس">${[['sura','السور'],['juz','الأجزاء'],['marks','علاماتي']].map(([k2, l]) => `<button data-act="rdTab" data-v="${k2}" aria-pressed="${rdTab === k2}">${l}</button>`).join('')}</div>`;
-  if (rdTab === 'sura') h += `<input class="search" id="rdSearch" type="search" placeholder="ابحث عن سورة" value="${esc(rdQuery)}" autocomplete="off"><div id="rdList">${suraRows()}</div>`;
-  else if (rdTab === 'juz') h += Array.from({length:30}, (_, i) => `<button class="srow" data-act="rdOpen" data-v="${juzStart(i + 1)}"><span class="sn">${AR(i + 1)}</span><span class="st"><b>الجزء ${AR(i + 1)}</b><small>يبدأ في سورة ${Q[PAGE_SURA[juzStart(i + 1) - 1] - 1][0]}</small></span><span class="sp">ص ${AR(juzStart(i + 1))}</span></button>`).join('');
-  else h += r.marks.length ? r.marks.map(m => { const [s, a] = gidToSA(m.g); return `<button class="srow" data-act="rdOpen" data-v="${m.p}"><span class="sn">★</span><span class="st"><b>سورة ${Q[s - 1][0]} · الآية ${AR(a)}</b></span><span class="sp">ص ${AR(m.p)}</span></button>`; }).join('') : '<p class="muted">اضغط على أي آية في المصحف واختر «ضع علامة» لتظهر هنا.</p>';
-  return h + '</div>';
+  if (r.marks.length) h += `<div class="card"><h3>علاماتي</h3>${r.marks.map(m => { const [s, a] = gidToSA(m.g); return `<button class="srow" data-act="rdOpen" data-v="${m.p}"><span class="sn">★</span><span class="st"><b>سورة ${Q[s - 1][0]} · الآية ${AR(a)}</b></span><span class="sp">ص ${AR(m.p)}</span></button>`; }).join('')}</div>`;
+  return h;
+
 }
 function suraRows(){
   const q = baseNorm(rdQuery.trim());
@@ -4648,7 +4647,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !IN_CLAUDE
 /* The phone keeps the app open in the background, so a new version would only arrive after a full restart.
    When the app comes back to the screen, check a tiny version file and reload if there is a newer version
    (only when nothing is in progress, so no recitation or session is interrupted). */
-const BUILD = 'r222';
+const BUILD = 'r223';
 function checkUpdate(){
   if (sess || REC || !navigator.onLine) return;
   fetch('beta/version.txt?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.text() : '').then(v => { v = v.trim(); if (v && v !== BUILD && !sess && !REC) location.reload(); }).catch(() => {});
@@ -4974,6 +4973,7 @@ app.addEventListener('change', e => {
   if (e.target.id === 'hdSel'){ hd.n = +e.target.value; render(); }
   if (e.target.id === 'wdNIn'){ const n = toNum(e.target.value); if (n) wd.n = Math.max(1, Math.min(RD_UNITS[wd.unit].max, n)); setTimeout(render, 0); return; }
   if (e.target.id === 'wdDnIn'){ const n = toNum(e.target.value); if (n) wd.dn = Math.max(1, Math.min(DU_MAX[wd.du], n)); setTimeout(render, 0); return; }
+  if (e.target.id === 'rdJuzSel'){ const j = +e.target.value; if (j) setTimeout(() => openReader(juzStart(j), 'read'), 0); return; }
   if (e.target.id === 'rdSuraSel'){ const s = +e.target.value; if (s) setTimeout(() => openReader(gPage(GBASE[s - 1] + 1), 'read'), 0); return; }
   if (e.target.id === 'hdRepsIn'){ const n = toNum(e.target.value); if (n) hd.reps = Math.max(1, Math.min(40, n)); setTimeout(render, 0); return; }
   if (e.target.id === 'hdPnIn'){ const n = toNum(e.target.value); if (n) hd.pn = Math.max(1, Math.min(PN_MAX[hd.ptype] || 50, n)); setTimeout(render, 0); return; }
