@@ -1487,6 +1487,12 @@ function tajweedVariants(E){
   }
 }
 /* 2) One heard word may cover two written words joined in recitation: "فمن يعمل" -> "فميعمل", "قل أعوذ" -> "قلعوذ". */
+/* «فلا تعضلوهن» heard «فلا تعبدوا هن»: the word's ending heard as a word of its own, and its first part blurred but with
+   most of its consonants: unclear sound (orange), not a wrong Quranic word «هن» (red). */
+function splitBlur(vs, w1, w2){
+  if (!w1 || !w2 || w2.length < 2 || w1.length < 3) return false;
+  return vs.some(v => { if (v.length < w2.length + 3 || !v.endsWith(w2)) return false; const r = consDist(v.slice(0, -w2.length), w1); return r.n >= 2 && r.d <= Math.max(1, Math.round(r.n * 0.5)); });
+}
 function joinedMatch(e1, e2, w){
   if (!w || w.length < 3) return false;
   const dNext = Math.min(...e2.map(v => lev(v, w)));
@@ -1592,6 +1598,9 @@ function wordCost(i, w){
   else if (same(vs, w)) c = realOther ? [0.85, 'miss'] : [0.4, 'soft'];
   else if (extraWF(vs, w)) c = [0.4, 'soft'];
   else if (vs.some(v => prefixSlip(v, w))) c = [0.6, 'miss'];
+  /* a two-letter word («في») heard as a long unrelated word with the same first letter («فرعون»): the model filling a blurred
+     syllable with a word it knows, not a reader's slip; a short word for a short word («من» for «في») stays red */
+  else if (sess.engine === 'model' && vs.every(v => v.length <= 2) && w.length >= 5 && vs.some(v => v[0] === w[0])) c = [0.5, 'soft'];
   /* only the article differs («الرحيم» for «رحيم», «كتاب» for «الكتاب»): the ال is barely heard after a vowel, so the model adds or drops it */
   else if (sess.engine === 'model' && w.length >= 4 && vs.some(v => v !== w && v.length >= 4 && stem(v) === stem(w) && (v.startsWith('ال') || w.startsWith('ال') || /^[وفب]ال/.test(v) || /^[وفب]ال/.test(w)))) c = [0.4, 'soft'];
   else if (sess.engine === 'model' && quranWord(w) && clearDiff(vs, w) && (nearWord(vs, w) || soundAlike(vs, w))) c = [0.85, 'miss'];
@@ -1616,7 +1625,11 @@ function waslSound(ws){ return ws.map((w, k) => { if (k){ if (w.startsWith('ال
 function waslMatch(i, j, ke, kh){
   const E = sess.exp, H = sess.spoken; if (i + ke > E.length || j + kh > H.length) return false;
   const hw = H.slice(j, j + kh); if (hw.some(w => !w)) return false;
-  if (ke === kh && (hw.every(w => quranWord(w)) || hw.some((w, k) => E[i + k].includes(w)))) return 0;   // same word breaks: judged word by word
+  /* «طالوت ملكا» heard «قالوا تملكا»: a letter moved across the word break and one blurred; the sound of the words together
+     is nearly the same, so it is the recognizer's word breaks, not a different Quranic word said */
+  const moved = (ev, hv) => { const cat = ws => fold(ws.map(w => w.replace(/وا$/, 'و')).join('')); const a = cat([waslSound(ev.map(vs => vs[0]))]), b = cat(hv); return a.length >= 6 && lev(a, b) <= 1; };
+  const mv = ke === kh && sess.engine === 'model' && ke >= 2 && !hw.some((w, k) => E[i + k].includes(w)) && moved(E.slice(i, i + ke), hw);
+  if (ke === kh && !mv && (hw.every(w => quranWord(w)) || hw.some((w, k) => E[i + k].includes(w)))) return 0;   // same word breaks: judged word by word
   /* the written words were heard exactly, followed by an extra word (a restart, or a word the recognizer added):
      not blurred speech, so judge them word by word and leave the extra word out (e.g. «عذابا قريبا يوم يقوم ينذر») */
   if (kh > ke && hw.slice(0, ke).every((w, k) => same(E[i + k], w))) return 0;
@@ -1626,9 +1639,9 @@ function waslMatch(i, j, ke, kh){
   /* the last heard word is really the next written word («وزرابيما أفلا» for «وزرابي مبثوثة» then «أفلا»): the word between was left out */
   if (sess.engine === 'model' && kh >= 2 && E[i + ke] && same(E[i + ke], hw[kh - 1]) && !E.slice(i, i + ke).some(vs => same(vs, hw[kh - 1]))){ sess.cls.set(key, 0); return 0; }
   /* a clearly different Quranic word among the heard ones («أحضرت» for «وأخرت») is a real slip, not blurred speech */
-  if (sess.engine === 'model' && hw.some(w => w.length >= 5 && quranWord(w) && E.slice(i, i + ke).every(vs => !vs.includes(w) && clearDiff(vs, w) && !nearWord(vs, w)))){ sess.cls.set(key, 0); return 0; }
+  if (sess.engine === 'model' && !moved(E.slice(i, i + ke), hw) && hw.some(w => w.length >= 5 && quranWord(w) && E.slice(i, i + ke).every(vs => !vs.includes(w) && clearDiff(vs, w) && !nearWord(vs, w)))){ sess.cls.set(key, 0); return 0; }
   const h = fold(hw.join('')), e = fold(waslSound(E.slice(i, i + ke).map(vs => vs[0])));
-  const d = lev(e, h), r = e.length >= 6 && h.length >= e.length * (sess.engine === 'model' ? 0.85 : 0.75) && d <= Math.max(2, Math.round(e.length * 0.3)) ? (d === 0 || (d <= 1 && ke !== kh) ? 1 : 2) : 0; sess.cls.set(key, r); return r;
+  const d = lev(e, h), r = e.length >= 6 && h.length >= e.length * (sess.engine === 'model' ? 0.85 : 0.75) && d <= Math.max(2, Math.round(e.length * 0.3)) ? (d === 0 || (d <= 1 && ke !== kh) ? 1 : mv ? 3 : 2) : 0; sess.cls.set(key, r); return r;
 }
 function muqWords(letters, ws){
   const names = [...letters].map(c => LNAME[c]); let j = 0;
@@ -1652,8 +1665,9 @@ function processSpoken(flush){
     if (j < m) set(i, j + 1, d + insCost(i, H[j]), 3);                                        // extra heard word
     if (i + 1 < n && j < m && joinedMatch(E[i], E[i + 1], H[j])) set(i + 2, j + 1, d + 0.05, 4);   // two words heard as one
     if (i < n && j + 1 < m && same(E[i], H[j] + H[j + 1])) set(i + 1, j + 2, d + 0.05, 5);        // one word heard as two
+    if (i < n && j + 1 < m && sess.engine === 'model' && splitBlur(E[i], H[j], H[j + 1])) set(i + 1, j + 2, d + 0.4, 8);   // one word heard as two, its first part blurred
     if (j < m) for (let ke = 2; ke <= 3; ke++) for (let kh = 1; kh <= 3; kh++) { const r = waslMatch(i, j, ke, kh); if (r === 2 && kh === 1 && [...Array(ke).keys()].some(q => same(E[i + q], H[j]))) continue;   /* «هم المفسدون» heard «المفسدون»: one word clear, the other not heard; don't blur both */
-      if (r) set(i + ke, j + kh, d + (r === 1 ? 0.05 : 0.45 * ke), 7, ke * 4 + kh + (r === 1 ? 64 : 0)); }   // words blurred together
+      if (r) set(i + ke, j + kh, d + (r === 1 ? 0.05 : r === 3 ? 0.5 : 0.45 * ke), 7, ke * 4 + kh + (r === 1 ? 64 : 0)); }   // words blurred together
     if (i < n && sess.muq && sess.muq.has(i)) for (let k = 1; k <= 5 && j + k <= m; k++) if (muqWords(sess.muq.get(i), H.slice(j, j + k))) set(i + 1, j + k, d, 6, k);
   }
   /* how far the reader got: the best line-up of everything heard with the start of the text (prefer going further on a tie) */
@@ -1669,6 +1683,7 @@ function processSpoken(flush){
     while (i2 > 0 || j2 > 0){
       const o = op[at(i2, j2)];
       if (o === 2){ let q = i2; while (q > 0 && op[at(q, j2)] === 2) q--; gapLen = i2 - q; gapEnd = i2; i2 = q; if (gapLen >= 2) break; continue; }
+      if (o === 8){ okAfter++; i2--; j2 -= 2; continue; }
       if (o === 1){ okAfter++; i2--; j2--; } else if (o === 3) j2--; else if (o === 4){ okAfter += 2; i2 -= 2; j2--; } else if (o === 5){ okAfter++; i2--; j2 -= 2; }
       else if (o === 7){ const v = ok[at(i2, j2)] & 63; okAfter += v >> 2; i2 -= v >> 2; j2 -= v & 3; } else if (o === 6){ okAfter++; i2--; j2 -= ok[at(i2 + 1, j2)] || 1; }
       else break;
@@ -1687,6 +1702,7 @@ function processSpoken(flush){
     else if (o === 3){ (ins[i] = ins[i] || []).unshift(H[j - 1]); j--; }
     else if (o === 4){ ws[i - 1] = ws[i - 2] = 'ok'; i -= 2; j--; }
     else if (o === 5){ ws[i - 1] = 'ok'; i--; j -= 2; }
+    else if (o === 8){ ws[i - 1] = 'soft'; hd[i - 1] = H[j - 2] + ' ' + H[j - 1]; jOf[i - 1] = j - 1; i--; j -= 2; }
     else if (o === 7){ const v = ok[at(i, j)] & 63, good = ok[at(i, j)] & 64, ke = v >> 2, kh = v & 3; const hw = H.slice(j - kh, j).join(' ');
       for (let q = 1; q <= ke; q++){ ws[i - q] = good ? 'ok' : 'soft'; if (!good) hd[i - q] = hw; }
       /* «على هدى من ربهم» heard «على دمر ربهم»: only the garbled part is unclear, «ربهم» was heard as it is */
@@ -4754,7 +4770,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !IN_CLAUDE
 /* The phone keeps the app open in the background, so a new version would only arrive after a full restart.
    When the app comes back to the screen, check a tiny version file and reload if there is a newer version
    (only when nothing is in progress, so no recitation or session is interrupted). */
-const BUILD = 'r231';
+const BUILD = 'r232';
 function checkUpdate(){
   if (sess || REC || !navigator.onLine) return;
   fetch('beta/version.txt?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.text() : '').then(v => { v = v.trim(); if (v && v !== BUILD && !sess && !REC) location.reload(); }).catch(() => {});
