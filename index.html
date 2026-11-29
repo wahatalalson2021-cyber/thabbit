@@ -693,7 +693,7 @@ main > .top .x{background:#fff;color:#0b5a51;border:0;border-radius:999px;paddin
 .adkcard{margin-top:0}
 .adkcard .ptop b svg,.adkcard .ptcity svg{color:var(--gold)}
 .adkok{color:var(--good)!important;font-weight:600}
-.seg{display:flex;gap:4px;background:var(--accent-soft);padding:4px;border-radius:999px;margin:4px 0 6px}.segw{flex-wrap:wrap;border-radius:18px}.seg.segw button{flex:1 0 22%}
+.seg{display:flex;gap:4px;background:var(--accent-soft);padding:4px;border-radius:999px;margin:4px 0 6px}.segw{flex-wrap:wrap;border-radius:18px}.rtset{display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0 4px;font-size:.9rem;color:var(--muted)}.rtset .rtb{width:34px;height:34px;flex:0 0 34px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;font-size:1.1rem;font-weight:700;cursor:pointer;padding:0}.rtset .rtb:disabled{opacity:.4}.rtset b{color:var(--ink);min-width:24px;text-align:center}.seg.segw button{flex:1 0 22%}
 .stepper{display:grid;grid-template-columns:56px 1fr 56px;gap:8px;align-items:center;margin:6px 0 4px}
 .stepper .btn{font-size:1.5rem;padding:6px 0;line-height:1}
 .stepper input{font:inherit;font-size:1.4rem;font-weight:700;text-align:center;border:1px solid var(--line);border-radius:12px;padding:8px;background:var(--surface);color:var(--ink);width:100%;box-sizing:border-box}
@@ -1831,6 +1831,8 @@ function archDue(){ const t = today(); return S.arch.map((x, i) => [x, i]).filte
 const hasNewLeft = () => S.hifz && S.nextNew < S.chunks.length;
 const newDoneToday = () => S.lastNewDay === today();
 const REPS = () => (S.hifz && S.hifz.reps) || 7;
+/* the repetitions wanted for one ayah (or group): the plan's number unless the reader changed it for that ayah */
+const RT = key => (sess && sess.rt && sess.rt[key]) || REPS();
 
 /* ---------- review of what was memorized before the app ---------- */
 const juzPages = j => { const a = juzStart(j), b = j === 30 ? 604 : juzStart(j + 1) - 1, o = []; for (let p = a; p <= b; p++) o.push(p); return o; };
@@ -2298,7 +2300,7 @@ function memUnits(ay){
     else { cur = {s: i, e: i, w: n, short: n <= U_AY}; out.push(cur); } });
   return out;
 }
-function keepProgress(){ const t = sess && sess.queue[sess.pos]; if (t && t.type === 'new' && t.idx != null){ S.inprog = {idx:t.idx, reps:sess.reps, ri:sess.ri || 0}; save(); } }
+function keepProgress(){ const t = sess && sess.queue[sess.pos]; if (t && t.type === 'new' && t.idx != null){ S.inprog = {idx:t.idx, reps:sess.reps, rt:sess.rt || {}, ri:sess.ri || 0}; save(); } }
 function toast(msg){
   const old = document.querySelector('.toast'); if (old) old.remove();
   const el = document.createElement('div'); el.className = 'toast'; el.setAttribute('role', 'status'); el.textContent = '✓ ' + msg;
@@ -2544,7 +2546,7 @@ function vSearch(){
 function newHd(){
   const h = S.hifz && !S.hifz.name && S.hifz.pace.type !== 'mins' ? S.hifz : null;
   return h ? {stype:h.scope.type, n:h.scope.n, ptype:h.pace.type, pn:h.pace.n || 1, rev:!!h.rev, reps:h.reps || 7, method:h.method || 'srs', oldU:oldAmt(h)[0], oldN:oldAmt(h)[1], wk:wkDayOf(h)}
-    : {stype:'juz', n:30, ptype:'ayah', pn:3, rev:true, reps: (S.hifz && S.hifz.reps) || 7, method:'huffaz', oldU:'page', oldN:5};
+    : {stype:'all', n:1, ptype:'ayah', pn:3, rev:true, reps: (S.hifz && S.hifz.reps) || 7, method:'huffaz', oldU:'page', oldN:5};
 }
 const hdToHifz = d => ({scope:{type:d.stype, n:d.n}, pace:{type:d.ptype, n: d.ptype === 'page' || d.ptype === 'quarter' ? 1 : d.pn}, rev: (d.stype === 'juz' || d.stype === 'all') && d.rev, reps:d.reps, method:d.method || 'srs', oldU:d.oldU || 'page', oldN:d.oldN || 5, wk: d.wk == null ? 5 : d.wk});
 /* Days in plain words for long plans: about a year and 8 months. */
@@ -2576,27 +2578,24 @@ function hdMoreHtml(d){
     <div class="card"><button class="opt" data-act="strictTog" aria-pressed="${!!S.strict}"><span class="dot"></span><span><b>خطة منظمة: المراجعة قبل الجديد</b><span class="muted" style="display:block">لن يُفتح مقطع الحفظ الجديد كل يوم إلا بعد أن تنهي مراجعة ما حفظته. يمكنك تغييرها من الإعدادات.</span></span></button></div>`;
 }
 function vSetupHifz(){
-  const d = hd;
-  let list;
-  if (d.stype === 'surah') list = Q.map((q, i) => `<option value="${i + 1}" ${d.n === i + 1 ? 'selected' : ''}>${AR(i + 1)}. ${q[0]} (${AR(q[1].length)} آية)</option>`).join('');
-  else if (d.stype === 'quarter') list = Array.from({length:240}, (_, i) => `<option value="${i + 1}" ${d.n === i + 1 ? 'selected' : ''}>${quarterName(i + 1)} · من ${quarterStartLabel(i + 1)}</option>`).join('');
-  else if (d.stype === 'all') list = '';
-  else list = Array.from({length:30}, (_, i) => `<option value="${i + 1}" ${d.n === i + 1 ? 'selected' : ''}>الجزء ${AR(i + 1)} · من سورة ${Q[gidToSA(JSTART[i + 1])[0] - 1][0]}</option>`).join('');
+  const d = hd; d.stype = 'all'; if (!['ayah','page','quarter'].includes(d.ptype)){ d.ptype = 'ayah'; d.pn = 3; }
   const chunks = planChunks(hdToHifz(d)), ayat = chunks.reduce((n, c) => n + nAyat(c), 0);
-  let sub = '';
-  if (d.ptype === 'ayah') sub = seg('hdPn', [[1,'آية'],[2,'آيتان'],[3,'٣ آيات'],[5,'٥ آيات']], d.pn);
-  if (d.ptype === 'days') sub = d.stype === 'all' ? seg('hdPn', [[365,'سنة'],[548,'سنة ونصف'],[730,'سنتان'],[1095,'٣ سنوات']], d.pn, 4) : seg('hdPn', [[7,'أسبوع'],[15,'١٥ يومًا'],[30,'شهر'],[60,'شهران'],[90,'٣ أشهر']], d.pn, 5);
+  const sub = d.ptype === 'ayah' ? `<div class="stepper"><button class="btn ghost" data-act="hdPn" data-v="${Math.max(1, d.pn - 1)}" aria-label="أقل">−</button><input id="hdPnIn" inputmode="numeric" autocomplete="off" value="${AR(d.pn)}" aria-label="عدد الآيات"><button class="btn ghost" data-act="hdPn" data-v="${Math.min(50, d.pn + 1)}" aria-label="أكثر">+</button></div><p class="muted" style="margin:0;text-align:center">${AR(d.pn)} ${d.pn === 1 ? 'آية' : d.pn === 2 ? 'آيتان' : d.pn <= 10 ? 'آيات' : 'آية'} كل يوم. اضغط على الرقم لتكتب أي عدد.</p>` : '';
+  const pace = d.ptype === 'ayah' ? countWord(d.pn, 'آية واحدة', 'آيتين', 'آيات', 'آية') : d.ptype === 'page' ? 'صفحة واحدة' : 'ربع حزب';
+  const wk = d.wk == null ? 5 : d.wk, [ou, on] = [d.oldU || 'page', d.oldN || 5];
   const busy = Object.keys(S.learned).length;
   return `<main>${back()}
-    <div><h1>خطة الحفظ</h1><p class="muted">اختر ما ستحفظه وكم ستحفظ كل يوم، ثم اضغط «ابدأ الخطة». الباقي مضبوط لك مسبقًا.</p></div>
-    <div class="card"><h3>ماذا ستحفظ؟</h3>${seg('hdType', [['surah','سورة'],['quarter','ربع حزب'],['juz','جزء'],['all','المصحف']], d.stype)}
-      ${d.stype === 'all' ? '' : `<label class="muted" for="hdSel">اختر ${d.stype === 'surah' ? 'السورة' : d.stype === 'quarter' ? 'الربع' : 'الجزء'}</label><select id="hdSel">${list}</select>`}
-      ${d.stype === 'all' ? `<button class="opt" data-act="hdRev" aria-pressed="${d.rev}"><span class="dot"></span><span><b>ابدأ من آخر المصحف</b><span class="muted" style="display:block">من سورة الناس وجزء عمّ إلى سورة البقرة، وهي الطريقة الأيسر لأغلب الناس. وإن ألغيتها ستبدأ من سورة الفاتحة.</span></span></button>` : ''}
-      ${d.stype === 'juz' ? `<button class="opt" data-act="hdRev" aria-pressed="${d.rev}"><span class="dot"></span><span><b>ابدأ من آخر الجزء</b><span class="muted" style="display:block">من السور القصيرة إلى الطويلة، كما يحفظ أغلب الناس جزء عمّ</span></span></button>` : ''}</div>
-    <div class="card"><h3>كم ستحفظ يوميًا؟</h3>${seg('hdPtype', [['ayah','آيات'],['page','صفحة'],['quarter','ربع حزب'],['days','خلال مدة']], d.ptype)}${sub}</div>
-    <button class="opt" data-act="hdMore" aria-expanded="${!!d.more}"><span class="tic">${d.more ? '−' : '+'}</span><span><b>${d.more ? 'إخفاء الخيارات الإضافية' : 'خيارات إضافية (ليست ضرورية)'}</b><span class="muted" style="display:block">${moreSummary(d)}</span></span></button>
-    ${d.more ? hdMoreHtml(d) : ''}
-    <div class="card"><h3>خطتك</h3><p>ستحفظ ${AR(ayat)} آية في ${AR(chunks.length)} يومًا تقريبًا${chunks.length > 60 ? ' (' + durName(chunks.length) + ')' : ''}.</p><p class="muted">كل يوم ستحفظ مقطعًا جديدًا، وسيدخل ما تحفظه في مراجعتك تلقائيًا في وقته.</p></div>
+    <div><h1>خطة الحفظ</h1><p class="muted">اختر كم ستحفظ كل يوم، ثم اضغط «ابدأ الخطة».</p></div>
+    <div class="card"><h3>نويت أن أحفظ المصحف كاملًا</h3>
+      <button class="opt" data-act="hdRev" aria-pressed="${d.rev}"><span class="dot"></span><span><b>ابدأ من آخر المصحف</b><span class="muted" style="display:block">من سورة الناس وجزء عمّ إلى سورة البقرة، وهي الطريقة الأيسر لأغلب الناس. وإن ألغيتها ستبدأ من سورة الفاتحة.</span></span></button></div>
+    <div class="card"><h3>كم ستحفظ يوميًا؟</h3>${seg('hdPtype', [['ayah','آيات'],['page','صفحة'],['quarter','ربع حزب']], d.ptype)}${sub}</div>
+    <button class="opt" data-act="hdMore" aria-expanded="${!!d.more}"><span class="tic">${d.more ? '−' : '+'}</span><span><b>${d.more ? 'إخفاء الخيارات الإضافية' : 'خيارات إضافية (ليست ضرورية)'}</b><span class="muted" style="display:block">تكرار كل آية ${d.reps === 7 ? '٧ مرات' : AR(d.reps) + ' مرة'}</span></span></button>
+    ${d.more ? `<div class="card"><h3>كم مرة ستكرر الآية؟</h3>${seg('hdReps', [[7,'٧ مرات'],[11,'١١ مرة'],[19,'١٩ مرة']], d.reps)}<p class="muted" style="margin:6px 0 0">وأنت تحفظ تستطيع أن تغيّر العدد لأي آية وحدها: الآية السهلة قد تكفيها مرة واحدة.</p></div>` : ''}
+    <div class="card"><h3>ملخص خطتك</h3>
+      <p>ستحفظ المصحف كاملًا (${AR(ayat)} آية)، تبدأ من ${d.rev ? 'سورة الناس' : 'سورة الفاتحة'}.</p>
+      <p>كل يوم: ${pace}. ستتم الخطة في ${AR(chunks.length)} يومًا تقريبًا${chunks.length > 60 ? ' (' + durName(chunks.length) + ')' : ''}.</p>
+      <p>تكرار كل آية: ${d.reps === 7 ? '٧ مرات' : AR(d.reps) + ' مرة'}، وتغيّره لأي آية وأنت تحفظ.</p>
+      <p class="muted">المراجعة: قبل كل حفظ جديد ستسمّع آخر وردين حفظتهما، وستراجع القديم ${AR(on)} ${ou === 'page' ? pagesWord(on) : ou === 'ayah' ? (on <= 10 ? 'آيات' : 'آية') : (on <= 2 ? 'جزء' : 'أجزاء')} كل يوم${wk >= 0 ? '، ويوم ' + WDAYS[wk] + ' من كل أسبوع ستسمّع حفظ الأسبوع كله' : ''}. تغيّرها لاحقًا من شاشة «حفظ».</p></div>
     ${busy && confirmBox !== 'hd' ? '<button class="btn" data-act="ask" data-v="hd">ابدأ الخطة</button>' : busy ? `<div class="confirm"><p>ستبدأ خطة جديدة. ما حفظته من قبل سيبقى في مراجعتك ولن يضيع.</p><div class="rnav"><button class="btn" data-act="hdSave">ابدأ الخطة الجديدة</button><button class="btn ghost" data-act="cancel">تراجع</button></div></div>` : '<button class="btn" data-act="hdSave">ابدأ الخطة</button>'}
   </main>`;
 }
@@ -2753,7 +2752,7 @@ function initStep(){
   engPreload();
   const t = sess.queue[sess.pos];
   sess.phase = t.type === 'new' ? 'read' : 'test';
-  sess.reps = {}; sess.ri = 0;
+  sess.reps = {}; sess.rt = {}; sess.ri = 0;
   sess.reveal = t.type === 'new' ? 1 : t.wasl ? 0 : 2;
   sess.shown = new Set(); sess.glow = false; sess.pT = Date.now(); sess.starts = null; sess.flashT = 0; sess.flashing = false;
   sess.peeked = new Set(); sess.celFor = -1;
@@ -3025,12 +3024,12 @@ function vSession(){
     <div><span class="chip">${kind}</span><h2 style="margin-top:8px">${title}</h2></div>${sess.banner ? `<div class="okbanner">✓ ${sess.banner}</div>` : ''}${sess.retryOn === sess.pos && sess.retryN ? `<div class="okbanner retry">↻ لا بأس، سمّعه مرة أخرى. وإذا أتقنته اضغط «ثابت» أو «بتردد» لتنتقل.</div>` : ''}`;
   if (sess.phase === 'read'){
     const ay = chunkAyat(c), U = memUnits(ay), ri = Math.min(sess.ri || 0, U.length - 1), u = U[ri], x = ay[u.s], xe = ay[u.e], uay = ay.slice(u.s, u.e + 1), many = u.e > u.s;
-    const ukey = y => y.s + ':' + y.a, key = ukey(x), r = sess.reps[key] || 0, full = r >= R0;
-    const allDone = U.every(v => (sess.reps[ukey(ay[v.s])] || 0) >= R0), one = many ? 'الآيات' : 'الآية';
+    const ukey = y => y.s + ':' + y.a, key = ukey(x), r = sess.reps[key] || 0, R1 = RT(key), full = r >= R1;
+    const allDone = U.every(v => (sess.reps[ukey(ay[v.s])] || 0) >= RT(ukey(ay[v.s]))), one = many ? 'الآيات' : 'الآية';
     h = h.replace('<span class="chip">' + kind + '</span>', `<span class="kindtxt">${kind} · ${many || x.s !== ay[ay.length - 1].s || x.s !== ay[0].s ? spanName(ay, u.s, u.e) : 'الآية ' + AR(u.s + 1) + ' من ' + AR(ay.length)}</span>`);
-    if (!many && ri === 0) h += `<p class="muted rdhint">اقرأ الآية بصوت مسموع، واضغط العدّاد بعد كل مرة (${AR(R0)} ${R0 >= 3 && R0 <= 10 ? 'مرات' : 'مرة'}).</p>`;
+    if (!many && ri === 0) h += `<p class="muted rdhint">اقرأ الآية بصوت مسموع، واضغط العدّاد بعد كل مرة (${AR(R1)} ${R1 >= 3 && R1 <= 10 ? 'مرات' : 'مرة'}).</p>`;
     { const s0 = ay[0].s, same = ay.every(y => y.s === s0);
-      const dots = U.length > 1 ? `<div class="dots" aria-hidden="true">${U.map((v, vi) => `<i class="${(sess.reps[ukey(ay[v.s])] || 0) >= R0 ? 'ok' : vi === ri ? 'on' : ''}"></i>`).join('')}</div>` : '';
+      const dots = U.length > 1 ? `<div class="dots" aria-hidden="true">${U.map((v, vi) => `<i class="${(sess.reps[ukey(ay[v.s])] || 0) >= RT(ukey(ay[v.s])) ? 'ok' : vi === ri ? 'on' : ''}"></i>`).join('')}</div>` : '';
       if (MM[s0] || dots) h += `<div class="rdbar">${dots}${MM[s0] ? `<button class="mmtog" data-act="mmTog" aria-expanded="${!!sess.mmOn}">${MAP_SVG}${sess.mmOn ? 'إخفاء الخريطة' : 'الخريطة الذهنية'}</button>` : ''}</div>` + (MM[s0] && sess.mmOn ? mmHtml(s0, ay[0].a, same ? ay[ay.length - 1].a : 999) : ''); }
     h += (x.head || ri === 0 ? headHtml(x, multi) : '') + `<div class="ay focus${many ? ' many' : ''}">${mlBuild(uay.flatMap(y => { const g = saToG(y.s, y.a), ws = y.txt.split(' '); return ws.map((w, k) => ({g, k, h: `<span>${esc(w)}</span>`})).concat({g, k: ws.length, h: `<span class="num">﴿${AR(y.a)}﴾</span>`}); }), 't')}</div>`;
     { const gs = uay.map(y => saToG(y.s, y.a)), g = gs[0], on = AU && AU.ctx === 'sess' && gs.includes(audG()), r = aRep();
@@ -3042,8 +3041,8 @@ function vSession(){
       if (ends.length) h += `<div class="fwread">${ends.map(g => `<div><span class="fwq">${fwEnd(g)}</span><small>خاتمة الآية ${AR(gidToSA(g)[1])}</small>${fwWhy(g)}</div>`).join('')}</div>`; }
     { const z = uay[uay.length - 1]; h += brHtml(z.s, z.a); }
     h += mtHtml(uay);
-    h += `<div class="dock slim"><button class="bigrep ${full ? 'full' : ''}" data-act="rep" data-v="${key}" style="--deg:${Math.min(r, R0) * 360 / R0}deg"><span class="in">${r ? `<b>${AR(r)}</b><small>من ${AR(R0)}</small>` : `<b class="go">ابدأ</b><small>${AR(R0)} ${R0 >= 3 && R0 <= 10 ? 'مرات' : 'مرة'}</small>`}</span></button>
-      <div class="dkr">${many ? '' : `<p class="muted">${full ? 'أتممت تكرار هذه الآية' : 'اضغط العدّاد بعد كل تكرار'}</p>`}`;
+    h += `<div class="dock slim"><button class="bigrep ${full ? 'full' : ''}" data-act="rep" data-v="${key}" style="--deg:${Math.min(r, R1) * 360 / R1}deg"><span class="in">${r ? `<b>${AR(r)}</b><small>من ${AR(R1)}</small>` : `<b class="go">ابدأ</b><small>${AR(R1)} ${R1 >= 3 && R1 <= 10 ? 'مرات' : 'مرة'}</small>`}</span></button>
+      <div class="dkr">${many ? '' : `<p class="muted">${full ? 'أتممت تكرار هذه الآية' : 'اضغط العدّاد بعد كل تكرار'}</p>`}<div class="rtset"><span>التكرار</span><button class="rtb" data-act="rtSet" data-v="${key}|${Math.max(1, R1 - 1)}" aria-label="أقل" ${R1 <= 1 ? 'disabled' : ''}>−</button><b>${AR(R1)}</b><button class="rtb" data-act="rtSet" data-v="${key}|${Math.min(40, R1 + 1)}" aria-label="أكثر">+</button></div>`;
     if (U.length > 1) h += `<div class="rnav"><button class="btn ghost" data-act="ri" data-v="${ri - 1}" ${ri === 0 ? 'disabled' : ''}>السابق</button><button class="btn ghost" data-act="ri" data-v="${ri + 1}" ${ri >= U.length - 1 ? 'disabled' : ''}>التالي</button></div>`;
     if (allDone || ri === U.length - 1) h += `<button class="btn" data-act="toTest">${allDone ? 'اختبر نفسك الآن' : 'جاهز، اختبرني'}</button>`;
     h += '</div></div>';
@@ -4523,13 +4522,14 @@ const GUIDE = [
    'في الشريط الذي يظهر: إيقاف مؤقت، وعدد تكرار الآية (×١، ×٣...)، و«متتابع» ليكمل الآيات التالية.',
    'لتغيير القارئ اضغط اسمه في الشريط، أو من الإعدادات.',
    'الاستماع يحتاج إلى إنترنت.']],
- ['الحفظ', ['اضغط «حفظ» واختر ما ستحفظه (سورة أو ربع أو جزء أو القرآن كاملًا)، ومقدار الحفظ اليومي، وعدد تكرار كل آية.',
+ ['الحفظ', ['اضغط «حفظ» ثم اختر: «احفظ ما تختاره» (آيات أو صفحة أو سورة أو جزء)، أو «خطة حفظ» لحفظ المصحف كاملًا بمقدار يومي تحدده.',
    'في كل مقطع اقرأ الآية أو استمع لها، واضغط بعد كل تكرار حتى يكتمل العدد.',
+   'الآية السهلة لا تحتاج كل التكرار: غيّر عددها من «التكرار» بجانب العدّاد، بـ(−) و(+).',
    'الآيات القصيرة المتتالية تُحفظ معًا قطعة واحدة، ومن سورة الضحى إلى آخر المصحف تُعرض السورة كاملة وتُحفظ مرة واحدة ولا تُقسَّم على يومين.',
    'ثم اضغط «جاهز، اختبرني»: ستختفي الآيات وتقرؤها من حفظك.',
    'كل ما ستحفظه سيدخل مراجعتك تلقائيًا قبل أن يُنسى.',
    'لتستمع لسورة بصوتك: اضغط «قل اسم السورة لتستمع إليها» في الشاشة الرئيسية، ثم قل مثلًا «سورة البقرة»، فيبدأ القارئ. يفيد الكفيف ومن يقود السيارة.',
-   'لا تريد خطة؟ اضغط «احفظ ما تختاره» واختر سورة أو آيات، فتحفظها متى شئت، وستدخل مراجعتك دون أن تتغير خطتك.',
+   'ما تحفظه من «احفظ ما تختاره» يدخل مراجعتك، ولا تتغير خطتك.',
    'طريقة «جديد وقريب وقديم»: قبل كل حفظ جديد ستسمّع آخر وردين حفظتهما، وما قبلهما ستراجعه بالدور من «مراجعة» بمقدار تختاره. تغيّرها من شاشة «حفظ» أسفل الخيارات.',
    'مراجعة الأسبوع: في يوم تختاره (الجمعة إن لم تغيّره) ستسمّع كل ما حفظته في الأيام السبعة الماضية، بدل القريب. تختار اليوم أو تلغيها من شاشة «حفظ».',
    'إن فعّلت «الخطة المنظمة» لن يُفتح مقطع الحفظ الجديد إلا بعد أن تنهي مراجعة اليوم.']],
@@ -4591,7 +4591,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !IN_CLAUDE
 /* The phone keeps the app open in the background, so a new version would only arrive after a full restart.
    When the app comes back to the screen, check a tiny version file and reload if there is a newer version
    (only when nothing is in progress, so no recitation or session is interrupted). */
-const BUILD = 'r216';
+const BUILD = 'r217';
 function checkUpdate(){
   if (sess || REC || !navigator.onLine) return;
   fetch('version.txt?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.text() : '').then(v => { v = v.trim(); if (v && v !== BUILD && !sess && !REC) location.reload(); }).catch(() => {});
@@ -4728,15 +4728,16 @@ app.addEventListener('click', e => {
   if (a === 'revGo'){ const todo = reviewTodo(); if (todo.length) startSession(todo.map(x => Object.assign({}, x))); return; }
   if (a === 'practice'){ startSession([{type:'practice', idx:+v}]); return; }
   if (a === 'quit'){ confirmBox = null; stopMic(); sess = null; if (retReader && RD){ retReader = false; openReader(RD.page, RD.back); return; } if (retMist){ retMist = false; view = 'mist'; render(); return; } view = 'home'; render(); return; }
-  if (a === 'rep'){ const n = (sess.reps[v] || 0) + 1; sess.reps[v] = n; keepProgress(); const ay = chunkAyat(itemChunk(sess.queue[sess.pos])), U = memUnits(ay); const ri = Math.min(sess.ri || 0, U.length - 1); if (n === REPS() && U.length > 1){ render(); setTimeout(() => { if (!sess || Math.min(sess.ri || 0, U.length - 1) !== ri || sess.phase !== 'read') return;
+  if (a === 'rep'){ const n = (sess.reps[v] || 0) + 1; sess.reps[v] = n; keepProgress(); const ay = chunkAyat(itemChunk(sess.queue[sess.pos])), U = memUnits(ay); const ri = Math.min(sess.ri || 0, U.length - 1); if (n === RT(v) && U.length > 1){ render(); setTimeout(() => { if (!sess || Math.min(sess.ri || 0, U.length - 1) !== ri || sess.phase !== 'read') return;
       if (ri === 0){ audStop(true); sess.ri = 1; render(); window.scrollTo(0, 0); }
       else testFrom(ri + 1 >= U.length ? 0 : U[ri].e + 1); }, 450); return; } render(); return; }
+  if (a === 'rtSet'){ const [k, n] = v.split('|'); sess.rt = sess.rt || {}; sess.rt[k] = +n; keepProgress(); render(); return; }
   if (a === 'cumNext'){ audStop(true); const k = sess.cum, U = memUnits(chunkAyat(itemChunk(sess.queue[sess.pos]))); sess.cum = 0; sess.phase = 'read'; sess.ri = Math.max(0, U.findIndex(u => u.s === k)); keepProgress(); render(); window.scrollTo(0, 0); return; }
   if (a === 'cumAgain'){ testFrom(sess.cum); return; }
   if (a === 'ri'){ audStop(true); sess.ri = +v; keepProgress(); render(); window.scrollTo(0, 0); return; }
   if ((a === 'hifzToday' || a === 'hifzResume') && strictLeft()){ go('hifzMenu'); return; }
   if (a === 'hifzToday'){ if (hasNewLeft()){ S.inprog = null; save(); startSession(newQueue(S.nextNew)); } return; }
-  if (a === 'hifzResume'){ const ip = inprog(); if (ip){ startSession([{type:'new', idx:ip.idx}]); sess.reps = Object.assign({}, ip.reps); sess.ri = ip.ri || 0; render(); } return; }
+  if (a === 'hifzResume'){ const ip = inprog(); if (ip){ startSession([{type:'new', idx:ip.idx}]); sess.reps = Object.assign({}, ip.reps); sess.rt = Object.assign({}, ip.rt || {}); sess.ri = ip.ri || 0; render(); } return; }
   if (a === 'toTest'){ testFrom(0); return; }
   if (a === 'peek'){ const i = +v; if (sess.reveal >= sess.total && sess.ws[i]){ sess.why = sess.why === i ? null : i; render(); return; } if (i >= sess.reveal && !sess.shown.has(i)){ sess.shown.add(i); sess.peeked.add(i); render(); } return; }
   if (a === 'copyReport'){
@@ -4907,6 +4908,7 @@ app.addEventListener('change', e => {
   if (e.target.id === 'recSel'){ S.reciter = e.target.value; save(); if (AU){ const l = AU.list.slice(AU.i), c = AU.ctx; audPlay(l, c); } else render(); return; }
   if (e.target.id === 'mtSel'){ const id = e.target.value, d = MT && MT.devs.find(x => x.deviceId === id); S.micId = id; S.micLabel = d ? d.label : ''; save(); mtStart(); return; }
   if (e.target.id === 'hdSel'){ hd.n = +e.target.value; render(); }
+  if (e.target.id === 'hdPnIn'){ const n = toNum(e.target.value); if (n) hd.pn = Math.max(1, Math.min(50, n)); setTimeout(render, 0); return; }
   if (e.target.id === 'hdOldIn' || e.target.id === 'hmOldIn'){ const n = toNum(e.target.value);
     if (e.target.id === 'hdOldIn'){ if (n) hd.oldN = Math.min(OLD_MAX[hd.oldU || 'page'], n); }
     else if (S.hifz && n){ const u = oldAmt(S.hifz)[0]; S.hifz.oldU = u; S.hifz.oldN = Math.min(OLD_MAX[u], n); S.rev.day = null; save(); }
