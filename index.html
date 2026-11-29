@@ -4770,7 +4770,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !IN_CLAUDE
 /* The phone keeps the app open in the background, so a new version would only arrive after a full restart.
    When the app comes back to the screen, check a tiny version file and reload if there is a newer version
    (only when nothing is in progress, so no recitation or session is interrupted). */
-const BUILD = 'r233';
+const BUILD = 'r234';
 function checkUpdate(){
   if (sess || REC || !navigator.onLine) return;
   fetch('version.txt?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.text() : '').then(v => { v = v.trim(); if (v && v !== BUILD && !sess && !REC) location.reload(); }).catch(() => {});
@@ -4817,6 +4817,7 @@ addEventListener('scroll', () => { if (tipEl && !tipEl.hidden) tipHide(); }, {pa
 app.addEventListener('click', e => {
   const el = e.target.closest('[data-act]'); if (!el) return;
   const a = el.dataset.act, v = el.dataset.v;
+  if (view === 'session' && sess && sess.banner && a !== 'quit' && a !== 'cancel') sess.banner = null;
   if (a === 'install'){ if (installEvt){ installEvt.prompt(); installEvt.userChoice.finally(() => { installEvt = null; render(); }); } return; }
   if (a === 'installHide'){ installHidden = true; try { localStorage.setItem('thabbit-install-hide', '1'); } catch (err) {} render(); return; }
   if (a === 'tab'){ if (v === 'dua' && view === 'dua') DUA_CH = null; if (v === 'adhkar'){ ADK_FROM = 'tab'; if (view !== 'adhkar') ADK_T = adkNow(); } view = v; confirmBox = null; render(); window.scrollTo(0, 0); return; }
