@@ -1890,7 +1890,8 @@ const chunkLetters = c => chunkAyat(c).reduce((n, x) => n + strip(x.txt), 0);
 function oldItems(){
   const L = learnedIdx(), old = L.slice(0, Math.max(0, L.length - 2)); if (!old.length) return [];
   if (!PAGE_L){ let s = 0; Q.forEach(q => q[1].forEach(x => s += strip(x))); PAGE_L = s / 604; }
-  const [u, n0] = oldAmt(S.hifz), byAyat = u === 'ayah', want = byAyat ? n0 : (u === 'juz' ? n0 * 20 : n0) * PAGE_L, ptr = S.rev.optr || 0;
+  const [u, n0] = oldAmt(S.hifz), cyc = S.rev.cyc, byAyat = !cyc && u === 'ayah', ptr = S.rev.optr || 0;
+  const want = cyc ? old.reduce((s, i) => s + chunkLetters(S.chunks[i]), 0) / cyc : byAyat ? n0 : (u === 'juz' ? n0 * 20 : n0) * PAGE_L;
   let k = old.findIndex(i => i >= ptr); if (k < 0) k = 0;
   const items = []; let cur = [], curL = 0, tot = 0;
   for (let n = 0; n < old.length && tot < want; n++){
@@ -1914,8 +1915,12 @@ function genReview(){
   r.day = t; r.todo = items; r.tot = items.length; save();
 }
 /* Next known pages to review, following the reader's unit and amount. extra=true skips pages already reviewed today. */
+/* Review by cycle: the reader chooses how often all he memorized should come round (every week, two weeks, a month),
+   and the daily amount follows from how much he has, growing as his memorization grows. */
+const CYC = [[7,'أسبوع'],[14,'أسبوعين'],[30,'شهر']];
+const cycName = d => (CYC.find(x => x[0] === d) || [0, AR(d) + ' يومًا'])[1];
 function pickPages(extra){
-  const r = S.rev, t = today(), kp0 = knownPages(), picked = [];
+  const t = today(), kp0 = knownPages(), picked = [], r = S.rev.cyc ? Object.assign({}, S.rev, {unit: 'pages', n: Math.max(1, Math.ceil(kp0.length / S.rev.cyc))}) : S.rev;
   const kp = extra ? kp0.filter(p => !(r.pg && r.pg[p] && r.pg[p].last === t)) : kp0;
   if (!extra && r.n){   // weak memorization comes first every day, a little at a time
     const wp = weakPages(), wq = Math.min(wp.length, r.unit === 'pages' ? Math.max(1, Math.ceil(r.n / 2)) : r.unit === 'surah' ? 2 : r.n * 5);
@@ -2605,7 +2610,8 @@ const oldAmt = h => { let u = h.oldU || 'page', n = h.oldN || OLD_DEF[u]; if (!h
 function methodCard(m, oldU, oldN, actM, actO, actU, wk, actW){
   return `<div class="card"><h3>كيف ستراجع ما تحفظه؟</h3>${seg(actM, [['huffaz','جديد وقريب وقديم'],['srs','مواعيد متباعدة']], m)}
     <p class="muted">${m === 'huffaz' ? 'طريقة الحفّاظ: قبل كل حفظ جديد ستسمّع آخر وردين حفظتهما (القريب). وما قبلهما (القديم) ستراجعه بالدور كل يوم بالمقدار الذي تختاره، حتى تمر عليه كله ثم تعيد.' : 'سيعود إليك كل مقطع بعد يوم، ثم بعد أيام، ثم بعد أسابيع، حسب قوة حفظك له.'}</p>
-    ${m === 'huffaz' ? `<p style="margin:8px 0 4px"><b>كم ستراجع من القديم كل يوم؟</b></p>${seg(actU, [['page','أوجه'],['ayah','آيات'],['juz','أجزاء']], oldU)}
+    ${m === 'huffaz' && S.rev && S.rev.cyc ? `<p class="muted">مراجعتك بالدورة: تمر على حفظك كله كل ${cycName(S.rev.cyc)}، والتطبيق يحسب مقدار القديم كل يوم وحده. تغيّرها من «خطة المراجعة».</p>` : ''}
+    ${m === 'huffaz' && !(S.rev && S.rev.cyc) ? `<p style="margin:8px 0 4px"><b>كم ستراجع من القديم كل يوم؟</b></p>${seg(actU, [['page','أوجه'],['ayah','آيات'],['juz','أجزاء']], oldU)}
       <div class="stepper"><button class="btn ghost" data-act="${actO}" data-v="${Math.max(1, oldN - OLD_STEP[oldU])}" aria-label="أقل">−</button><input id="${actO}In" inputmode="numeric" value="${AR(oldN)}" aria-label="العدد"><button class="btn ghost" data-act="${actO}" data-v="${Math.min(OLD_MAX[oldU], oldN + OLD_STEP[oldU])}" aria-label="أكثر">+</button></div>
       <p class="muted" style="margin:0;text-align:center">${AR(oldN)} ${oldU === 'page' ? facesWord(oldN) : oldU === 'ayah' ? (oldN === 1 ? 'آية' : oldN === 2 ? 'آيتان' : oldN <= 10 ? 'آيات' : 'آية') : (oldN === 1 ? 'جزء' : oldN === 2 ? 'جزآن' : oldN <= 10 ? 'أجزاء' : 'جزءًا')} كل يوم. اضغط على الرقم لتكتب أي عدد.</p>
       <p style="margin:12px 0 4px"><b>مراجعة الأسبوع</b></p><p class="muted" style="margin:0 0 6px">في اليوم الذي تختاره ستسمّع كل ما حفظته في الأيام السبعة الماضية، بدل القريب.</p>
@@ -2615,7 +2621,7 @@ function methodCard(m, oldU, oldN, actM, actO, actU, wk, actW){
    Defaults: each ayah 7 times, the huffaz way with 5 old pages a day, weekly review on Friday. */
 function moreSummary(d, noReps){
   const m = d.method === 'huffaz', wk = d.wk == null ? 5 : d.wk, [u, n] = [d.oldU || 'page', d.oldN || 5];
-  return (noReps ? '' : 'تكرار كل آية ' + (d.reps === 7 ? '٧ مرات' : AR(d.reps) + ' مرة') + ' · ') + (m ? 'تراجع القديم ' + AR(n) + ' ' + (u === 'page' ? facesWord(n) : u === 'ayah' ? (n <= 10 ? 'آيات' : 'آية') : (n <= 2 ? 'جزء' : 'أجزاء')) + ' يوميًا' + (wk >= 0 ? '، وحفظ الأسبوع يوم ' + WDAYS[wk] : '') : 'مراجعة بمواعيد متباعدة');
+  return (noReps ? '' : 'تكرار كل آية ' + (d.reps === 7 ? '٧ مرات' : AR(d.reps) + ' مرة') + ' · ') + (m && S.rev && S.rev.cyc ? 'تمر على حفظك كله كل ' + cycName(S.rev.cyc) + (wk >= 0 ? '، وحفظ الأسبوع يوم ' + WDAYS[wk] : '') : m ? 'تراجع القديم ' + AR(n) + ' ' + (u === 'page' ? facesWord(n) : u === 'ayah' ? (n <= 10 ? 'آيات' : 'آية') : (n <= 2 ? 'جزء' : 'أجزاء')) + ' يوميًا' + (wk >= 0 ? '، وحفظ الأسبوع يوم ' + WDAYS[wk] : '') : 'مراجعة بمواعيد متباعدة');
 }
 function hdMoreHtml(d){
   return `<div class="card"><h3>كم مرة ستكرر الآية؟</h3>${seg('hdReps', [[7,'٧ مرات'],[11,'١١ مرة'],[19,'١٩ مرة']], d.reps)}</div>
@@ -2665,6 +2671,9 @@ function vSetupReview(){
   const P = pset.size, surs = new Set([...pset].map(p => PAGE_SURA[p - 1])).size, mine = Object.keys(S.learned).length + S.arch.length;
   const max = RV_MAX[d.unit], n = Math.max(1, Math.min(max, d.n));
   const amt = d.unit === 'pages' ? countWord(n, 'وجه واحد', 'وجهان', 'أوجه', 'وجهًا') : d.unit === 'surah' ? countWord(n, 'سورة واحدة', 'سورتان', 'سور', 'سورة') : countWord(n, 'جزء واحد', 'جزآن', 'أجزاء', 'جزءًا');
+  if (!PAGE_L){ let s = 0; Q.forEach(q => q[1].forEach(x => s += strip(x))); PAGE_L = s / 604; }
+  const appF = Math.round((learnedIdx().reduce((s, i) => s + chunkLetters(S.chunks[i]), 0) + S.arch.reduce((s, x) => s + chunkLetters(x.c), 0)) / PAGE_L);
+  const TOT = P + appF, cycDaily = d.cyc ? Math.max(1, Math.ceil(TOT / d.cyc)) : 0;
   const round = P ? Math.max(1, Math.ceil(d.unit === 'pages' ? P / n : d.unit === 'surah' ? surs / n : P / 20 / n)) : 0;
   const when = k => k > 60 ? AR(k) + ' يومًا تقريبًا (' + durName(k) + ')' : countWord(k, 'يوم واحد', 'يومين', 'أيام', 'يومًا');
   return `<main>${back()}
@@ -2674,16 +2683,18 @@ function vSetupReview(){
       <div class="legend"><span><i style="background:var(--accent)"></i>أحفظه</span><span><i style="background:var(--warn)"></i>حفظي فيه ضعيف</span></div>
       ${grid}
       ${d.tab === 'sur' ? '' : '<div class="rnav"><button class="btn ghost" data-act="rvAll" data-v="1">أحفظ القرآن كاملًا</button><button class="btn ghost" data-act="rvAll" data-v="0">لا شيء</button></div>'}</div>
-    <div class="card"><h3>كم ستراجع يوميًا؟</h3>${seg('rvUnit', [['pages','أوجه'],['surah','سور'],['juz','أجزاء']], d.unit)}
+    <div class="card"><h3>كم ستراجع يوميًا؟</h3>${seg('rvMode', [['cyc','أمرّ على حفظي كله كل...'],['amt','مقدار ثابت أحدده']], d.cyc ? 'cyc' : 'amt')}
+      ${d.cyc ? `${seg('rvCyc', CYC, d.cyc)}<p class="muted" style="margin:6px 0 0">حفظك الآن ${countWord(TOT, 'وجه واحد', 'وجهان', 'أوجه', 'وجهًا')}، فستراجع حوالي ${countWord(cycDaily, 'وجه واحد', 'وجهين', 'أوجه', 'وجهًا')} كل يوم. وكلما زاد حفظك زاد المقدار وحده، حتى يمر عليك حفظك كله كل ${cycName(d.cyc)}.</p>`
+      : `${seg('rvUnit', [['pages','أوجه'],['surah','سور'],['juz','أجزاء']], d.unit)}
       <div class="stepper"><button class="btn ghost" data-act="rvN" data-v="${Math.max(1, n - 1)}" aria-label="أقل">−</button><input id="rvNIn" inputmode="numeric" autocomplete="off" value="${AR(n)}" aria-label="العدد"><button class="btn ghost" data-act="rvN" data-v="${Math.min(max, n + 1)}" aria-label="أكثر">+</button></div>
-      <p class="muted" style="margin:0;text-align:center">${amt} كل يوم. اضغط على الرقم لتكتب أي عدد.</p></div>
+      <p class="muted" style="margin:0;text-align:center">${amt} كل يوم. اضغط على الرقم لتكتب أي عدد.</p>`}</div>
     <div class="card"><h3>مراجعة الأسبوع</h3><p class="muted" style="margin:0 0 6px">في يوم تختاره من كل أسبوع ستسمّع كل ما حفظته في الأيام السبعة الماضية.</p>
       ${seg('rvWk', [[6,'السبت'],[0,'الأحد'],[1,'الاثنين'],[2,'الثلاثاء'],[3,'الأربعاء'],[4,'الخميس'],[5,'الجمعة'],[-1,'بدونها']], d.wk == null ? 5 : d.wk).replace('class="seg"', 'class="seg segw"')}</div>
     <div class="card"><h3>ملخص خطتك</h3>
       ${nk || ns ? `<p>تحفظ من قبل: ${[nk ? (nk === 30 ? 'القرآن كاملًا' : countWord(nk, 'جزء واحد', 'جزآن', 'أجزاء', 'جزءًا')) : '', ns ? countWord(ns, 'سورة واحدة', 'سورتان', 'سور', 'سورة') : ''].filter(Boolean).join(' و')} (${countWord(P, 'وجه واحد', 'وجهان', 'أوجه', 'وجهًا')}).</p>
-        <p>ستراجع كل يوم ${amt}، فتمر على حفظك كله كل ${when(round)}، ثم تعيد من أوله.</p>
+        <p>${d.cyc ? `ستمر على حفظك كله كل ${cycName(d.cyc)}: حوالي ${countWord(cycDaily, 'وجه واحد', 'وجهين', 'أوجه', 'وجهًا')} كل يوم الآن، ويزيد المقدار كلما زاد حفظك.` : `ستراجع كل يوم ${amt}، فتمر على حفظك كله كل ${when(round)}، ثم تعيد من أوله.`}</p>
         ${nw ? `<p>الضعيف (${countWord(nw, 'موضع واحد', 'موضعان', 'مواضع', 'موضعًا')}) سيأتي أولًا كل يوم بقدر قليل، حتى تسمّع كل وجه منه مرتين بلا خطأ فيثبت.</p>` : ''}`
-      : `<p>${mine ? 'لم تحدد شيئًا حفظته من قبل، فستراجع ما حفظته في التطبيق فقط.' : 'اختر من الأعلى ما تحفظه من قبل، حتى يجد التطبيق ما تراجعه.'}</p>`}
+      : `<p>${mine ? 'لم تحدد شيئًا حفظته من قبل، فستراجع ما حفظته في التطبيق فقط' + (d.cyc ? '، وستمر عليه كله كل ' + cycName(d.cyc) + '.' : '.') : 'اختر من الأعلى ما تحفظه من قبل، حتى يجد التطبيق ما تراجعه.'}</p>`}
       ${d.wk >= 0 ? `<p>ويوم ${WDAYS[d.wk]} من كل أسبوع ستسمّع ما حفظته في الأيام السبعة الماضية.</p>` : ''}
       ${mine ? '<p class="muted">وما حفظته في التطبيق يدخل مراجعتك وحده في وقته.</p>' : ''}</div>
     ${rvd.err ? `<p class="err">${rvd.err}</p>` : ''}<button class="btn" data-act="rvSave">احفظ خطة المراجعة</button></main>`;
@@ -4666,7 +4677,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !IN_CLAUDE
 /* The phone keeps the app open in the background, so a new version would only arrive after a full restart.
    When the app comes back to the screen, check a tiny version file and reload if there is a newer version
    (only when nothing is in progress, so no recitation or session is interrupted). */
-const BUILD = 'r226';
+const BUILD = 'r227';
 function checkUpdate(){
   if (sess || REC || !navigator.onLine) return;
   fetch('version.txt?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.text() : '').then(v => { v = v.trim(); if (v && v !== BUILD && !sess && !REC) location.reload(); }).catch(() => {});
@@ -4682,7 +4693,7 @@ function go(v){
   if (v === 'search') sFocus = true;
   if (v === 'recite' && rc) rc.hifz = false;
   if (v === 'recite' && !rc){ const p = R().page || 1, sa = gidToSA(PSTART[p]); rc = {kind:'surah', s:sa[0], j:juzOf(p), a:p, b:Math.min(604, p + 1), fa:1, ta:nAy(sa[0])}; }
-  if (v === 'setupReview') rvd = {known:[...(S.rev.known || [])], weak:[...(S.rev.weak || [])], ksur:[...(S.rev.ksur || [])], wsur:[...(S.rev.wsur || [])], tab:'juz', unit:S.rev.unit || 'pages', n:S.rev.n || 5, wk: wkDay()};
+  if (v === 'setupReview') rvd = {known:[...(S.rev.known || [])], weak:[...(S.rev.weak || [])], ksur:[...(S.rev.ksur || [])], wsur:[...(S.rev.wsur || [])], tab:'juz', unit:S.rev.unit || 'pages', n:S.rev.n || 5, wk: wkDay(), cyc: S.rev.cyc != null ? S.rev.cyc : ((S.rev.known || []).length || (S.rev.ksur || []).length ? 0 : 14)};
   if (v === 'setupWird' || v === 'setupKhatma'){ const kind = v === 'setupKhatma' ? 'khatma' : 'wird', w = S.wird && isKhatma(S.wird) === (kind === 'khatma') ? S.wird : null;
     wd = {kind, unit: w ? (w.days ? 'dur' : w.unit || (w.per % 20 === 0 ? 'juz' : 'page')) : (kind === 'khatma' ? 'dur' : 'page'), n: w && !w.days ? (w.n || (w.per % 20 === 0 ? w.per / 20 : w.per)) : 5,
       du: w && w.du || 'month', dn: w && w.dn || (w && w.days ? w.days : 1), from: w ? w.pos : R().page || 1};
@@ -4754,6 +4765,8 @@ app.addEventListener('click', e => {
   if (a === 'hdMore'){ hd.more = !hd.more; render(); return; }
   if (a === 'hdWk'){ hd.wk = +v; render(); return; }
   if (a === 'hmWk'){ if (S.hifz) S.hifz.wk = +v; S.rev.wk = +v; S.rev.day = null; save(); render(); return; }
+  if (a === 'rvMode'){ rvd.cyc = v === 'cyc' ? 14 : 0; render(); return; }
+  if (a === 'rvCyc'){ rvd.cyc = +v; render(); return; }
   if (a === 'rvWk'){ rvd.wk = +v; render(); return; }
   if (a === 'hdOldU'){ hd.oldU = v; hd.oldN = OLD_DEF[v]; render(); return; }
   if (a === 'hmOldU'){ if (S.hifz){ S.hifz.oldU = v; S.hifz.oldN = OLD_DEF[v]; S.rev.day = null; save(); } render(); return; }
@@ -4771,7 +4784,7 @@ app.addEventListener('click', e => {
   if (a === 'rvN'){ rvd.n = +v; render(); return; }
   if (a === 'rvSave' && !rvd.known.length && !rvd.ksur.length && !Object.keys(S.learned).length && !S.arch.length){ rvd.err = 'اختر من الأعلى جزءًا أو سورة واحدة على الأقل مما تحفظه، حتى يجد التطبيق ما تراجعه.'; render(); const el = document.querySelector('.err'); if (el) el.scrollIntoView({block:'center'}); return; }
   if (a === 'rvSave'){ const keep = S.rev; const num = (x, y) => x - y;
-    S.rev = {known:rvd.known.sort(num), weak:rvd.weak.sort(num), ksur:rvd.ksur.sort(num), wsur:rvd.wsur.sort(num), wptr: keep.wptr || 0, unit:rvd.unit, n:rvd.n, ptr: keep.ptr || 0, pg: keep.pg || {}, day:null, wk: rvd.wk, rcKey: keep.rcKey, optr: keep.optr}; if (S.hifz) S.hifz.wk = rvd.wk; save();
+    S.rev = {known:rvd.known.sort(num), weak:rvd.weak.sort(num), ksur:rvd.ksur.sort(num), wsur:rvd.wsur.sort(num), wptr: keep.wptr || 0, unit:rvd.unit, n:rvd.n, ptr: keep.ptr || 0, pg: keep.pg || {}, day:null, wk: rvd.wk, cyc: rvd.cyc || 0, rcKey: keep.rcKey, optr: keep.optr}; if (S.hifz) S.hifz.wk = rvd.wk; save();
     const todo = reviewTodo();
     if (todo.length){ const pg = todo.filter(x => x.page).length, ch = todo.length - pg;
       startSession(todo.map(x => Object.assign({}, x)));
