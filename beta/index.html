@@ -2882,6 +2882,10 @@ function buildExp(ay){
   /* ikhfa: «وَإِن كَانُواْ» is said «وإنكّانوا», so the model may write the next word's first letter onto this one («وانك») */
   for (let i = 0; i + 1 < sess.exp.length; i++){ const L = sess.exp[i + 1][0][0]; if (!L || !'تثجدذزسشصضطظفقك'.includes(L)) continue;
     sess.exp[i].slice().forEach(v => { if (v.length >= 2 && v.endsWith('ن') && !sess.exp[i].includes(v + L)) sess.exp[i].push(v + L); }); }
+  /* a plural ending «وا» before ب or م: the و runs into the lips of the next word, so the model may write that letter instead
+     («شَرَوۡاْ بِهِۦٓ» written «شرب به») */
+  for (let i = 0; i + 1 < sess.exp.length; i++){ const L = sess.exp[i + 1][0][0]; if (L !== 'ب' && L !== 'م') continue;
+    sess.exp[i].slice().forEach(v => { if (v.length >= 4 && v.endsWith('وا')){ const a = v.slice(0, -2) + L; if (!sess.exp[i].includes(a)) sess.exp[i].push(a); } }); }
   /* a long vowel before ال and a sun letter is shortened and the letter doubled: «وَمَا ٱلنَّصۡرُ» is said «ومنّصر» («ومن نصر») */
   for (let i = 0; i + 1 < sess.exp.length; i++){ const nx = sess.exp[i + 1][0]; if (!nx || !nx.startsWith('ال') || !SUN.includes(nx[2])) continue;
     sess.exp[i].slice().forEach(v => { const a = v.slice(0, -1) + nx[2]; if (v.length >= 2 && 'اوي'.includes(v.slice(-1)) && a.length >= 2 && !sess.exp[i].includes(a)) sess.exp[i].push(a); }); }
@@ -4750,7 +4754,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !IN_CLAUDE
 /* The phone keeps the app open in the background, so a new version would only arrive after a full restart.
    When the app comes back to the screen, check a tiny version file and reload if there is a newer version
    (only when nothing is in progress, so no recitation or session is interrupted). */
-const BUILD = 'r230';
+const BUILD = 'r231';
 function checkUpdate(){
   if (sess || REC || !navigator.onLine) return;
   fetch('beta/version.txt?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.text() : '').then(v => { v = v.trim(); if (v && v !== BUILD && !sess && !REC) location.reload(); }).catch(() => {});
