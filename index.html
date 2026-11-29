@@ -2600,12 +2600,11 @@ function vSetupHifz(){
     <div class="card"><h3>نويت أن أحفظ المصحف كاملًا</h3>
       <button class="opt" data-act="hdRev" aria-pressed="${d.rev}"><span class="dot"></span><span><b>ابدأ من آخر المصحف</b><span class="muted" style="display:block">من سورة الناس وجزء عمّ إلى سورة البقرة، وهي الطريقة الأيسر لأغلب الناس. وإن ألغيتها ستبدأ من سورة الفاتحة.</span></span></button></div>
     <div class="card"><h3>كم ستحفظ يوميًا؟</h3>${seg('hdPtype', [['ayah','آيات'],['page','وجه'],['quarter','ربع حزب'],['days','خلال مدة']], d.ptype)}${sub}</div>
-    <button class="opt" data-act="hdMore" aria-expanded="${!!d.more}"><span class="tic">${d.more ? '−' : '+'}</span><span><b>${d.more ? 'إخفاء الخيارات الإضافية' : 'خيارات إضافية (ليست ضرورية)'}</b><span class="muted" style="display:block">تكرار كل آية ${d.reps === 7 ? '٧ مرات' : AR(d.reps) + ' مرة'}</span></span></button>
-    ${d.more ? `<div class="card"><h3>كم مرة ستكرر الآية؟</h3>${seg('hdReps', [[7,'٧ مرات'],[11,'١١ مرة'],[19,'١٩ مرة']], d.reps)}<p class="muted" style="margin:6px 0 0">وأنت تحفظ تستطيع أن تغيّر العدد لأي آية وحدها: الآية السهلة قد تكفيها مرة واحدة.</p></div>` : ''}
+    <div class="card"><h3>كم مرة تريد تكرار كل آية؟</h3><div class="stepper"><button class="btn ghost" data-act="hdReps" data-v="${Math.max(1, d.reps - 1)}" aria-label="أقل">−</button><input id="hdRepsIn" inputmode="numeric" autocomplete="off" value="${AR(d.reps)}" aria-label="عدد التكرار"><button class="btn ghost" data-act="hdReps" data-v="${Math.min(40, d.reps + 1)}" aria-label="أكثر">+</button></div><p class="muted" style="margin:0;text-align:center">${d.reps === 1 ? 'مرة واحدة' : d.reps === 2 ? 'مرتين' : AR(d.reps) + (d.reps <= 10 ? ' مرات' : ' مرة')} لكل آية. وأنت تحفظ تستطيع أن تغيّر العدد لأي آية وحدها.</p></div>
     <div class="card"><h3>ملخص خطتك</h3>
       <p>ستحفظ المصحف كاملًا (${AR(ayat)} آية)، تبدأ من ${d.rev ? 'سورة الناس' : 'سورة الفاتحة'}.</p>
       <p>كل يوم: ${pace}. ستتم الخطة في ${AR(chunks.length)} يومًا تقريبًا${chunks.length > 60 ? ' (' + durName(chunks.length) + ')' : ''}.</p>
-      <p>تكرار كل آية: ${d.reps === 7 ? '٧ مرات' : AR(d.reps) + ' مرة'}، وتغيّره لأي آية وأنت تحفظ.</p>
+      <p>تكرار كل آية: ${d.reps === 1 ? 'مرة واحدة' : d.reps === 2 ? 'مرتين' : AR(d.reps) + (d.reps <= 10 ? ' مرات' : ' مرة')}، وتغيّره لأي آية وأنت تحفظ.</p>
       <p class="muted">المراجعة: قبل كل حفظ جديد ستسمّع آخر وردين حفظتهما، وستراجع القديم ${AR(on)} ${ou === 'page' ? facesWord(on) : ou === 'ayah' ? (on <= 10 ? 'آيات' : 'آية') : (on <= 2 ? 'جزء' : 'أجزاء')} كل يوم${wk >= 0 ? '، ويوم ' + WDAYS[wk] + ' من كل أسبوع ستسمّع حفظ الأسبوع كله' : ''}. تغيّرها لاحقًا من شاشة «حفظ».</p></div>
     ${busy && confirmBox !== 'hd' ? '<button class="btn" data-act="ask" data-v="hd">ابدأ الخطة</button>' : busy ? `<div class="confirm"><p>ستبدأ خطة جديدة. ما حفظته من قبل سيبقى في مراجعتك ولن يضيع.</p><div class="rnav"><button class="btn" data-act="hdSave">ابدأ الخطة الجديدة</button><button class="btn ghost" data-act="cancel">تراجع</button></div></div>` : '<button class="btn" data-act="hdSave">ابدأ الخطة</button>'}
   </main>`;
@@ -4602,7 +4601,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !IN_CLAUDE
 /* The phone keeps the app open in the background, so a new version would only arrive after a full restart.
    When the app comes back to the screen, check a tiny version file and reload if there is a newer version
    (only when nothing is in progress, so no recitation or session is interrupted). */
-const BUILD = 'r220';
+const BUILD = 'r221';
 function checkUpdate(){
   if (sess || REC || !navigator.onLine) return;
   fetch('version.txt?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.text() : '').then(v => { v = v.trim(); if (v && v !== BUILD && !sess && !REC) location.reload(); }).catch(() => {});
@@ -4919,6 +4918,7 @@ app.addEventListener('change', e => {
   if (e.target.id === 'recSel'){ S.reciter = e.target.value; save(); if (AU){ const l = AU.list.slice(AU.i), c = AU.ctx; audPlay(l, c); } else render(); return; }
   if (e.target.id === 'mtSel'){ const id = e.target.value, d = MT && MT.devs.find(x => x.deviceId === id); S.micId = id; S.micLabel = d ? d.label : ''; save(); mtStart(); return; }
   if (e.target.id === 'hdSel'){ hd.n = +e.target.value; render(); }
+  if (e.target.id === 'hdRepsIn'){ const n = toNum(e.target.value); if (n) hd.reps = Math.max(1, Math.min(40, n)); setTimeout(render, 0); return; }
   if (e.target.id === 'hdPnIn'){ const n = toNum(e.target.value); if (n) hd.pn = Math.max(1, Math.min(PN_MAX[hd.ptype] || 50, n)); setTimeout(render, 0); return; }
   if (e.target.id === 'hdOldIn' || e.target.id === 'hmOldIn'){ const n = toNum(e.target.value);
     if (e.target.id === 'hdOldIn'){ if (n) hd.oldN = Math.min(OLD_MAX[hd.oldU || 'page'], n); }
