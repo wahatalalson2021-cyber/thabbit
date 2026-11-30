@@ -231,6 +231,7 @@ select{width:100%;padding:11px;border-radius:10px;border:1px solid var(--line);b
 .brg-t{display:flex;align-items:center;gap:8px;color:var(--accent);font-size:.92rem;font-weight:600}.brg-t svg{width:20px;height:20px;flex:none}
 .brg-i{margin-inline-start:auto;display:flex;gap:4px;font-style:normal;opacity:.85}.brg-i svg{width:22px!important;height:22px!important}
 .scene{margin:10px 0;border:1.5px solid var(--line);border-radius:16px;padding:8px;background:var(--surface)}.scwrap{overflow-x:auto;border-radius:12px;cursor:zoom-in}.scwrap.big{cursor:zoom-out}.scene svg{display:block;width:100%;height:auto;border-radius:12px}.scwrap.big svg{width:auto;height:auto;min-width:680px}.schead{display:flex;justify-content:space-between;align-items:center;margin:0 4px 6px}.schead .x{font-size:.8rem}.scene small{display:block;text-align:center;margin-top:4px;font-size:.75rem}.scene [data-a].done rect{fill:#0D6A60}.scene [data-a].done text{fill:#fff}.scene [data-a].cur rect{stroke:#E0A526;stroke-width:3.5}.scshow{margin:8px auto;display:flex}
+.picdl{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:.9rem}.picdl .lnk{background:none;border:0;color:var(--muted);text-decoration:underline;font:inherit;padding:4px;cursor:pointer}
 .picgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px}.picgrid button{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;padding:9px 6px;display:flex;flex-direction:column;align-items:center;gap:2px;font:inherit;cursor:pointer}.picgrid button.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}.picgrid i{font-style:normal;font-size:.74rem;color:var(--muted)}.picgrid b{font-size:.95rem}.picgrid small{color:var(--muted);font-size:.72rem}
 .picbar{display:flex;gap:8px;align-items:flex-end;margin:8px 0}.picbar label{display:flex;flex-direction:column;gap:3px;font-size:.78rem;color:var(--muted);flex:1;min-width:0}.picbar label.pica{flex:0 0 96px}.picbar select,.picbar input{font:inherit;padding:9px 8px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);width:100%;box-sizing:border-box}.picbar .btn{flex:0 0 auto;margin:0;width:auto;padding-inline:14px}.picbar>*{min-width:0}.picbar select{min-width:0;text-overflow:ellipsis}
 .brhs{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 10px;margin:4px 0 2px}.brh{font-style:normal;white-space:nowrap;display:inline-flex;align-items:center;gap:4px;font-size:.78rem;color:var(--ink);background:color-mix(in srgb,var(--accent) 9%,transparent);border-radius:999px;padding:2px 9px}.brh svg{width:14px;height:14px;flex:none;color:var(--accent)}.brh .brg-w{font-size:1rem}.apsign .brhs{background:var(--surface);border-radius:12px;padding:2px 4px}
@@ -3948,7 +3949,7 @@ function vReader(){
     </nav></div>`;
 }
 /* download for offline reading: the mushaf the reader uses (tajweed colours or plain), once, resuming after interruptions */
-const DLK = {plain:'thabbit-dl', tj:'thabbit-dl-tj'};
+const DLK = {plain:'thabbit-dl', tj:'thabbit-dl-tj', pic:'thabbit-dl-pic'};
 const DLN = {plain:49, tj:608};
 const dls = {plain:{state:'idle', pct:0, err:''}, tj:{state:'idle', pct:0, err:''}};
 const dlKind = () => tjOn() ? 'tj' : 'plain';
@@ -4340,7 +4341,41 @@ const BR = {"67":{"1":"الملك القدير ← خلق الموت والحي�
 /* مشاهد المقاطع: a drawn scene for a passage, each ayah a labelled spot in it; the labels of memorized ayat turn green and the current one is outlined */
 const SC = {}, SCL = {}, SC_HAS = new Set([1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114]);
 /* scenes live in scenes/<surah>.json and load the first time that surah is opened in «المصحف المصور» */
-function scLoad(s){ if (SC[s] || SCL[s] === 1 || !SC_HAS.has(+s)) return; SCL[s] = 1; fetch('scenes/' + s + '.json').then(r => { if (!r.ok) throw new Error('http'); return r.json(); }).then(d => { SC[s] = d; if (view === 'pics') render(); }).catch(() => { SCL[s] = -1; if (view === 'pics') render(); }); }
+function scLoad(s){ if (SC[s] || SCL[s] === 1 || !SC_HAS.has(+s)) return; SCL[s] = 1; fetch('scenes/' + s + '.json').then(r => { if (!r.ok) throw new Error('http'); return r.json(); }).then(d => { SC[s] = d; if (view === 'pics') render(); }).catch(() => picSaved(s).then(d => { SC[s] = d; if (view === 'pics') render(); }).catch(() => { SCL[s] = -1; if (view === 'pics') render(); })); }
+/* «تحميل المصحف المصور»: keep all 114 scene files on the device so the drawings open offline */
+const PDL = {state: 'idle', pct: 0, err: ''};
+const picV = () => window.APPV || '1';
+const picUrl = s => new URL('scenes/' + s + '.json', location.href).href;
+function picSaved(s){ if (!('caches' in window)) return Promise.reject(); return caches.open(MCACHE).then(c => c.match(picUrl(s))).then(r => { if (!r) throw new Error('none'); return r.json(); }); }
+async function picDownload(fresh){
+  if (PDL.state === 'run') return;
+  if (!('caches' in window)){ PDL.err = 'هذا المتصفح لا يدعم حفظ الرسوم على الجهاز.'; render(); return; }
+  PDL.state = 'run'; PDL.pct = 0; PDL.err = ''; setFlag('pic', 'run'); if (view === 'pic') render();
+  try {
+    const c = await caches.open(MCACHE); let done = 0; const q = []; for (let s = 1; s <= 114; s++) q.push(s);
+    const worker = async () => { while (q.length){ const u = picUrl(q.shift()); if (fresh || !(await c.match(u))){ const r = await fetch(u, {cache: 'no-store'}); if (!r.ok) throw new Error(u); await c.put(u, r); } done++; const pct = Math.round(done / 114 * 100); if (pct !== PDL.pct){ PDL.pct = pct; if (view === 'pic') render(); } } };
+    await Promise.all([worker(), worker(), worker(), worker()]);
+    PDL.state = 'done'; setFlag('pic', picV());
+    try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
+  } catch (e) { PDL.state = 'idle'; PDL.err = 'توقف التحميل بسبب انقطاع الإنترنت. سيكمل تلقائيًا من حيث توقف عند عودة الاتصال.'; }
+  if (view === 'pic') render();
+}
+async function picDelete(){ try { const c = await caches.open(MCACHE); for (let s = 1; s <= 114; s++) await c.delete(picUrl(s)); } catch (e) {} PDL.state = 'idle'; PDL.pct = 0; PDL.err = ''; try { localStorage.removeItem(DLK.pic); } catch (e) {} render(); }
+function picDlCard(){
+  if (IN_CLAUDE) return '';
+  if (PDL.state === 'done') return `<div class="picdl"><span class="muted">الرسوم محمّلة على جهازك، تعمل بدون إنترنت ✓</span><button class="lnk" data-act="picDel">حذف</button></div>`;
+  if (PDL.state === 'run') return `<div class="card"><h3>جاري تحميل المصحف المصور...</h3><div class="bar" style="color:var(--accent)"><i style="width:${PDL.pct}%"></i></div><p class="muted">${AR(PDL.pct)}٪ · أبقِ التطبيق مفتوحًا حتى ينتهي.</p></div>`;
+  return `<div class="card"><p class="muted">حمّل الرسوم مرة واحدة لتتصفحها بدون إنترنت. حجمها حوالي ٢٠ ميجابايت، ويُفضَّل تحميلها على شبكة Wi-Fi.</p>${PDL.err ? `<p class="err">${PDL.err}</p>` : ''}<button class="btn dlbtn" data-act="picDl">${CLOUD}تحميل المصحف المصور</button></div>`;
+}
+/* on start: restore the state; finish an interrupted download; refresh the saved drawings once after an app update */
+setTimeout(() => {
+  if (IN_CLAUDE || !('caches' in window)) return;
+  const f = getFlag('pic'); if (!f) return;
+  if (f === 'run' || f !== picV()){ if (f !== 'run') PDL.state = 'done'; if (navigator.onLine !== false) (f === 'run' ? picDownload(false) : picRefresh()); }
+  else { PDL.state = 'done'; if (view === 'pic') render(); }
+}, 2500);
+async function picRefresh(){ try { const c = await caches.open(MCACHE); for (let s = 1; s <= 114; s++){ const u = picUrl(s), r = await fetch(u, {cache: 'no-store'}); if (!r.ok) throw new Error(u); await c.put(u, r); } setFlag('pic', picV()); } catch (e) {} }
+window.addEventListener('online', () => { if (getFlag('pic') === 'run' && PDL.state !== 'run') picDownload(false); });
 function scFor(s, a1, a2){ if (!SC[s]){ scLoad(s); return null; } let best = null, bo = 0; (SC[s] || []).forEach(sc => { const o = Math.min(a2, sc[1]) - Math.max(a1, sc[0]) + 1; if (o > bo){ bo = o; best = sc; } }); return best; }
 /* ---------- المصحف المصور: every ayah with its drawing, surah by surah (its own tile on the home screen) ---------- */
 let PIC = {s: 1, i: 0, big: false};
@@ -4351,6 +4386,7 @@ function vPic(){
   const p = S.pic && Q[S.pic.s - 1] ? S.pic : null;
   let h = `<main>${back()}<div><h1>المصحف المصور</h1><p class="muted">كل آية برسم يقرّب معناها، سورة بعد سورة. اختر سورة لتتصفح مشاهدها.</p></div>`;
   if (p) h += `<button class="btn" data-act="picCont">أكمل من سورة ${Q[p.s - 1][0]}</button>`;
+  h += picDlCard();
   h += '<div class="picgrid">' + Q.map((q, k) => `<button data-act="picSur" data-v="${k + 1}"${p && p.s === k + 1 ? ' class="on"' : ''}><i>${AR(k + 1)}</i><b>${q[0]}</b><small>${countWord(q[1].length, 'آية واحدة', 'آيتان', 'آيات', 'آية')}</small></button>`).join('') + '</div></main>';
   return h;
 }
@@ -4835,7 +4871,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !IN_CLAUDE
 /* The phone keeps the app open in the background, so a new version would only arrive after a full restart.
    When the app comes back to the screen, check a tiny version file and reload if there is a newer version
    (only when nothing is in progress, so no recitation or session is interrupted). */
-const BUILD = 'r363';
+const BUILD = 'r364'; window.APPV = BUILD;
 function checkUpdate(){
   if (sess || REC || !navigator.onLine) return;
   fetch('beta/version.txt?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.text() : '').then(v => { v = v.trim(); if (v && v !== BUILD && !sess && !REC) location.reload(); }).catch(() => {});
@@ -5133,6 +5169,8 @@ app.addEventListener('click', e => {
   if (a === 'picGo'){ const el = document.getElementById('picA'), n = el ? Math.floor(+el.value) : 0; if (n >= 1 && SC[PIC.s]) picSet(picIdx(PIC.s, Math.min(n, nAy(PIC.s)))); return; }
   if (a === 'picAud'){ const gs = String(v).split(',').map(Number); if (AU && AU.ctx === 'pic' && gs.includes(audG())) audToggle(); else audPlay(gs, 'pic'); return; }
   if (a === 'picHifz'){ const L = SC[PIC.s]; if (!L) return; const x = L[Math.max(0, Math.min(PIC.i, L.length - 1))]; if (AU) audStop(true); startFree({kind:'ayat', s:PIC.s, fa:x[0], ta:x[1]}); return; }
+  if (a === 'picDl'){ picDownload(false); return; }
+  if (a === 'picDel'){ picDelete(); return; }
   if (a === 'picRetry'){ SCL[PIC.s] = 0; scLoad(PIC.s); render(); return; }
   if (a === 'brTog'){ sess.brOpen = sess.brOpen === v ? null : v; const y = window.scrollY; render(); window.scrollTo(0, y); return; }
   if (a === 'waslGo'){ const q = waslQueue(+v); sess = null; startSession(q); sess.banner = 'تمرين الوصل: ' + countWord(q.length, 'مفصل واحد', 'مفصلان', 'مفاصل', 'مفصلًا') + ' في سورة ' + Q[+v - 1][0] + '. «نسيته» يعيد المفصل نفسه.'; render(); return; }
