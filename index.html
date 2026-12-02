@@ -4868,7 +4868,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !IN_CLAUDE
 /* The phone keeps the app open in the background, so a new version would only arrive after a full restart.
    When the app comes back to the screen, check a tiny version file and reload if there is a newer version
    (immediately, even during a session: the newest build always wins). */
-const BUILD = 'r378'; window.APPV = BUILD;
+const BUILD = 'r379'; window.APPV = BUILD;
 function checkUpdate(){
   if (!navigator.onLine) return;
   fetch('version.txt?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.text() : '').then(v => {
@@ -4879,6 +4879,8 @@ function checkUpdate(){
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkUpdate(); });
 window.addEventListener('pageshow', e => { if (e.persisted) checkUpdate(); });
+setInterval(checkUpdate, 60000);
+checkUpdate();
 }
 
 /* ---------- events ---------- */
