@@ -266,7 +266,7 @@ select{width:100%;padding:11px;border-radius:10px;border:1px solid var(--line);b
 .mmp i{font-style:normal;font-family:var(--f-ui);font-size:.72rem;color:var(--muted);margin-inline-end:6px}
 .mmst.c0{--c:#0d6a60}.mmst.c1{--c:#b5771c}.mmst.c2{--c:#2f6fb0}.mmst.c3{--c:#8a4fb0}.mmst.c4{--c:#b4413a}.mmst.c5{--c:#2c8a4b}
 .rdbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 0 6px}.rdbar .dots{margin:0}.rdhint{margin:0 0 4px;font-size:.85rem}
-.mmtog{display:flex;align-items:center;gap:6px;margin:0 0 0 auto;border:1px solid var(--accent);background:var(--surface);color:var(--accent);border-radius:999px;padding:6px 14px;font:inherit;font-size:.9rem;cursor:pointer}.mmtog svg{width:18px;height:18px}
+
 .tjrow .sn.ok{background:var(--good);color:#fff}
 .tjpart p{margin:0 0 6px;line-height:1.9}
 .tjlet{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px}.tjlet span{min-width:38px;height:38px;padding:0 8px;display:grid;place-items:center;border-radius:10px;background:var(--accent-soft);color:var(--accent);font-family:var(--f-quran);font-size:1.35rem}
@@ -504,7 +504,7 @@ input.search{width:100%;padding:11px;border-radius:10px;border:1px solid var(--l
 .tline{font-size:.84rem;color:var(--muted);line-height:1.45}
 .tedit{position:absolute;top:10px;left:10px;background:none;border:1px solid var(--line);border-radius:8px;font-size:.72rem;padding:2px 8px;color:var(--muted)}
 .jgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
-.jgrid button{border:1.5px solid var(--line);background:var(--surface);border-radius:8px;padding:7px 0;font-weight:600;font-variant-numeric:tabular-nums}
+.jgrid button{border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:7px 0;font-family:inherit;font-weight:600;font-variant-numeric:tabular-nums}
 .jgrid button[aria-pressed="true"],.jgrid button[data-st="known"],.sgrid button[data-st="known"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .jgrid button[data-st="weak"],.sgrid button[data-st="weak"]{background:var(--warn);border-color:var(--warn);color:#fff}
 .wlist{display:flex;flex-direction:column}.mrow{padding:12px 0;border-bottom:1px solid var(--line)}.mrow:last-child{border-bottom:0}.mhead{display:flex;align-items:center;justify-content:space-between;gap:10px}
@@ -565,8 +565,8 @@ header.hero .emblem .e1{fill:#0d6a60}header.hero .emblem svg{filter:drop-shadow(
 .n40tak{display:flex;flex-direction:column;gap:2px;border-right:4px solid var(--gold);background:color-mix(in srgb,var(--gold) 8%,var(--surface));border-radius:10px;padding:10px 14px}
 .n40tak b{color:var(--gold);font-size:.85rem}.n40tak span{font-family:var(--f-quran);font-size:1.1rem;line-height:1.9}
 .n40nav .btn[disabled]{opacity:.4}.n40foot{font-size:.78rem;text-align:center}
-.sgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-height:340px;overflow:auto;padding:2px}
-.sgrid button{border:1.5px solid var(--line);background:var(--surface);border-radius:8px;padding:7px 2px;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;max-height:340px;overflow:auto;padding:2px}
+.sgrid button{display:flex;align-items:center;justify-content:center;text-align:center;min-width:0;min-height:38px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:6px 4px;font-family:inherit;font-size:14px;line-height:1.3;white-space:normal;overflow-wrap:anywhere}
 .setrows .row{padding:6px 0;border-bottom:1px solid var(--line)}
 .setrows .row:last-child{border-bottom:0}
 .setrows .row>span{display:flex;flex-direction:column;line-height:1.45}
@@ -699,8 +699,8 @@ main > .top .x{background:#fff;color:#0b5a51;border:0;border-radius:999px;paddin
 .adkcard .ptop b svg,.adkcard .ptcity svg{color:var(--gold)}
 .adkok{color:var(--good)!important;font-weight:600}
 .seg{display:flex;gap:4px;background:var(--accent-soft);padding:4px;border-radius:999px;margin:4px 0 6px}.segw{flex-wrap:wrap;border-radius:18px}:root{--pg-part:#9fc9bd}.pgtop{display:flex;align-items:center;gap:14px}.pring{width:120px;height:120px;flex:0 0 120px;color:var(--ink)}.pgbig{font-size:1.5rem}
-.pgmap{display:grid;gap:5px;margin:10px 0 0}.pgmap.juz{grid-template-columns:repeat(6,1fr)}.pgmap.ay{display:block;max-height:460px;overflow:auto}.ayrow{padding:8px 0;border-bottom:1px solid var(--line)}.ayrow:last-child{border-bottom:0}.pgmap .ayrow button{display:flex;justify-content:space-between;align-items:baseline;gap:8px;width:100%;border:0;background:none;padding:0 2px 6px;text-align:start}.ayrow small{color:var(--muted);font-size:.8rem}.aygrid{display:flex;flex-wrap:wrap;gap:3px}.aygrid i{width:9px;height:9px;border-radius:2px;background:var(--line)}.aygrid i[data-st="full"]{background:var(--accent)}.aygrid i[data-st="weak"]{background:var(--bad)}.pgmap.sur{grid-template-columns:repeat(3,1fr);max-height:420px;overflow:auto}
-.pgmap button{border:1.5px solid var(--line);border-radius:9px;padding:9px 2px;font:inherit;font-size:.85rem;background:var(--surface);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.pgmap{display:grid;gap:5px;margin:10px 0 0}.pgmap.juz{grid-template-columns:repeat(6,minmax(0,1fr))}.pgmap.ay{display:block;max-height:460px;overflow:auto}.ayrow{padding:8px 0;border-bottom:1px solid var(--line)}.ayrow:last-child{border-bottom:0}.pgmap .ayrow button{display:flex;justify-content:space-between;align-items:baseline;gap:8px;width:100%;border:0;background:none;padding:0 2px 6px;text-align:start}.ayrow small{color:var(--muted);font-size:.8rem}.aygrid{display:flex;flex-wrap:wrap;gap:3px}.aygrid i{width:9px;height:9px;border-radius:2px;background:var(--line)}.aygrid i[data-st="full"]{background:var(--accent)}.aygrid i[data-st="weak"]{background:var(--bad)}.pgmap.sur{grid-template-columns:repeat(3,1fr);max-height:420px;overflow:auto}
+.pgmap button{display:flex;align-items:center;justify-content:center;text-align:center;min-width:0;border:1.5px solid var(--line);border-radius:9px;padding:8px 4px;font:inherit;font-size:.85rem;background:var(--surface);color:var(--ink);line-height:1.3;white-space:normal;overflow-wrap:anywhere;cursor:pointer}
 .pgmap button[data-st="part"]{background:linear-gradient(to left,var(--pg-part) var(--p),var(--surface) var(--p));border-color:var(--pg-part)}
 .pgmap button[data-st="full"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}.pgmap button[data-st="weak"]{background:var(--bad);border-color:var(--bad);color:#fff}
 .achv{display:flex;flex-wrap:wrap;gap:6px}.achv span{display:flex;flex-direction:column;align-items:center;border:1px solid var(--line);border-radius:10px;padding:5px 10px;background:var(--surface)}.achv small{color:var(--muted);font-size:.72rem}
@@ -3211,9 +3211,8 @@ function vSession(){
     const allDone = U.every(v => (sess.reps[ukey(ay[v.s])] || 0) >= RT(ukey(ay[v.s]))), one = many ? 'الآيات' : 'الآية';
     h = h.replace('<span class="chip">' + kind + '</span>', `<span class="kindtxt">${kind} · ${many || x.s !== ay[ay.length - 1].s || x.s !== ay[0].s ? spanName(ay, u.s, u.e) : 'الآية ' + AR(u.s + 1) + ' من ' + AR(ay.length)}</span>`);
     if (!many && ri === 0) h += `<p class="muted rdhint">اقرأ الآية بصوت مسموع، واضغط العدّاد بعد كل مرة (${AR(R1)} ${R1 >= 3 && R1 <= 10 ? 'مرات' : 'مرة'}).</p>`;
-    { const s0 = ay[0].s, same = ay.every(y => y.s === s0);
-      const dots = U.length > 1 ? `<div class="dots" aria-hidden="true">${U.map((v, vi) => `<i class="${(sess.reps[ukey(ay[v.s])] || 0) >= RT(ukey(ay[v.s])) ? 'ok' : vi === ri ? 'on' : ''}"></i>`).join('')}</div>` : '';
-      if (MM[s0] || dots) h += `<div class="rdbar">${dots}${MM[s0] ? `<button class="mmtog" data-act="mmTog" aria-expanded="${!!sess.mmOn}">${MAP_SVG}${sess.mmOn ? 'إخفاء الخريطة' : 'الخريطة الذهنية'}</button>` : ''}</div>` + (MM[s0] && sess.mmOn ? mmHtml(s0, ay[0].a, same ? ay[ay.length - 1].a : 999) : ''); }
+    { const dots = U.length > 1 ? `<div class="dots" aria-hidden="true">${U.map((v, vi) => `<i class="${(sess.reps[ukey(ay[v.s])] || 0) >= RT(ukey(ay[v.s])) ? 'ok' : vi === ri ? 'on' : ''}"></i>`).join('')}</div>` : '';
+      if (dots) h += `<div class="rdbar">${dots}</div>`; }
     h += (x.head || ri === 0 ? headHtml(x, multi) : '') + `<div class="ay focus${many ? ' many' : ''}">${mlBuild(uay.flatMap(y => { const g = saToG(y.s, y.a), ws = y.txt.split(' '); return ws.map((w, k) => ({g, k, h: `<span>${esc(w)}</span>`})).concat({g, k: ws.length, h: `<span class="num">﴿${AR(y.a)}﴾</span>`}); }), 't')}</div>`;
     { const gs = uay.map(y => saToG(y.s, y.a)), g = gs[0], on = AU && AU.ctx === 'sess' && gs.includes(audG()), r = aRep();
       const lbl = !on ? 'استمع ل' + (many ? 'لآيات' : 'لآية') : AU.err ? 'تعذّر التشغيل، أعد المحاولة' : AU.load ? 'جاري التحميل...' : AU.paused ? 'تابع الاستماع' : (r > 1 ? `يستمع ${AR(AU.done + 1)} من ${AR(r)}` : 'إيقاف مؤقت');
@@ -4473,7 +4472,7 @@ function mmPath(){
 window.addEventListener('resize', () => requestAnimationFrame(mmPath));
 function mmCard(){ return `<button class="card libcard" data-act="tab" data-v="mm"><span class="libic">${MAP_SVG}</span><span class="libt"><b>الخرائط الذهنية للسور</b><small>مقصد السورة وموضوعاتها وبدايات صفحاتها لتيسير الحفظ · جزء عمّ وجزء تبارك</small></span></button>`; }
 function vMm(){
-  let h = back('lib') + `<div><h1>الخرائط الذهنية</h1><p class="muted">في وسط كل خريطة مقصد السورة من «المختصر في التفسير»، وحوله موضوعاتها بأرقام آياتها، وتحت كل موضوع الصفحات التي تبدأ فيه بأول كلماتها. تظهر الخريطة أيضًا أثناء الحفظ.</p></div>`;
+  let h = back('lib') + `<div><h1>الخرائط الذهنية</h1><p class="muted">في وسط كل خريطة مقصد السورة من «المختصر في التفسير»، وحوله موضوعاتها بأرقام آياتها، وتحت كل موضوع الصفحات التي تبدأ فيه بأول كلماتها.</p></div>`;
   [[1, 9, 'من الفاتحة إلى التوبة'], [10, 29, 'من يونس إلى العنكبوت'], [30, 66, 'من الروم إلى التحريم'], [67, 77, 'جزء تبارك'], [78, 114, 'جزء عمّ']].forEach(([a, b, t]) => {
     let n = 0; for (let s = a; s <= b; s++) if (MM[s]) n++; if (!n) return;
     h += `<div class="card"><h3>${t}</h3><div class="wlist">`;
@@ -4871,7 +4870,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !IN_CLAUDE
 /* The phone keeps the app open in the background, so a new version would only arrive after a full restart.
    When the app comes back to the screen, check a tiny version file and reload if there is a newer version
    (only when nothing is in progress, so no recitation or session is interrupted). */
-const BUILD = 'r374'; window.APPV = BUILD;
+const BUILD = 'r375'; window.APPV = BUILD;
 function checkUpdate(){
   if (sess || REC || !navigator.onLine) return;
   fetch('version.txt?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.text() : '').then(v => { v = v.trim(); if (v && v !== BUILD && !sess && !REC) location.reload(); }).catch(() => {});
@@ -5187,7 +5186,6 @@ app.addEventListener('click', e => {
   if (a === 'mmRev'){ MMT.open.add(+v); const y = window.scrollY; render(); window.scrollTo(0, y); return; }
   if (a === 'mmOpen'){ MMS = +v; view = 'mms'; render(); window.scrollTo(0, 0); return; }
   if (a === 'mmRead'){ openReader(gPage(GBASE[+v - 1] + 1), 'mms'); return; }
-  if (a === 'mmTog'){ sess.mmOn = !sess.mmOn; const y = window.scrollY; render(); window.scrollTo(0, y); return; }
   if (a === 'mkhOpen'){ MKS = +v; view = 'mkhs'; render(); window.scrollTo(0, 0); return; }
   if (a === 'mkhRetry'){ delete tfErr['k' + MKS]; render(); return; }
   if (a === 'rdMean'){ R().mean = !meanOn(); save(); if (meanOn()) loadMeans().catch(() => {}); render(); return; }
