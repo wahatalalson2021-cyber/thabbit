@@ -3221,7 +3221,6 @@ function vSession(){
     { const ends = uay.map(y => saToG(y.s, y.a)).filter(g => FW.w[g]);
       { const y0 = uay[0], y1 = uay[uay.length - 1]; if (y0.s === y1.s) h += asbHtml(asbFor(y0.s, y0.a, y1.a)); }
       if (ends.length) h += `<div class="fwread">${ends.map(g => `<div><span class="fwq">${fwEnd(g)}</span><small>خاتمة الآية ${AR(gidToSA(g)[1])}</small>${fwWhy(g)}</div>`).join('')}</div>`; }
-    { const z = uay[uay.length - 1]; h += brHtml(z.s, z.a); }
     h += mtHtml(uay);
     h += `<div class="dock slim"><button class="bigrep ${full ? 'full' : ''}" data-act="rep" data-v="${key}" style="--deg:${Math.min(r, R1) * 360 / R1}deg"><span class="in">${r ? `<b>${AR(r)}</b><small>من ${AR(R1)}</small>` : `<b class="go">ابدأ</b><small>${AR(R1)} ${R1 >= 3 && R1 <= 10 ? 'مرات' : 'مرة'}</small>`}</span></button>
       <div class="dkr">${many ? '' : `<p class="muted">${full ? 'أتممت تكرار هذه الآية' : 'اضغط العدّاد بعد كل تكرار'}</p>`}<div class="rtset"><span>التكرار</span><button class="rtb" data-act="rtSet" data-v="${key}|${Math.max(1, R1 - 1)}" aria-label="أقل" ${R1 <= 1 ? 'disabled' : ''}>−</button><b>${AR(R1)}</b><button class="rtb" data-act="rtSet" data-v="${key}|${Math.min(40, R1 + 1)}" aria-label="أكثر">+</button></div>`;
@@ -4323,8 +4322,6 @@ function apWay(uay){
     h += `<div class="mmst ${i % 2 ? 'l' : 'r'} c${(y.a - 1) % 6} apst" data-act="apTog" data-v="${v}"><div class="mmdot">${icoSvg(d[0][0][0])}<b class="mmno">${AR(y.a)}</b></div>
       <div class="mmcard"><b>${esc(d[1])}</b><div class="apch">${d[0].map(([n, l]) => `<span>${icoSvg(n)}${esc(l)}</span>`).join('')}</div>
       <span class="apic-m">${open ? 'إخفاء التفسير ▴' : 'التفسير ▾'}</span>${open ? `<p class="apic-t">${TF[id] ? esc(TF[id][y.a - 1]) + '<small> المختصر في التفسير</small>' : 'جاري تحميل التفسير...'}</p>` : ''}</div></div>`;
-    const hs = i < uay.length - 1 && uay[i + 1].s === y.s ? brHints(y.s, y.a) : '';
-    if (hs) h += `<div class="apsign">${hs}</div>`;
   });
   return h + '</div>';
 }
@@ -4484,7 +4481,7 @@ function vMm(){
 }
 function vMmS(){
   const s = MMS;
-  return back('mm') + `<div><h1>سورة ${Q[s - 1][0]}</h1></div>` + mmHtml(s) + (Q[s - 1][1].length > 1 ? `<button class="btn" data-act="waslGo" data-v="${s}">${MIC_SVG}تمرين الوصل: صِل كل آية بالتي بعدها</button>` : '') + `<button class="btn soft" data-act="mmRead" data-v="${s}">افتح السورة في المصحف</button>
+  return back('mm') + `<div><h1>سورة ${Q[s - 1][0]}</h1></div>` + mmHtml(s) + `<button class="btn soft" data-act="mmRead" data-v="${s}">افتح السورة في المصحف</button>
     <div class="rnav">${MM[s - 1] ? `<button class="btn ghost" data-act="mmOpen" data-v="${s - 1}">سورة ${Q[s - 2][0]}</button>` : ''}${MM[s + 1] ? `<button class="btn ghost" data-act="mmOpen" data-v="${s + 1}">سورة ${Q[s][0]}</button>` : ''}</div>`;
 }
 /* فهرس المتشابهات in the library: surah by surah, every ayah that has a similar one elsewhere */
@@ -4871,7 +4868,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !IN_CLAUDE
 /* The phone keeps the app open in the background, so a new version would only arrive after a full restart.
    When the app comes back to the screen, check a tiny version file and reload if there is a newer version
    (only when nothing is in progress, so no recitation or session is interrupted). */
-const BUILD = 'r376'; window.APPV = BUILD;
+const BUILD = 'r377'; window.APPV = BUILD;
 function checkUpdate(){
   if (sess || REC || !navigator.onLine) return;
   fetch('version.txt?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.text() : '').then(v => { v = v.trim(); if (v && v !== BUILD && !sess && !REC) location.reload(); }).catch(() => {});
