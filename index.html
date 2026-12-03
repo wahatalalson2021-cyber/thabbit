@@ -1136,7 +1136,12 @@ function engCut(k, R1){
      fall is not sent to the model at all. */
   const bl = R0.blocks.slice(0, k).map(Number).filter(x => x > 0).sort((a, b) => a - b);
   const qn = f => bl.length ? bl[Math.min(bl.length - 1, Math.floor(bl.length * f))] : 0;
-  const flat = bl.length >= 15 && qn(0.2) > 0 && qn(0.9) / qn(0.2) < 2.2;
+  /* far below the loudest this reader has been: the room, not his voice (his own loudness sets the bar, so a quiet reader
+     or a far microphone is judged against himself) */
+  const quiet = bl.length >= 15 && R0.lvPk > 0.03 && qn(0.9) < R0.lvPk * 0.25;
+  /* no rise and fall at all, at any loudness: a fan or a hum, never a human voice */
+  const steady = bl.length >= 20 && qn(0.2) > 0 && qn(0.9) / qn(0.2) < 1.5;
+  const flat = quiet || steady;
   R0.seg = R0.seg.slice(k); R0.blocks = R0.blocks.slice(k); R0.segN = R0.seg.reduce((a, b) => a + b.length, 0); R0.sil = 0;
   /* the part kept after a cut in the middle of reading already holds speech: count it, or a short ending would be thrown away as «no speech» */
   const thr0 = Math.max(R0.noise * 3, 0.006); R0.speech = R0.seg.reduce((a, b, ix) => a + (R0.blocks[ix] > thr0 ? b.length / rate : 0), 0);
@@ -1150,6 +1155,7 @@ function engCut(k, R1){
     if (len >= rate * 0.6) engLog((flat ? 'تجاهلت صوتًا مستويًا بلا كلام (' : 'تجاهلت قطعة بلا كلام (') + (len / rate).toFixed(1) + 'ث)'); return; }
   if (spoke < 0.5) engLog('قطعة صوتها خفيف (' + (len / rate).toFixed(1) + 'ث): أرسلتها للنموذج');
   /* convert to the model's 16 kHz with the browser's own careful converter, keeping pieces in order */
+  R0.lvPk = Math.max(R0.lvPk || 0, qn(0.9));
   const slot = {y: null}; R0.q.push(slot);
   const off = new OfflineAudioContext(1, Math.ceil(len * 16000 / rate), 16000), buf = off.createBuffer(1, len, rate); buf.copyToChannel(raw, 0);
   const src = off.createBufferSource(); src.buffer = buf; src.connect(off.destination); src.start();
@@ -1275,6 +1281,8 @@ function expVariants(w){
   /* a short word ending in a doubled letter, «مِمَّ» «عَمَّ»: the recognizer writes the final fatha as an alif («مما» «عما») */
   /* «بَقَرَةٞ صفراء»: the tanween of ة said in wasl, written by the recognizer «بقرتن» / «بقرتم» */
   if (a.length >= 3 && a.endsWith('ه') && /[\u064B-\u064D\u0656\u0657\u065E\u08F0-\u08F2]/.test(w.slice(-3))) out.push(a.slice(0, -1) + 'تن', a.slice(0, -1) + 'تم');
+  /* the mushaf's ة written by the model as ت («كلمة» -> «كلمت»), the way the mushaf itself writes «رحمت» and «نعمت» */
+  if (a.length >= 3 && a.endsWith('ه') && /\u0629/.test(w)) out.push(a.slice(0, -1) + 'ت');
   /* «ٱلنَّـٰظِرِينَ» after a word: the lam of a sun letter is not said, so the model may write «ناظرين» */
   if (/^[وفبك]?ال[تثدذرزسشصضطظلن]/.test(a) && /[ٱا]ل.\u0651/.test(w.replace(/[\u064B-\u0650\u0652-\u065F\u0670\u06D6-\u06ED]/g, ''))){ const pre = /^[وفبك]ال/.test(a) ? a[0] : ''; out.push(pre + a.slice(pre.length + 2)); }
   /* the mushaf's open ta («نِعۡمَتَ», «رَحۡمَتَ»), written by the model in the usual spelling «نعمة» */
@@ -1759,13 +1767,17 @@ function processSpoken(flush){
   for (let q = 0; q < bi; q++) if (skip.has(q)){ let r = q; while (skip.has(r)) r++;
     /* a few words lost exactly where the recording was cut into pieces: the model dropping the edge of a piece, not a skipped passage */
     const edge = sess.engine === 'model' && r - q <= 3 && Lo[r] != null && (atCut(Lo[r]) || atCut(Hi[r]) || (Hi[q] != null && atCut(Hi[q])));
+    /* «نكلف نفسا» written by the model as one word «نكلفنا»: the lost word is still there, inside its neighbour's word */
+    const glued = sess.engine === 'model' && r - q === 1 && (
+      (jOf[r] != null && H[jOf[r]] && E[q].some(v => v.length >= 3 && fold(H[jOf[r]]).startsWith(fold(v)))) ||
+      (q > 0 && jOf[q - 1] != null && H[jOf[q - 1]] && E[q].some(v => v.length >= 3 && fold(H[jOf[q - 1]]).endsWith(fold(v)))));
     /* the recording threw sound away right here: whatever was in it cannot be called a skipped passage */
     const gapHere = sess.gap && sess.gap.size && [Lo[q], Hi[q], Lo[r], Hi[r]].some(jj => jj != null && sess.gap.has(jj));
     /* one lost word is a slip unless the recognizer clearly garbled it there (an odd word written in its place, «شي» for «شهيد»)
        or it repeats the sound of its neighbour («إنهم هم» heard as one «إنهم») */
     const v0 = E[q][0], garble = r - q === 1 && ((ins[q] && ins[q].length) || (ins[r] && ins[r].length)),
       twin = r - q === 1 && ((q > 0 && E[q - 1].some(u => u.length > v0.length && u.endsWith(v0))) || (E[r] && E[r].some(u => u.length > v0.length && u.startsWith(v0))));
-    if (!edge && !gapHere && !garble && !twin && r - q >= (sess.engine === 'model' ? 1 : 3)) for (let t = q; t < r; t++){ ws[t] = 'miss'; if (r - q >= 2) skipMiss.add(t); } q = r; }
+    if (!edge && !gapHere && !glued && !garble && !twin && r - q >= (sess.engine === 'model' ? 1 : 3)) for (let t = q; t < r; t++){ ws[t] = 'miss'; if (r - q >= 2) skipMiss.add(t); } q = r; }
   /* With the Quran model: the reader said something else, then corrected himself (e.g. "يقولون ... يكذبون").
      The corrected word is shown orange so he sees it. Re-reading the text just before (a normal restart) is not marked. */
   if (sess.engine === 'model') for (const k in ins){ const q = +k; if (q >= bi || q === 0 || (sess.bounds && sess.bounds.has(q))) continue; const okHere = ws[q] === 'ok';   // before a surah: isti'adha/basmala, however written
@@ -1808,6 +1820,16 @@ function processSpoken(flush){
     if (!quranWord(w) && E[q].some(v => v.length > w.length && v.startsWith(w) && w.length >= v.length * 0.55)){ ws[q] = 'ok'; delete hd[q]; } }
   /* a word the first hearing got exactly right stays right if the re-listening hears it worse («فتح الله» re-heard «فتعالى الله») */
   if (sess.keepOk) sess.keepOk.forEach(q => { if (q < bi && ws[q] !== 'ok'){ ws[q] = 'ok'; delete hd[q]; } });
+  /* A word of three letters or fewer, red on its own between two words heard correctly: for so short a word the model's
+     output is unreliable and almost any garble it writes is itself a Quran word, so it is shown unclear, not wrong.
+     A negation keeps its red: dropping «لا» or «ما» turns the meaning over, and the reader must see it. */
+  if (sess.engine === 'model') { const NEG = new Set(['لا', 'ما', 'لم', 'لن', 'ليس', 'غير', 'ولا', 'وما', 'فلا', 'ألا', 'الا']);
+    for (const k2 in ws){ const q2 = +k2;
+      if (ws[q2] !== 'miss' || skipMiss.has(q2) || q2 === 0 || q2 >= bi - 1) continue;
+      if (ws[q2 - 1] !== 'ok' || ws[q2 + 1] !== 'ok') continue;
+      if (!E[q2] || !E[q2].every(v => v.length <= 3) || E[q2].some(v => NEG.has(v))) continue;
+      if (String(hd[q2] || '').startsWith('زدتَ')) continue;
+      ws[q2] = 'soft'; } }
   /* a «skipped passage» that the first hearing partly heard is down to one lost word: unclear, not a skip */
   skipMiss.forEach(q => { if (ws[q] === 'miss' && !(ws[q - 1] === 'miss' && skipMiss.has(q - 1)) && !(ws[q + 1] === 'miss' && skipMiss.has(q + 1))) ws[q] = 'soft'; });
   /* red only if both hearings agree it is wrong: a word heard «فتق» the first time and «فترى» the second is unclear sound, not a slip */
@@ -4893,7 +4915,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !IN_CLAUDE
 /* The phone keeps the app open in the background, so a new version would only arrive after a full restart.
    When the app comes back to the screen, check a tiny version file and reload if there is a newer version
    (immediately, even during a session: the newest build always wins). */
-const BUILD = 'r382'; window.APPV = BUILD;
+const BUILD = 'r383'; window.APPV = BUILD;
 function checkUpdate(){
   if (!navigator.onLine) return;
   fetch('version.txt?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.text() : '').then(v => {
