@@ -1130,6 +1130,13 @@ function engAudio(x, rate, R1){
 function engCut(k, R1){
   const R0 = R1 || REC, rate = R0.rate || 48000, spoke = R0.speech; const part = R0.seg.slice(0, k), len = part.reduce((a, b) => a + b.length, 0), raw = new Float32Array(len); let o = 0;
   part.forEach(b => { raw.set(b, o); o += b.length; });
+  /* Is this piece a voice at all? A voice rises and falls between syllables and words, so its loud moments are several times
+     its quiet ones. A fan, a hiss, an air conditioner or a distant hum stays at one level. The model, trained on the Quran,
+     writes an ayah out of such a sound, and the reader then sees words he never said turn green. So a piece with no rise and
+     fall is not sent to the model at all. */
+  const bl = R0.blocks.slice(0, k).map(Number).filter(x => x > 0).sort((a, b) => a - b);
+  const qn = f => bl.length ? bl[Math.min(bl.length - 1, Math.floor(bl.length * f))] : 0;
+  const flat = bl.length >= 15 && qn(0.2) > 0 && qn(0.9) / qn(0.2) < 2.2;
   R0.seg = R0.seg.slice(k); R0.blocks = R0.blocks.slice(k); R0.segN = R0.seg.reduce((a, b) => a + b.length, 0); R0.sil = 0;
   /* the part kept after a cut in the middle of reading already holds speech: count it, or a short ending would be thrown away as «no speech» */
   const thr0 = Math.max(R0.noise * 3, 0.006); R0.speech = R0.seg.reduce((a, b, ix) => a + (R0.blocks[ix] > thr0 ? b.length / rate : 0), 0);
@@ -1137,10 +1144,10 @@ function engCut(k, R1){
   /* A piece shorter than 2.5 s with almost no loud sound is room noise: not worth the model's time.
      A longer one is sent even when the loudness meter found little speech: a quiet reciter (or a far microphone) is still reading,
      and throwing the piece away would lose his words and show them red as if he had skipped them. The model itself says what it hears. */
-  if (len < rate * 0.6 || (spoke < 0.5 && len < rate * 2.5)){
+  if (len < rate * 0.6 || flat || (spoke < 0.5 && len < rate * 2.5)){
     /* remember where sound was thrown away, so words the reader may have said there are shown unclear, never «skipped» */
     if (len >= rate * 0.3){ (R0.drops = R0.drops || []).push(R0.pieces.length + R0.q.length); }
-    if (len >= rate * 0.6) engLog('تجاهلت قطعة بلا كلام (' + (len / rate).toFixed(1) + 'ث)'); return; }
+    if (len >= rate * 0.6) engLog((flat ? 'تجاهلت صوتًا مستويًا بلا كلام (' : 'تجاهلت قطعة بلا كلام (') + (len / rate).toFixed(1) + 'ث)'); return; }
   if (spoke < 0.5) engLog('قطعة صوتها خفيف (' + (len / rate).toFixed(1) + 'ث): أرسلتها للنموذج');
   /* convert to the model's 16 kHz with the browser's own careful converter, keeping pieces in order */
   const slot = {y: null}; R0.q.push(slot);
@@ -4886,7 +4893,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !IN_CLAUDE
 /* The phone keeps the app open in the background, so a new version would only arrive after a full restart.
    When the app comes back to the screen, check a tiny version file and reload if there is a newer version
    (immediately, even during a session: the newest build always wins). */
-const BUILD = 'r381'; window.APPV = BUILD;
+const BUILD = 'r382'; window.APPV = BUILD;
 function checkUpdate(){
   if (!navigator.onLine) return;
   fetch('version.txt?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.text() : '').then(v => {
