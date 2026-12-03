@@ -1777,7 +1777,10 @@ function processSpoken(flush){
        or it repeats the sound of its neighbour («إنهم هم» heard as one «إنهم») */
     const v0 = E[q][0], garble = r - q === 1 && ((ins[q] && ins[q].length) || (ins[r] && ins[r].length)),
       twin = r - q === 1 && ((q > 0 && E[q - 1].some(u => u.length > v0.length && u.endsWith(v0))) || (E[r] && E[r].some(u => u.length > v0.length && u.startsWith(v0))));
-    if (!edge && !gapHere && !glued && !garble && !twin && r - q >= (sess.engine === 'model' ? 1 : 3)) for (let t = q; t < r; t++){ ws[t] = 'miss'; if (r - q >= 2) skipMiss.add(t); } q = r; }
+    /* a whole ayah from its first word to its last with nothing heard: a cut between two pieces cannot swallow an ayah,
+       so this is the reader leaving it out, however short the ayah is (most of juz' 30 is three or four words an ayah) */
+    const wholeAyah = sess.ayStart && sess.ayStart.has(q) && (sess.ayStart.has(r) || r >= n) && r - q >= 2;
+    if ((wholeAyah && !gapHere) || (!edge && !gapHere && !glued && !garble && !twin && r - q >= (sess.engine === 'model' ? 1 : 3))) for (let t = q; t < r; t++){ ws[t] = 'miss'; if (r - q >= 2) skipMiss.add(t); } q = r; }
   /* With the Quran model: the reader said something else, then corrected himself (e.g. "يقولون ... يكذبون").
      The corrected word is shown orange so he sees it. Re-reading the text just before (a normal restart) is not marked. */
   if (sess.engine === 'model') for (const k in ins){ const q = +k; if (q >= bi || q === 0 || (sess.bounds && sess.bounds.has(q))) continue; const okHere = ws[q] === 'ok';   // before a surah: isti'adha/basmala, however written
@@ -2933,12 +2936,13 @@ function startSession(queue){
 }
 /* The words the recitation is matched against: the whole passage, or (cumulative memorizing) its first ayat. */
 function buildExp(ay){
-  const tanw = new Set(); sess.keepOk = null; sess.firstWs = null; sess.kasraA = new Set(); sess.exp = []; sess.bounds = new Set(); sess.muq = new Map(); sess.silah = new Set(); sess.sakin = new Set();
+  const tanw = new Set(); sess.keepOk = null; sess.firstWs = null; sess.kasraA = new Set(); sess.exp = []; sess.bounds = new Set(); sess.ayStart = new Set(); sess.muq = new Map(); sess.silah = new Set(); sess.sakin = new Set();
   ay.forEach(x => {
     /* «مالَهُۥٓ أخلده»: the ha's long u is said, so the recognizer hears «واخلده»; the next word may carry that و */
     /* a word after one ending in a still consonant («وإذ أخذنا»): its first hamza often runs into it unheard («خزنا») */
     x.txt.split(' ').forEach((w, j, a) => { if (j + 1 < a.length && /[\u06E1\u0652]$/.test(w.replace(/[\u06D6-\u06DC]/g, ''))) sess.sakin.add(sess.exp.length + j + 1); });
     x.txt.split(' ').forEach((w, j, a) => { if (j + 1 < a.length && /ه\u064F\u06E5\u0653?$/.test(w.replace(/[\u06D6-\u06DC]/g, ''))) sess.silah.add(sess.exp.length + j + 1); }); if (x.a === 1 && sess.exp.length) sess.bounds.add(sess.exp.length);
+    sess.ayStart.add(sess.exp.length);   /* where each ayah begins, so a whole ayah left out is seen for what it is */
     const first = baseNorm(x.txt.split(' ')[0].replace(HAR, ''));
     if ((x.a === 1 || (x.s === 42 && x.a === 2)) && MUQ.has(first)) sess.muq.set(sess.exp.length, first);
     x.txt.split(' ').forEach((w, j, a) => { if (/^[وفب]?[\u064B-\u0652]*إ/.test(w)) sess.kasraA.add(sess.exp.length); if (j + 1 < a.length && /[\u064B-\u064D\u0656\u0657\u065E\u08F0-\u08F2]/.test(w.slice(-3))) tanw.add(sess.exp.length); sess.exp.push(expVariants(w)); }); });
@@ -4915,7 +4919,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !IN_CLAUDE
 /* The phone keeps the app open in the background, so a new version would only arrive after a full restart.
    When the app comes back to the screen, check a tiny version file and reload if there is a newer version
    (immediately, even during a session: the newest build always wins). */
-const BUILD = 'r383'; window.APPV = BUILD;
+const BUILD = 'r384'; window.APPV = BUILD;
 function checkUpdate(){
   if (!navigator.onLine) return;
   fetch('version.txt?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.text() : '').then(v => {
