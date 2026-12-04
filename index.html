@@ -723,7 +723,7 @@ main > .top .x{background:#fff;color:#0b5a51;border:0;border-radius:999px;paddin
 .pgmap button[data-st="part"]{background:linear-gradient(to left,var(--pg-part) var(--p),var(--surface) var(--p));border-color:var(--pg-part)}
 .pgmap button[data-st="full"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}.pgmap button[data-st="weak"]{background:var(--bad);border-color:var(--bad);color:#fff}
 .achv{display:flex;flex-wrap:wrap;gap:6px}.achv span{display:flex;flex-direction:column;align-items:center;border:1px solid var(--line);border-radius:10px;padding:5px 10px;background:var(--surface)}.achv small{color:var(--muted);font-size:.72rem}
-.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:10px 0 0}.cal i{aspect-ratio:1;border-radius:5px;background:var(--line);opacity:.6}.cal i.on{background:var(--accent);opacity:1}.cal i.today{outline:2px solid var(--warn);outline-offset:1px}.rdhero .iqra{display:flex;align-items:center;justify-content:center;gap:14px;margin:4px 0 12px}.rdhero .omush{width:150px;height:auto;flex:0 0 auto}.rdhero .iqw{font-family:var(--f-quran);font-size:3.4rem;line-height:1.3;color:#f3d27a;text-shadow:0 2px 6px rgba(0,0,0,.25)}.rdhero .btn{width:100%;margin-bottom:8px}.rdstart select{padding:10px 8px}.rdstart{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:stretch}.rdstart .btn{margin:0}.rdstart select{font:inherit;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);padding:8px;min-width:0}.rtset{display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0 4px;font-size:.9rem;color:var(--muted)}.rtset .rtb{width:34px;height:34px;flex:0 0 34px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;font-size:1.1rem;font-weight:700;cursor:pointer;padding:0}.rtset .rtb:disabled{opacity:.4}.rtset b{color:var(--ink);min-width:24px;text-align:center}.seg.segw button{flex:1 0 22%;white-space:nowrap;padding-inline:4px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:10px 0 0}.cal i{aspect-ratio:1;border-radius:5px;background:var(--line);opacity:.6}.cal i.on{background:var(--accent);opacity:1}.cal i.today{outline:2px solid var(--warn);outline-offset:1px}.rdhero .iqra{display:flex;align-items:center;justify-content:center;gap:14px;margin:4px 0 12px}.rdhero .omush{width:150px;height:auto;flex:0 0 auto}.rdhero .iqw{font-family:var(--f-quran);font-size:3.4rem;line-height:1.3;color:#f3d27a;text-shadow:0 2px 6px rgba(0,0,0,.25)}.rdhero .btn{width:100%;margin-bottom:8px}.rdstart select{padding:10px 8px}.rdstart{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:stretch}.rdhero .rdgo{margin-top:8px;background:var(--surface);border:1.5px solid var(--line);border-radius:12px}.rdhero .rdgo input{color:var(--ink)}.rdstart .btn{margin:0}.rdstart select{font:inherit;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);padding:8px;min-width:0}.rtset{display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0 4px;font-size:.9rem;color:var(--muted)}.rtset .rtb{width:34px;height:34px;flex:0 0 34px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;font-size:1.1rem;font-weight:700;cursor:pointer;padding:0}.rtset .rtb:disabled{opacity:.4}.rtset b{color:var(--ink);min-width:24px;text-align:center}.seg.segw button{flex:1 0 22%;white-space:nowrap;padding-inline:4px}
 .stepper{display:grid;grid-template-columns:56px 1fr 56px;gap:8px;align-items:center;margin:6px 0 4px}
 .stepper .btn{font-size:1.5rem;padding:6px 0;line-height:1}
 .stepper input{font:inherit;font-size:1.4rem;font-weight:700;text-align:center;border:1px solid var(--line);border-radius:12px;padding:8px;background:var(--surface);color:var(--ink);width:100%;box-sizing:border-box}
@@ -2311,6 +2311,29 @@ function surahFromSpeech(alts){
   return surahRank(alts)[0] || 0;
 }
 /* Surahs ranked by how close their names are to what was heard: best first, only the plausible ones. */
+/* «البقرة ١٥٢» or «٢:١٥٢» or «سورة يس ١٢» or «الجزء ٥»: where the reader wants to begin, written the way he says it. */
+function refFromText(q){
+  const t = String(q || '').trim(); if (!t) return null;
+  const nums = t.match(/[0-9\u0660-\u0669]{1,3}/g) || [];
+  const rest = t.replace(/[0-9\u0660-\u0669]+/g, ' ').replace(/[:\u060c\/.\-]/g, ' ').replace(/\s+/g, ' ').trim();
+  if (/جزء|جز[ءا]|الجزء/.test(rest) && nums.length){ const j = toNum(nums[0]);
+    if (j >= 1 && j <= 30) return {juz: j, page: juzStart(j)}; }
+  const pair = t.match(/^\s*([0-9\u0660-\u0669]{1,3})\s*[:\u060c\/]\s*([0-9\u0660-\u0669]{1,3})\s*$/);
+  if (pair) return ayRef(toNum(pair[1]), toNum(pair[2]));
+  if (!rest) return null;                       /* a bare number is a word search, not a place */
+  const s0 = surahRank([rest])[0]; if (!s0) return null;
+  /* with no number and no «سورة», only an exact name counts: «رحمة» is a word the reader is searching for, not سورة الرحمن */
+  if (!nums.length && !/سور/.test(t)){
+    const k = x => String(x).replace(/[\u064B-\u0652\u0640]/g, '').replace(/[\u0623\u0625\u0622]/g, '\u0627').replace(/\u0629/g, '\u0647').replace(/\u0649/g, '\u064A').replace(/\s|\u0627\u0644/g, '');
+    if (k(rest) !== k(Q[s0 - 1][0])) return null;
+  }
+  return ayRef(s0, nums.length ? toNum(nums[nums.length - 1]) : 1);
+}
+function ayRef(s, a){
+  if (!(s >= 1 && s <= 114)) return null;
+  const last = Q[s - 1][1].length, aa = a >= 1 && a <= last ? a : 1;
+  return {s, a: aa, g: GBASE[s - 1] + aa, over: a > last ? last : 0};
+}
 function surahRank(alts, loose){
   if (!VS_NAMES) surahFromSpeech([]);
   const sc = {};
@@ -2696,11 +2719,16 @@ function runSearch(q){
   }
   return qs.length > 1 ? out.filter(r => r.phrase).concat(out.filter(r => !r.phrase)) : out;
 }
+function gotoCard(q){
+  const r = refFromText(q); if (!r) return '';
+  if (r.juz) return `<button class="sres" data-act="rdOpen" data-v="${r.page}"><span class="shd"><b>اذهب إلى الجزء ${AR(r.juz)}</b><span class="muted">صفحة ${AR(r.page)}</span></span></button>`;
+  return `<button class="sres" data-act="sOpen" data-v="${r.g}"><span class="shd"><b>اذهب إلى سورة ${Q[r.s - 1][0]} · الآية ${AR(r.a)}</b><span class="muted">صفحة ${AR(gPage(r.g))}${r.over ? ' · آخر آية فيها ' + AR(r.over) : ''}</span></span></button>`;
+}
 function searchResults(){
-  const res = runSearch(sQuery);
-  if (res === null) return `<p class="muted">اكتب كلمة أو جزءًا من آية، بدون تشكيل. مثال: الصلاة، رحمة، يا أيها الذين آمنوا.</p>`;
-  if (!res.length) return `<p class="muted">لم أجد «${esc(sQuery)}» في المصحف. جرّب كتابتها بطريقة أخرى أو بكلمة أقصر.</p>`;
-  let h = `<p class="scount">وُجدت في ${AR(res.length)} ${res.length === 1 ? 'آية' : res.length === 2 ? 'آيتين' : res.length <= 10 ? 'آيات' : 'آية'}</p>`;
+  const res = runSearch(sQuery), go = gotoCard(sQuery);
+  if (res === null) return go || `<p class="muted">اكتب كلمة أو جزءًا من آية، بدون تشكيل. مثال: الصلاة، رحمة، يا أيها الذين آمنوا.<br>أو اكتب موضعًا: البقرة ١٥٢، أو ٢:١٥٢، أو الجزء ٥.</p>`;
+  if (!res.length) return go + (go ? '' : `<p class="muted">لم أجد «${esc(sQuery)}» في المصحف. جرّب كتابتها بطريقة أخرى أو بكلمة أقصر.</p>`);
+  let h = go + `<p class="scount">وُجدت في ${AR(res.length)} ${res.length === 1 ? 'آية' : res.length === 2 ? 'آيتين' : res.length <= 10 ? 'آيات' : 'آية'}</p>`;
   h += res.slice(0, sLimit).map(r => { const [s, a] = gidToSA(r.g);
     const txt = Q[s - 1][1][a - 1].split(' ').map((w, wi) => r.hits.has(wi) ? `<mark>${esc(w)}</mark>` : esc(w)).join(' ');
     return `<button class="sres" data-act="sOpen" data-v="${r.g}"><span class="shd"><b>سورة ${Q[s - 1][0]}</b><span class="muted">الآية ${AR(a)} · صفحة ${AR(gPage(r.g))}</span></span><span class="stx">${txt} <span class="num">﴿${AR(a)}﴾</span></span></button>`; }).join('');
@@ -4753,7 +4781,8 @@ function vRead(){
   h += `<div class="card hero rdhero"><div class="iqra">${OPEN_MUSHAF_SVG}<span class="iqw">اقْرَأْ</span></div>
     ${r.page ? `<button class="btn" data-act="rdOpen" data-v="${r.page}">أكمل من حيث توقفت: صفحة ${AR(r.page)} · سورة ${Q[PAGE_SURA[r.page - 1] - 1][0]}</button>` : ''}
     <button class="btn soft" data-act="rdOpen" data-v="1">ابدأ بسورة الفاتحة</button>
-    <div class="rdstart"><select id="rdSuraSel" aria-label="اختر سورة"><option value="">أو اختر سورة</option>${Q.map((q, i) => `<option value="${i + 1}">${AR(i + 1)}. ${q[0]}</option>`).join('')}</select><select id="rdJuzSel" aria-label="اختر جزءًا"><option value="">أو اختر جزءًا</option>${Array.from({length:30}, (_, i) => `<option value="${i + 1}">الجزء ${AR(i + 1)}</option>`).join('')}</select></div></div>`;
+    <div class="rdstart"><select id="rdSuraSel" aria-label="اختر سورة"><option value="">أو اختر سورة</option>${Q.map((q, i) => `<option value="${i + 1}">${AR(i + 1)}. ${q[0]}</option>`).join('')}</select><select id="rdJuzSel" aria-label="اختر جزءًا"><option value="">أو اختر جزءًا</option>${Array.from({length:30}, (_, i) => `<option value="${i + 1}">الجزء ${AR(i + 1)}</option>`).join('')}</select></div>
+    <label class="sbox rdgo">${SEARCH_SVG}<input id="rdGoto" type="search" placeholder="أو ابدأ من آية: البقرة ١٥٢" autocomplete="off" enterkeyhint="go" aria-label="اكتب السورة ورقم الآية"></label></div>`;
   const wt = wirdToday(), kh = isKhatma(S.wird);
   const planCard = (isK) => {
     const title = isK ? 'خطة لختم المصحف كاملًا' : 'الورد اليومي', setup = isK ? 'setupKhatma' : 'setupWird';
@@ -4942,7 +4971,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !IN_CLAUDE
 /* The phone keeps the app open in the background, so a new version would only arrive after a full restart.
    When the app comes back to the screen, check a tiny version file and reload if there is a newer version
    (immediately, even during a session: the newest build always wins). */
-const BUILD = 'r387'; window.APPV = BUILD;
+const BUILD = 'r388'; window.APPV = BUILD;
 function checkUpdate(){
   if (!navigator.onLine) return;
   fetch('version.txt?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.text() : '').then(v => {
@@ -5297,6 +5326,9 @@ app.addEventListener('change', e => {
   if (e.target.id === 'wdDnIn'){ const n = toNum(e.target.value); if (n) wd.dn = Math.max(1, Math.min(DU_MAX[wd.du], n)); setTimeout(render, 0); return; }
   if (e.target.id === 'rdJuzSel'){ const j = +e.target.value; if (j) setTimeout(() => openReader(juzStart(j), 'read'), 0); return; }
   if (e.target.id === 'rdSuraSel'){ const s = +e.target.value; if (s) setTimeout(() => openReader(gPage(GBASE[s - 1] + 1), 'read'), 0); return; }
+  if (e.target.id === 'rdGoto'){ const r = refFromText(e.target.value); if (!r) return;
+    setTimeout(() => { if (r.juz){ openReader(r.page, 'read'); return; }
+      openReader(gPage(r.g), 'read'); RD.sel = r.g; RD.focus = 'sel'; render(); }, 0); return; }
   if (e.target.id === 'hdRepsIn'){ const n = toNum(e.target.value); if (n) hd.reps = Math.max(1, Math.min(40, n)); setTimeout(render, 0); return; }
   if (e.target.id === 'hdPnIn'){ const n = toNum(e.target.value); if (n) hd.pn = Math.max(1, Math.min(PN_MAX[hd.ptype] || 50, n)); setTimeout(render, 0); return; }
   if (e.target.id === 'hdOldIn' || e.target.id === 'hmOldIn'){ const n = toNum(e.target.value);
