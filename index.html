@@ -1310,7 +1310,8 @@ function expVariants(w){
   /* «ٱلنَّـٰظِرِينَ» after a word: the lam of a sun letter is not said, so the model may write «ناظرين» */
   if (/^[وفبك]?ال[تثدذرزسشصضطظلن]/.test(a) && /[ٱا]ل.\u0651/.test(w.replace(/[\u064B-\u0650\u0652-\u065F\u0670\u06D6-\u06ED]/g, ''))){ const pre = /^[وفبك]ال/.test(a) ? a[0] : ''; out.push(pre + a.slice(pre.length + 2)); }
   /* the mushaf's open ta («نِعۡمَتَ», «رَحۡمَتَ»), written by the model in the usual spelling «نعمة» */
-  { const core = a.replace(/^[وفبكل]/, ''); if (OPEN_T.has(core) || OPEN_T.has(a)) out.push(a.slice(0, -1) + 'ه'); }
+  { const c1 = a.replace(/^[وفبكل]/, ''), c2 = c1.replace(/^[وفبكل]/, '');   /* «وبنعمت»: two letters before the word */
+    if (OPEN_T.has(a) || OPEN_T.has(c1) || OPEN_T.has(c2)) out.push(a.slice(0, -1) + 'ه'); }
   /* «خَلۡفَهَا» heard «خلفا» / «خلفى»: the weak ha of the ending «ها» lost */
   if (a.length >= 5 && a.endsWith('ها')) out.push(a.slice(0, -2) + 'ا', a.slice(0, -2) + 'ي');
   if (a.length === 2 && /[\u064E\u0651]{2}$/.test(w.replace(/[^\u0621-\u0652]/g,''))) out.push(a + 'ا');
@@ -4979,7 +4980,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !IN_CLAUDE
 /* The phone keeps the app open in the background, so a new version would only arrive after a full restart.
    When the app comes back to the screen, check a tiny version file and reload if there is a newer version
    (immediately, even during a session: the newest build always wins). */
-const BUILD = 'r393'; window.APPV = BUILD;
+const BUILD = 'r394'; window.APPV = BUILD;
 function checkUpdate(){
   if (!navigator.onLine) return;
   fetch('version.txt?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.text() : '').then(v => {
