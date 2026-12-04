@@ -2972,7 +2972,7 @@ function vSettings(){
   ${confirmBox === 'reset' ? `<div class="confirm"><p>سيُمسح كل التقدّم ولا يمكن استرجاعه.</p><div class="rnav"><button class="btn danger" data-act="resetYes">امسح</button><button class="btn ghost" data-act="cancel">إلغاء</button></div></div>` : '<button class="btn danger" data-act="ask" data-v="reset">مسح كل البيانات</button>'}</div>
   ${IN_CLAUDE || STANDALONE ? '' : installGuide()}
   ${shareCard()}
-  <div class="card"><h3>للتواصل والملاحظات</h3>
+  <div class="card setrows"><h3>للتواصل والملاحظات</h3>
     <div class="row"><span><b>واتساب</b><small dir="ltr">+966 50 349 4947</small></span><a class="x" href="https://wa.me/966503494947" target="_blank" rel="noopener">راسل</a></div>
     <div class="row"><span><b>البريد الإلكتروني</b><small dir="ltr">info@learnoschools.com</small></span><a class="x" href="mailto:info@learnoschools.com">أرسل</a></div></div>
   <div class="card abouttag"><h3>عن «سابق»</h3><p class="credit">إعداد شعبان حسن</p><p class="tagv">﴿وَمِنۡهُمۡ سَابِقُۢ بِٱلۡخَيۡرَٰتِ بِإِذۡنِ ٱللَّهِ﴾</p><p class="muted">اسم التطبيق من قوله تعالى في سورة فاطر (الآية ٣٢) عن الذين أورثهم الله الكتاب، وأعلاهم منزلة السابق بالخيرات. نسأل الله أن يجعلنا منهم.</p></div>
@@ -4978,7 +4978,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !IN_CLAUDE
 /* The phone keeps the app open in the background, so a new version would only arrive after a full restart.
    When the app comes back to the screen, check a tiny version file and reload if there is a newer version
    (immediately, even during a session: the newest build always wins). */
-const BUILD = 'r390'; window.APPV = BUILD;
+const BUILD = 'r391'; window.APPV = BUILD;
 function checkUpdate(){
   if (!navigator.onLine) return;
   fetch('version.txt?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.text() : '').then(v => {
