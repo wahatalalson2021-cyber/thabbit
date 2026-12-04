@@ -157,7 +157,7 @@ select{width:100%;padding:11px;border-radius:10px;border:1px solid var(--line);b
 /* On a computer the app is not a phone: it takes more of the window and the writing grows with it, instead of a narrow
    strip in the middle of an empty screen. The width stays bounded, because a line of Quran that runs the whole width of a
    wide screen is hard to follow with the eye. */
-@media (min-width: 1000px){
+@media (min-width: 740px) and (min-height: 640px){
   body{font-size:17px}
   .app, nav.tabs .in{max-width:860px}
   .rsheet, .aubar{max-width:844px}
@@ -4979,7 +4979,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !IN_CLAUDE
 /* The phone keeps the app open in the background, so a new version would only arrive after a full restart.
    When the app comes back to the screen, check a tiny version file and reload if there is a newer version
    (immediately, even during a session: the newest build always wins). */
-const BUILD = 'r392'; window.APPV = BUILD;
+const BUILD = 'r393'; window.APPV = BUILD;
 function checkUpdate(){
   if (!navigator.onLine) return;
   fetch('version.txt?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.text() : '').then(v => {
