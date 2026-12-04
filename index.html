@@ -3910,7 +3910,11 @@ function layoutPage(){
   const box = document.getElementById('mlines'); if (!box) return;
   const W = box.clientWidth;
   if (box.classList.contains('big') && isLand()){ wasLand = true; render(); return; }
-  if (box.classList.contains('big')){ box.style.fontSize = W / (rsize() === 1 ? 11.25 : 7) + 'px'; box.querySelectorAll('.flow').forEach(fitFlow); return; }
+  /* Large text grows with the width of the page, which is right on a phone. On a computer the page is much wider, so the
+     size is capped: without the cap a word would fill the screen and only two lines would show. */
+  if (box.classList.contains('big')){ const one = rsize() === 1;
+    box.style.fontSize = Math.min(W / (one ? 11.25 : 7), one ? 58 : 92) + 'px';
+    box.querySelectorAll('.flow').forEach(fitFlow); return; }
   box.style.fontSize = '20px';
   const lines = [...box.querySelectorAll('.ml:not(.sh):not(.bs)')];
   const sums = lines.map(l => { let s = 0; for (const c of l.children) s += c.getBoundingClientRect().width; return s; });
@@ -4935,7 +4939,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !IN_CLAUDE
 /* The phone keeps the app open in the background, so a new version would only arrive after a full restart.
    When the app comes back to the screen, check a tiny version file and reload if there is a newer version
    (immediately, even during a session: the newest build always wins). */
-const BUILD = 'r385'; window.APPV = BUILD;
+const BUILD = 'r386'; window.APPV = BUILD;
 function checkUpdate(){
   if (!navigator.onLine) return;
   fetch('version.txt?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.text() : '').then(v => {
