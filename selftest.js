@@ -49,5 +49,12 @@
   };
   ST.summary = () => { const a = ST.load(); return {done: ST.done, err: ST.err, lastErr: ST.lastErr, cur: ST.cur, thisRun: ST.n, stored: a.length, build: ST.build,
     red: a.reduce((s, r) => s + r.bad.filter(b => b[1] === 'miss').length, 0), orange: a.reduce((s, r) => s + r.bad.filter(b => b[1] !== 'miss').length, 0)}; };
-  setTimeout(() => ST.run(8, 6236), 2000);
+  /* ?selftest=husary&dump=1 saves the stored results as a file instead of running, so they can be read outside the browser */
+  if (/[?&]dump=1/.test(location.search)){
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([localStorage.getItem(KEY) || '[]'], {type: 'application/json'}));
+    a.download = 'sabiq-husary-results.json';
+    document.title = 'نتائج اختبار الحصري: ' + ST.load().length + ' صفحة';
+    setTimeout(() => a.click(), 800);
+  } else setTimeout(() => ST.run(8, 6236), 2000);
 })();
