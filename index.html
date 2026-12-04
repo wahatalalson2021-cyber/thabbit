@@ -726,6 +726,7 @@ main > .top .x{background:#fff;color:#0b5a51;border:0;border-radius:999px;paddin
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:10px 0 0}.cal i{aspect-ratio:1;border-radius:5px;background:var(--line);opacity:.6}.cal i.on{background:var(--accent);opacity:1}.cal i.today{outline:2px solid var(--warn);outline-offset:1px}.rdhero .iqra{display:flex;align-items:center;justify-content:center;gap:14px;margin:4px 0 12px}.rdhero .omush{width:150px;height:auto;flex:0 0 auto}.rdhero .iqw{font-family:var(--f-quran);font-size:3.4rem;line-height:1.3;color:#f3d27a;text-shadow:0 2px 6px rgba(0,0,0,.25)}.rdhero .btn{width:100%;margin-bottom:8px}.rdstart select{padding:10px 8px}.rdstart{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:stretch}.splash .spcap.on{position:absolute;transform:translateX(-50%);white-space:nowrap;color:#f3d27a;opacity:.92;font-weight:600;letter-spacing:.2px;text-shadow:0 1px 5px rgba(0,0,0,.5);pointer-events:none}
 .splash .spin .spcap{margin:10px 0 0;color:#f3d27a;opacity:.9;font-size:.95rem}
 a.x{display:inline-block;text-decoration:none;color:var(--ink)}
+.card.abouttag .subh{margin:14px 0 2px;font-weight:700;color:var(--ink);border-top:1px solid var(--line);padding-top:12px}
 .card.abouttag .credit{margin:0 0 6px;color:var(--accent);font-weight:700}
 .rdhero .rdgo{margin-top:8px;background:var(--surface);border:1.5px solid var(--line);border-radius:12px}.rdhero .rdgo input{color:var(--ink)}.rdstart .btn{margin:0}.rdstart select{font:inherit;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);padding:8px;min-width:0}.rtset{display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0 4px;font-size:.9rem;color:var(--muted)}.rtset .rtb{width:34px;height:34px;flex:0 0 34px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;font-size:1.1rem;font-weight:700;cursor:pointer;padding:0}.rtset .rtb:disabled{opacity:.4}.rtset b{color:var(--ink);min-width:24px;text-align:center}.seg.segw button{flex:1 0 22%;white-space:nowrap;padding-inline:4px}
 .stepper{display:grid;grid-template-columns:56px 1fr 56px;gap:8px;align-items:center;margin:6px 0 4px}
@@ -2972,10 +2973,10 @@ function vSettings(){
   ${confirmBox === 'reset' ? `<div class="confirm"><p>سيُمسح كل التقدّم ولا يمكن استرجاعه.</p><div class="rnav"><button class="btn danger" data-act="resetYes">امسح</button><button class="btn ghost" data-act="cancel">إلغاء</button></div></div>` : '<button class="btn danger" data-act="ask" data-v="reset">مسح كل البيانات</button>'}</div>
   ${IN_CLAUDE || STANDALONE ? '' : installGuide()}
   ${shareCard()}
-  <div class="card setrows"><h3>للتواصل والملاحظات</h3>
+  <div class="card abouttag setrows"><h3>عن «سابق»</h3><p class="credit">إعداد شعبان حسن</p><p class="tagv">﴿وَمِنۡهُمۡ سَابِقُۢ بِٱلۡخَيۡرَٰتِ بِإِذۡنِ ٱللَّهِ﴾</p><p class="muted">اسم التطبيق من قوله تعالى في سورة فاطر (الآية ٣٢) عن الذين أورثهم الله الكتاب، وأعلاهم منزلة السابق بالخيرات. نسأل الله أن يجعلنا منهم.</p>
+    <p class="subh">للتواصل والملاحظات</p>
     <div class="row"><span><b>واتساب</b><small dir="ltr">+966 50 349 4947</small></span><a class="x" href="https://wa.me/966503494947" target="_blank" rel="noopener">راسل</a></div>
     <div class="row"><span><b>البريد الإلكتروني</b><small dir="ltr">info@learnoschools.com</small></span><a class="x" href="mailto:info@learnoschools.com">أرسل</a></div></div>
-  <div class="card abouttag"><h3>عن «سابق»</h3><p class="credit">إعداد شعبان حسن</p><p class="tagv">﴿وَمِنۡهُمۡ سَابِقُۢ بِٱلۡخَيۡرَٰتِ بِإِذۡنِ ٱللَّهِ﴾</p><p class="muted">اسم التطبيق من قوله تعالى في سورة فاطر (الآية ٣٢) عن الذين أورثهم الله الكتاب، وأعلاهم منزلة السابق بالخيرات. نسأل الله أن يجعلنا منهم.</p></div>
   <div class="card"><h3>عن النص</h3><p class="muted">صفحات المصحف: مصحف المدينة النبوية (طبعة ١٤٤١هـ) بخط عثمان طه، بخطوط مجمع الملك فهد لطباعة المصحف الشريف، وبيانات الصفحات من مشروع quran-qcf4. مصحف التجويد الملوّن: خطوط مجمع الملك فهد (الإصدار الرابع، ١٤٤١هـ) كما تنشرها مكتبة QUL، للعرض المجاني فقط. نص الحفظ بالرسم العثماني من موسوعة القرآن الكريم (quranenc.com). حدود الأرباع والأجزاء من مشروع quran-meta. محرك التسميع الدقيق: نموذج tarteel-ai/whisper-base-ar-quran من Tarteel AI (رخصة Apache 2.0)، مضغوط ليعمل على الجوال بمكتبة Transformers.js. التلاوات الصوتية: من خدمة Islamic Network (alquran.cloud) للاستخدام التعليمي المجاني، والاستماع المتصل للسورة كاملة من تسجيلات QuranicAudio بتوقيت الآيات من Quran.com، وحقوقها لأصحابها من القرّاء. صوت الأذان: مقطع من تسجيل أذان المغرب في المسجد الحرام (٢٥ فبراير ٢٠١٢) من تسجيل 3omar Faruq، برخصة المشاع الإبداعي CC BY 3.0، عبر ويكيميديا كومنز. أذكار الصباح والمساء: من كتاب «حصن المسلم» للشيخ سعيد بن علي بن وهف القحطاني رحمه الله.</p></div>`;
   return h;
 }
@@ -4978,7 +4979,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !IN_CLAUDE
 /* The phone keeps the app open in the background, so a new version would only arrive after a full restart.
    When the app comes back to the screen, check a tiny version file and reload if there is a newer version
    (immediately, even during a session: the newest build always wins). */
-const BUILD = 'r391'; window.APPV = BUILD;
+const BUILD = 'r392'; window.APPV = BUILD;
 function checkUpdate(){
   if (!navigator.onLine) return;
   fetch('version.txt?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.text() : '').then(v => {
