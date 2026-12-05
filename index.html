@@ -157,6 +157,45 @@ select{width:100%;padding:11px;border-radius:10px;border:1px solid var(--line);b
 /* On a computer the app is not a phone: it takes more of the window and the writing grows with it, instead of a narrow
    strip in the middle of an empty screen. The width stays bounded, because a line of Quran that runs the whole width of a
    wide screen is hard to follow with the eye. */
+/* English reading mode: the ayah, how it is said, and what it means. Left to right, for readers who do not read Arabic. */
+.enw{direction:ltr;text-align:left;display:flex;flex-direction:column;gap:10px;padding:0 4px 96px;max-width:560px;margin:0 auto;width:100%;box-sizing:border-box}
+.enhead{position:sticky;top:0;z-index:5;background:var(--surface);border-bottom:1px solid var(--line);margin:0 -4px;padding:10px 14px;display:flex;flex-direction:column;gap:9px}
+.enhead .r1{display:flex;align-items:center;gap:10px}
+.enhead .ttl{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.enhead .ttl b{font-size:15px}
+.enhead .ttl span{font-size:12px;color:var(--muted)}
+.enhead .hlp{height:30px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--accent);font:600 12px var(--f-ui);padding:0 11px;cursor:pointer;white-space:nowrap}
+.enchips{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.enchips button{height:30px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);color:var(--muted);font:600 12px var(--f-ui);padding:0 12px;cursor:pointer}
+.enchips button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.encard{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:11px 13px 12px;display:flex;flex-direction:column;gap:8px}
+.ennum{width:22px;height:22px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font:600 11px var(--f-ui);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.enhr{display:flex;align-items:center;gap:8px}
+.enhr i{flex:1;height:1px;background:var(--line)}
+.enflow{display:flex;flex-wrap:wrap;direction:rtl;justify-content:center;gap:2px 0}
+.enpair{display:flex;flex-direction:column;align-items:center;gap:4px;padding:4px 5px 3px;border-radius:8px;cursor:pointer;background:none;border:0;font:inherit;color:inherit}
+.enpair .a{font-family:var(--f-quran);font-size:23px;line-height:1.95;color:var(--ink);white-space:nowrap}
+.enpair .l{font-size:10.5px;line-height:1.3;color:var(--accent);white-space:nowrap;direction:ltr}
+.enpair.on{background:var(--accent-soft)}
+.enline{font-family:var(--f-quran);font-size:22px;line-height:1.9;direction:rtl;text-align:right;color:var(--ink)}
+.enlat{font-size:13.5px;line-height:1.6;color:var(--accent);direction:ltr}
+.entx{font-size:14px;line-height:1.6;color:var(--ink);direction:ltr}
+.encred{font-size:10.5px;color:var(--muted);text-align:center;padding:2px 0 0}
+.ennav{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);padding:9px 14px calc(9px + env(safe-area-inset-bottom));display:flex;gap:9px;max-width:560px;margin:0 auto}
+.ennav button{flex:1;height:44px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:500 13.5px var(--f-ui);cursor:pointer}
+.ennav button[disabled]{opacity:.4}
+.enhelp{direction:ltr;text-align:left;max-width:560px;margin:0 auto;padding:0 4px 40px;display:flex;flex-direction:column;gap:10px;width:100%;box-sizing:border-box}
+.enrow{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.enrow:last-child{border-bottom:0}
+.enrow .sym{width:56px;flex-shrink:0;font:500 21px var(--f-ui);color:var(--accent);text-align:center;direction:ltr}
+.enrow .w{flex:1;min-width:0}
+.enrow .w>b{font-size:13.5px;font-weight:500;display:block}
+.enrow .w b b{font-weight:600}
+.enrow .w span{font-size:12px;color:var(--muted)}
+.enrow .q{font-family:var(--f-quran);font-size:19px;direction:rtl}
+@media (min-width: 740px) and (min-height: 640px){
+  .enw, .enhelp, .ennav{max-width:720px}
+}
 @media (min-width: 740px) and (min-height: 640px){
   body{font-size:17px}
   .app, nav.tabs .in{max-width:860px}
@@ -2166,6 +2205,8 @@ function render(){
   if (view === 'mictest') h = vMicTest();
   else if (view === 'session') h = vSession();
   else if (view === 'reader') h = vReader();
+  else if (view === 'en') h = vEn();
+  else if (view === 'enhelp') h = vEnHelp();
   else if (view === 'setupHifz') h = vSetupHifz();
   else if (view === 'hifzMenu') h = vHifzMenu();
   else if (view === 'pic') h = vPic();
@@ -3700,6 +3741,7 @@ const audCls = (g, ctx) => AU && AU.ctx === ctx && g === audG() ? ' pl' : '';
 function audReaderList(g){ const s = gidToSA(g)[0], end = S.acont === false ? g : GBASE[s]; const out = []; for (let x = g; x <= end; x++) out.push(x); return out; }
 const PLAY_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>';
 const PAUSE_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
+const GLOBE_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 2.5 15.4 0 18M12 3c-2.5 2.6-2.5 15.4 0 18"/></svg>';
 const HEAD_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1v-6h3zM3 19a2 2 0 0 0 2 2h1v-6H3z"/></svg>';
 function audBar(){
   if (!AU || (AU.ctx !== 'reader' && AU.ctx !== 'voice')) return '';
@@ -4004,6 +4046,80 @@ const DECO = '<svg class="rdeco" viewBox="0 0 400 80" preserveAspectRatio="xMidY
   Array.from({length:9}, (_, i) => { const x = i * 50 - 25; return `<path d="M${x} 80V52q25-34 50 0v28z"/>`; }).join('') +
   '<path d="M150 80V50q0-26 50-38 50 12 50 38v30z"/><rect x="197" y="2" width="6" height="12" rx="3"/><rect x="118" y="20" width="9" height="60"/><rect x="273" y="20" width="9" height="60"/><circle cx="122.5" cy="18" r="6"/><circle cx="277.5" cy="18" r="6"/></g></svg>';
 function firstGid(p){ for (const l of M.pages[p - 1]) for (const x of l.slice(1)){ const g = x % 8192; if (g) return g; } return 0; }
+/* English reading mode. Arabic stays as it is; under each word how it is said, and under the ayah what it means.
+   Pronunciation is worked out by rule from the Uthmani text, so it follows the joining rules of tajweed:
+   idgham, ikhfa and iqlab, the lengths of madd, and the letters that are written but not said. */
+let TLE = null, tleLoad = null, TRE = null, treLoad = null;
+const EN = {page:1, sel:null, back:'read'};
+const enOn = k => R()['en' + k] !== false;
+function loadEn(){
+  if (!tleLoad) tleLoad = fetch('tl-en.json').then(r => { if (!r.ok) throw new Error('http'); return r.json(); })
+    .then(d => { TLE = d; if (view === 'en') render(); }).catch(e => { tleLoad = null; if (view === 'en') render(); });
+  if (!treLoad) treLoad = fetch('tr-en.json').then(r => { if (!r.ok) throw new Error('http'); return r.json(); })
+    .then(d => { TRE = d; if (view === 'en') render(); }).catch(e => { treLoad = null; if (view === 'en') render(); });
+  return Promise.all([tleLoad, treLoad]);
+}
+const SURA_EN = ['Al-Fatihah','Al-Baqarah','Ali Imran','An-Nisa','Al-Maidah','Al-Anam','Al-Araf','Al-Anfal','At-Tawbah','Yunus','Hud','Yusuf','Ar-Rad','Ibrahim','Al-Hijr','An-Nahl','Al-Isra','Al-Kahf','Maryam','Ta-Ha','Al-Anbiya','Al-Hajj','Al-Muminun','An-Nur','Al-Furqan','Ash-Shuara','An-Naml','Al-Qasas','Al-Ankabut','Ar-Rum','Luqman','As-Sajdah','Al-Ahzab','Saba','Fatir','Ya-Sin','As-Saffat','Sad','Az-Zumar','Ghafir','Fussilat','Ash-Shura','Az-Zukhruf','Ad-Dukhan','Al-Jathiyah','Al-Ahqaf','Muhammad','Al-Fath','Al-Hujurat','Qaf','Adh-Dhariyat','At-Tur','An-Najm','Al-Qamar','Ar-Rahman','Al-Waqiah','Al-Hadid','Al-Mujadilah','Al-Hashr','Al-Mumtahanah','As-Saff','Al-Jumuah','Al-Munafiqun','At-Taghabun','At-Talaq','At-Tahrim','Al-Mulk','Al-Qalam','Al-Haqqah','Al-Maarij','Nuh','Al-Jinn','Al-Muzzammil','Al-Muddaththir','Al-Qiyamah','Al-Insan','Al-Mursalat','An-Naba','An-Naziat','Abasa','At-Takwir','Al-Infitar','Al-Mutaffifin','Al-Inshiqaq','Al-Buruj','At-Tariq','Al-Ala','Al-Ghashiyah','Al-Fajr','Al-Balad','Ash-Shams','Al-Layl','Ad-Duha','Ash-Sharh','At-Tin','Al-Alaq','Al-Qadr','Al-Bayyinah','Az-Zalzalah','Al-Adiyat','Al-Qariah','At-Takathur','Al-Asr','Al-Humazah','Al-Fil','Quraysh','Al-Maun','Al-Kawthar','Al-Kafirun','An-Nasr','Al-Masad','Al-Ikhlas','Al-Falaq','An-Nas'];
+const enAyahs = p => { const out = []; for (let g = PSTART[p]; g < PSTART[p + 1]; g++) out.push(g); return out; };
+function vEn(){
+  const p = EN.page, gs = enAyahs(p);
+  const [s0] = gidToSA(gs[0] || 1);
+  const ready = TLE && TRE;
+  let body;
+  if (!ready) body = `<div class="mload">Loading the translation and the pronunciation...</div>`;
+  else body = gs.map(g => {
+    const [s, a] = gidToSA(g), words = Q[s - 1][1][a - 1].split(' ').filter(Boolean);
+    const lat = (TLE[g - 1] || '').split('|'), tr = TRE[g - 1] || '';
+    let mid = '';
+    if (enOn('Ar') && enOn('Tl') && lat.length === words.length){
+      mid = `<div class="enflow">${words.map((w, i) => `<button type="button" class="enpair${EN.sel === g + ':' + i ? ' on' : ''}" data-act="enWord" data-v="${g}:${i}"><span class="a">${esc(w)}</span><span class="l">${esc(lat[i] || '')}</span></button>`).join('')}</div>`;
+    } else {
+      if (enOn('Ar')) mid += `<div class="enline">${esc(words.join(' '))}</div>`;
+      if (enOn('Tl')) mid += `<div class="enlat">${esc(lat.join(' '))}</div>`;
+    }
+    return `<div class="encard"><div class="enhr"><div class="ennum">${a}</div><i></i></div>${mid}${enOn('Tr') ? `<div class="entx">${esc(tr)}</div>` : ''}</div>`;
+  }).join('');
+  const chip = (k, l) => `<button data-act="enTog" data-v="${k}" aria-pressed="${enOn(k)}">${l}</button>`;
+  return `<div class="enw">
+    <div class="enhead">
+      <div class="r1">
+        <button class="rb" data-act="enBack">&larr; Back</button>
+        <div class="ttl"><b>${s0}. ${SURA_EN[s0 - 1] || ''}</b><span>Page ${p} &middot; Juz ${juzOf(p)}</span></div>
+        <button class="hlp" data-act="enHelp">How to read</button>
+      </div>
+      <div class="enchips">${chip('Ar', 'Arabic')}${chip('Tl', 'Latin')}${chip('Tr', 'English')}
+        <span style="flex:1"></span><span style="font-size:11px;color:var(--muted)">tap a word to hear it</span></div>
+    </div>
+    ${body}
+    <p class="encred">Translation: The Clear Quran, Talal Itani (CC BY-ND) &middot; Pronunciation: generated by rule from the Uthmani text</p>
+    <nav class="ennav" aria-label="pages">
+      <button data-act="enPrev" ${p <= 1 ? 'disabled' : ''}>&larr; Previous</button>
+      <button data-act="enNext" ${p >= 604 ? 'disabled' : ''}>Next &rarr;</button>
+    </nav></div>`;
+}
+const EN_HELP = [
+  ['th', 'as in <b>think</b>', 'tongue between the teeth, no voice', 'ثُمَّ'],
+  ['ṯh', 'as in <b>this</b>', 'the same place, with voice. The line marks the difference.', 'ذَٰلِكَ'],
+  ['ẓ', 'a heavy <b>ṯh</b>', 'the back of the tongue rises', 'عَظِيمٌ'],
+  ['ṅ', 'a humming <b>n</b>', 'let it ring in the nose, do not press it', 'مِن قَبْلِكَ']
+];
+function vEnHelp(){
+  return `<div class="enhelp">
+    <div class="top"><span class="brand">سَابِق</span><button class="x" data-act="enBackHelp">Back</button></div>
+    <h2 style="font-size:19px;margin:4px 0 0">How to read the pronunciation</h2>
+    <p class="muted" style="margin:0">Four signs. One minute.</p>
+    <div class="card" style="padding:4px 14px 8px">
+      ${EN_HELP.map(([sym, lbl, hint, ar]) => `<div class="enrow"><div class="sym">${sym}</div><div class="w"><b>${lbl}</b><span>${hint}</span></div><div class="q">${ar}</div></div>`).join('')}
+    </div>
+    <div class="card" style="gap:6px">
+      <b style="font-size:13px;font-weight:500">Two more things</b>
+      <p style="font-size:12.5px;line-height:1.7;color:var(--muted);margin:0">A doubled letter is held: <b>rabbi</b>, <b>thumma</b>.<br>A doubled vowel is stretched: <b>aa</b> two beats, <b>aaa</b> six.<br>A hyphen keeps two letters apart: <b>'aṣaabat-hum</b> is t then h, not th.</p>
+    </div>
+    <div class="card" style="background:var(--accent-soft);border-color:transparent">
+      <p style="font-size:12.5px;line-height:1.7;margin:0;color:var(--accent)">The letters are a reminder, not the teacher. Tap any word to hear it, then say it back and the app will tell you if it was right.</p>
+    </div>
+    <button class="btn" data-act="enBackHelp">Start reading</button></div>`;
+}
 function vReader(){
   const p = RD.page, sname = Q[(RD.fs || PAGE_SURA[p - 1]) - 1][0];
   let body;
@@ -4054,6 +4170,7 @@ function vReader(){
       <button data-act="rdJump" data-v="sura">${ICON.list}الفهرس</button>
       <button data-act="rdSheet" data-v="marks" aria-pressed="${RD.sheet === 'marks'}">${ICON.mark}العلامات</button>
       <button data-act="rdSheet" data-v="size" aria-pressed="${RD.sheet === 'size'}">${ICON.size}الخط والألوان</button>
+      <button data-act="enOpen">${GLOBE_SVG}English</button>
       <button data-act="rdNext" ${p >= 604 ? 'disabled' : ''}>${ICON.next}التالية</button>
     </nav></div>`;
 }
@@ -4980,7 +5097,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !IN_CLAUDE
 /* The phone keeps the app open in the background, so a new version would only arrive after a full restart.
    When the app comes back to the screen, check a tiny version file and reload if there is a newer version
    (immediately, even during a session: the newest build always wins). */
-const BUILD = 'r394'; window.APPV = BUILD;
+const BUILD = 'r395'; window.APPV = BUILD;
 function checkUpdate(){
   if (!navigator.onLine) return;
   fetch('version.txt?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.text() : '').then(v => {
@@ -5304,6 +5421,14 @@ app.addEventListener('click', e => {
   if (a === 'mmRead'){ openReader(gPage(GBASE[+v - 1] + 1), 'mms'); return; }
   if (a === 'mkhOpen'){ MKS = +v; view = 'mkhs'; render(); window.scrollTo(0, 0); return; }
   if (a === 'mkhRetry'){ delete tfErr['k' + MKS]; render(); return; }
+  if (a === 'enOpen'){ EN.page = RD ? RD.page : (R().page || 1); EN.back = 'reader'; view = 'en'; loadEn(); render(); window.scrollTo(0, 0); return; }
+  if (a === 'enBack'){ view = EN.back === 'reader' && RD ? 'reader' : 'read'; render(); window.scrollTo(0, 0); return; }
+  if (a === 'enHelp'){ view = 'enhelp'; render(); window.scrollTo(0, 0); return; }
+  if (a === 'enBackHelp'){ view = 'en'; render(); window.scrollTo(0, 0); return; }
+  if (a === 'enTog'){ const k = 'en' + v; R()[k] = R()[k] === false; save(); render(); return; }
+  if (a === 'enPrev'){ if (EN.page > 1){ EN.page--; EN.sel = null; render(); window.scrollTo(0, 0); } return; }
+  if (a === 'enNext'){ if (EN.page < 604){ EN.page++; EN.sel = null; render(); window.scrollTo(0, 0); } return; }
+  if (a === 'enWord'){ const g = +v.split(':')[0]; EN.sel = EN.sel === v ? null : v; audPlay([g], 'reader'); render(); return; }
   if (a === 'rdMean'){ R().mean = !meanOn(); save(); if (meanOn()) loadMeans().catch(() => {}); render(); return; }
   if (a === 'rdUnsel'){ RD.sel = null; RD.selW = null; render(); return; }
   if (a === 'rdMark'){ const r = R(), i = r.marks.findIndex(m => m.g === RD.sel); if (i >= 0) r.marks.splice(i, 1); else r.marks.unshift({g:RD.sel, p:RD.page}); save(); render(); return; }
