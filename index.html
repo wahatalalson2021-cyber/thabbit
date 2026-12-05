@@ -4767,6 +4767,26 @@ function vPic(){
 }
 /* Cuts the scene drawing between one verse and the next, and puts each verse's English meaning under its own picture.
    Runs after the screen is drawn, because the bands can only be measured once the drawing is laid out. */
+/* Names of the prophets and the people named in the stories, as they are spelled in the English translation the app carries,
+   so the word on the drawing and the meaning under it say the same name. Only in English; the Arabic drawing is untouched. */
+const SC_NAMES = {"موسى":"Moses","إبراهيم":"Abraham","نوح":"Noah","فرعون":"Pharaoh","لوط":"Lot","سليمان":"Solomon","داود":"David","هارون":"Aaron","صالح":"Saleh","عيسى":"Jesus","آدم":"Adam","إسحاق":"Isaac","يعقوب":"Jacob","هود":"Hud","شعيب":"Shuaib","مريم":"Mary","إسماعيل":"Ishmael","يوسف":"Joseph","أيوب":"Job","زكريا":"Zechariah","يونس":"Jonah","لقمان":"Luqman","السامري":"the Samarian","قارون":"Quaroon","يحيى":"John","هامان":"Hamaan","محمد":"Muhammad","آزر":"Azar","طالوت":"Saul","جالوت":"Goliath","ذو القرنين":"Zul-Qarnain","أم موسى":"Moses' mother","مؤمن آل فرعون":"the believer of Pharaoh's family","عيسى ابن مريم":"Jesus son of Mary","عيسى وروح القدس":"Jesus and the Holy Spirit","جالوت وجنوده":"Goliath and his troops","ويعقوب":"and Jacob","وإسحاق":"and Isaac","وهارون":"and Aaron","وفرعون":"and Pharaoh"};
+function picNames(src){
+  const hit = [];
+  src.querySelectorAll('text,tspan').forEach(el => {
+    if (el.children && el.children.length) return;
+    const en = SC_NAMES[(el.textContent || '').trim()]; if (!en) return;
+    el.textContent = en; el.setAttribute('direction', 'ltr'); hit.push(el);
+  });
+  /* an English name is wider than the Arabic one, so shrink it to stay inside its pill */
+  hit.forEach(el => {
+    const g = el.parentElement, r = g ? g.querySelector('rect') : null; if (!r) return;
+    const rw = parseFloat(r.getAttribute('width')); if (!rw) return;
+    let fs = parseFloat(el.getAttribute('font-size') || 13), w;
+    try { w = el.getBBox().width; } catch (e) { return; }
+    const max = rw - 8;
+    if (w > max && w > 0) el.setAttribute('font-size', Math.max(7, fs * max / w).toFixed(1));
+  });
+}
 const AYMARK = /[\uFD3E\uFD3F]/;
 function picSlices(){
   const host = document.getElementById('pslices'); if (!host) return;
@@ -4775,6 +4795,7 @@ function picSlices(){
   const sig = host.getAttribute('data-sig');
   if (host.getAttribute('data-built') === sig){ mark(); return; }
   const src = document.getElementById('scall'); if (!src) return;
+  try { picNames(src); } catch (e) {}
   const s = +host.getAttribute('data-s'), H = +host.getAttribute('data-h'), tops = {};
   src.querySelectorAll('[data-a]').forEach(g => {
     if (!AYMARK.test(g.textContent || '')) return;
@@ -5288,7 +5309,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !IN_CLAUDE
 /* The phone keeps the app open in the background, so a new version would only arrive after a full restart.
    When the app comes back to the screen, check a tiny version file and reload if there is a newer version
    (immediately, even during a session: the newest build always wins). */
-const BUILD = 'r412'; window.APPV = BUILD;
+const BUILD = 'r413'; window.APPV = BUILD;
 function checkUpdate(){
   if (!navigator.onLine) return;
   fetch('version.txt?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.text() : '').then(v => {
