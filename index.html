@@ -5225,7 +5225,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !IN_CLAUDE
 /* The phone keeps the app open in the background, so a new version would only arrive after a full restart.
    When the app comes back to the screen, check a tiny version file and reload if there is a newer version
    (immediately, even during a session: the newest build always wins). */
-const BUILD = 'r403'; window.APPV = BUILD;
+const BUILD = 'r404'; window.APPV = BUILD;
 function checkUpdate(){
   if (!navigator.onLine) return;
   fetch('version.txt?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.text() : '').then(v => {
@@ -5614,6 +5614,7 @@ if (/[?&]selftest=husary/.test(location.search)){ const st = document.createElem
 /* The picture fills the screen; a real button sits exactly over the button drawn in it (found from the picture's size). */
 const SPL = {w: 854, h: 1842, btn: [108, 1520, 746, 1650]};
 /* The first thing anyone sees: the app speaks both languages, and either one is a tap away. */
+const spCredit = () => isEn() ? 'Made by Shaaban Hassan' : 'إعداد شعبان حسن';
 function splangRow(){
   const cur = S.lang === 'en' ? 'en' : 'ar';
   return `<div class="splang"><span dir="rtl">القرآن بالعربية والإنجليزية</span><span class="en2">Quran in Arabic and English</span>
@@ -5624,9 +5625,9 @@ function splash(){
   const el = document.createElement('div'); el.className = 'splash';
   const close = () => { el.classList.add('out'); setTimeout(() => el.remove(), 450); };
   const plain = () => { el.classList.remove('pic'); el.innerHTML = `<div class="spin">${EMBLEM}<h1>سَابِق</h1><p>لحفظ القرآن الكريم</p><span class="gdiv"></span><p class="sptag">﴿وَمِنۡهُمۡ سَابِقُۢ بِٱلۡخَيۡرَٰتِ بِإِذۡنِ ٱللَّهِ﴾</p>
-    <button class="spbtn" type="button">اللهم اغفر لصاحب هذا العمل</button><p class="spcap">إعداد شعبان حسن</p></div>` + splangRow(); el.querySelector('.spbtn').addEventListener('click', close); };
+    <button class="spbtn" type="button">اللهم اغفر لصاحب هذا العمل</button><p class="spcap">${spCredit()}</p></div>` + splangRow(); el.querySelector('.spbtn').addEventListener('click', close); };
   el.classList.add('pic');
-  el.innerHTML = `<img class="spblur" src="splash.jpg" alt=""><img class="spmain" src="splash.jpg" alt=""><button class="sphit" type="button" aria-label="اللهم اغفر لصاحب هذا العمل"></button><div class="spcap on">إعداد شعبان حسن</div>${splangRow()}`;
+  el.innerHTML = `<img class="spblur" src="splash.jpg" alt=""><img class="spmain" src="splash.jpg" alt=""><button class="sphit" type="button" aria-label="اللهم اغفر لصاحب هذا العمل"></button><div class="spcap on">${spCredit()}</div>${splangRow()}`;
   const img = el.querySelector('.spmain'), hit = el.querySelector('.sphit');
   /* phone: the picture fills the screen. Wide screen (computer, tablet sideways): the whole picture is shown at full height,
      with a blurred copy of it filling the sides, so nothing is cut off. */
@@ -5645,7 +5646,10 @@ function splash(){
       Object.assign(lang.style, {top: top + 'px', bottom: 'auto'}); } };
   img.onerror = plain; hit.addEventListener('click', close); place(); addEventListener('resize', place);
   el.addEventListener('click', e => { const b = e.target.closest('[data-lang]'); if (!b) return;
-    e.stopPropagation(); S.lang = b.getAttribute('data-lang'); save(); applyLang(); render(); close(); });
+    e.stopPropagation(); S.lang = b.getAttribute('data-lang'); save(); applyLang();
+    const cap = el.querySelector('.spcap'); if (cap) cap.textContent = spCredit();
+    el.querySelectorAll('[data-lang]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    render(); setTimeout(close, 260); });
   document.body.appendChild(el);
 }
 splash();
