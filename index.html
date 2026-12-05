@@ -200,6 +200,10 @@ select{width:100%;padding:11px;border-radius:10px;border:1px solid var(--line);b
 .enrow .w span{font-size:12px;color:var(--muted)}
 .enrow .q{font-family:var(--f-quran);font-size:19px;direction:rtl}
 /* English: the shell reads left to right, so the forward arrows point the other way. */
+html[dir="ltr"] .tedit{left:auto;right:10px}
+html[dir="ltr"] .tgo{left:auto;right:12px}
+html[dir="ltr"] nav.tabs button{font-size:.8rem}
+html[dir="ltr"] .tile .tline{padding-right:46px;padding-left:0}
 html[dir="ltr"] .tgo svg, html[dir="ltr"] .ptchev svg, html[dir="ltr"] .srow .sp svg,
 html[dir="ltr"] .x svg, html[dir="ltr"] .rb svg{transform:scaleX(-1)}
 html[dir="ltr"] .hello, html[dir="ltr"] .herotxt h1{text-align:left}
@@ -4233,8 +4237,9 @@ function tabsBar(){
     || (k === 'lib' && ['n40','book','tj','tjl','mkh','mkhs','mm','mms','mt','mts','fw','fwt','asb','asbs'].includes(view))
     || (k === 'dua' && view === 'khatm')
     || (k === 'home' && view === 'en');
-  return '<nav class="tabs" aria-label="الأقسام"><div class="in">' +
-    [['home','اليوم'],['adhkar','الأذكار'],['dua','الأدعية'],['lib','المكتبة'],['progress','تقدّمي']]
+  const L = isEn() ? [['home','Today'],['adhkar','Adhkar'],['dua','Duas'],['lib','Library'],['progress','Progress']]
+                   : [['home','اليوم'],['adhkar','الأذكار'],['dua','الأدعية'],['lib','المكتبة'],['progress','تقدّمي']];
+  return '<nav class="tabs" aria-label="الأقسام"><div class="in">' + L
       .map(([k, l]) => `<button data-act="tab" data-v="${k}" ${on(k) ? 'aria-current="page"' : ''}>${l}</button>`).join('') +
     '</div></nav>';
 }
@@ -5216,7 +5221,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !IN_CLAUDE
 /* The phone keeps the app open in the background, so a new version would only arrive after a full restart.
    When the app comes back to the screen, check a tiny version file and reload if there is a newer version
    (immediately, even during a session: the newest build always wins). */
-const BUILD = 'r399'; window.APPV = BUILD;
+const BUILD = 'r400'; window.APPV = BUILD;
 function checkUpdate(){
   if (!navigator.onLine) return;
   fetch('version.txt?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.text() : '').then(v => {
