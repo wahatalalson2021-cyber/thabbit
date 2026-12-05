@@ -172,6 +172,9 @@ select{width:100%;padding:11px;border-radius:10px;border:1px solid var(--line);b
 .ennum{width:22px;height:22px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font:600 11px var(--f-ui);display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .enhr{display:flex;align-items:center;gap:8px}
 .enhr i{flex:1;height:1px;background:var(--line)}
+.enplay{display:flex;align-items:center;gap:5px;height:28px;padding:0 10px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--muted);font:600 11.5px var(--f-ui);cursor:pointer;flex-shrink:0}
+.enplay svg{width:13px;height:13px}
+.enplay.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .enflow{display:flex;flex-wrap:wrap;direction:rtl;justify-content:center;gap:2px 0}
 .enpair{display:flex;flex-direction:column;align-items:center;gap:4px;padding:4px 5px 3px;border-radius:8px;cursor:pointer;background:none;border:0;font:inherit;color:inherit}
 .enpair .a{font-family:var(--f-quran);font-size:23px;line-height:1.95;color:var(--ink);white-space:nowrap}
@@ -181,6 +184,7 @@ select{width:100%;padding:11px;border-radius:10px;border:1px solid var(--line);b
 .enlat{font-size:13.5px;line-height:1.6;color:var(--accent);direction:ltr}
 .entx{font-size:14px;line-height:1.6;color:var(--ink);direction:ltr}
 .encred{font-size:10.5px;color:var(--muted);text-align:center;padding:2px 0 0}
+.enw.hasau .ennav{bottom:72px}
 .ennav{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);padding:9px 14px calc(9px + env(safe-area-inset-bottom));display:flex;gap:9px;max-width:560px;margin:0 auto}
 .ennav button{flex:1;height:44px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:500 13.5px var(--f-ui);cursor:pointer}
 .ennav button[disabled]{opacity:.4}
@@ -2194,7 +2198,7 @@ function keepScroll(fn){
 }
 function render(){
   let h = '';
-  if (AU && ((AU.ctx === 'voice' && (view === 'session' || view === 'reader' || view === 'mictest')) || (AU.ctx === 'reader' && view !== 'reader') || (AU.ctx === 'tj' && view !== 'tjl') || (AU.ctx === 'pic' && view !== 'pics') || (AU.ctx === 'sess' && (view !== 'session' || !sess || sess.phase !== 'read')))) audStop(true);
+  if (AU && ((AU.ctx === 'voice' && (view === 'session' || view === 'reader' || view === 'mictest')) || (AU.ctx === 'reader' && view !== 'reader') || (AU.ctx === 'en' && view !== 'en') || (AU.ctx === 'tj' && view !== 'tjl') || (AU.ctx === 'pic' && view !== 'pics') || (AU.ctx === 'sess' && (view !== 'session' || !sess || sess.phase !== 'read')))) audStop(true);
   if (view !== 'mictest' && MT) mtStop();
   if (DP.on && ((view !== 'dua' && view !== 'khatm') || DP.ctx !== dpCtx())) dpStop();
   if (AK.on && view !== 'adhkar') akStop();
@@ -3741,10 +3745,11 @@ const audCls = (g, ctx) => AU && AU.ctx === ctx && g === audG() ? ' pl' : '';
 function audReaderList(g){ const s = gidToSA(g)[0], end = S.acont === false ? g : GBASE[s]; const out = []; for (let x = g; x <= end; x++) out.push(x); return out; }
 const PLAY_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>';
 const PAUSE_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
+const REPEAT_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2M21 12a9 9 0 0 1-15.5 6.2"/><path d="M18 3v4h-4M6 21v-4h4"/></svg>';
 const GLOBE_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 2.5 15.4 0 18M12 3c-2.5 2.6-2.5 15.4 0 18"/></svg>';
 const HEAD_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1v-6h3zM3 19a2 2 0 0 0 2 2h1v-6H3z"/></svg>';
 function audBar(){
-  if (!AU || (AU.ctx !== 'reader' && AU.ctx !== 'voice')) return '';
+  if (!AU || (AU.ctx !== 'reader' && AU.ctx !== 'voice' && AU.ctx !== 'en')) return '';
   const vo = AU.ctx === 'voice';
   const [s, a] = gidToSA(audG()), r = aRep();
   const st = AU.err ? 'تعذّر التشغيل. تأكد من الإنترنت، واضغط ▶' : AU.load ? 'جاري التحميل...' : (r > 1 ? `التكرار ${AR(AU.done + 1)} من ${AR(r)} · ` : '') + reciter()[2];
@@ -4077,10 +4082,14 @@ function vEn(){
       if (enOn('Ar')) mid += `<div class="enline">${esc(words.join(' '))}</div>`;
       if (enOn('Tl')) mid += `<div class="enlat">${esc(lat.join(' '))}</div>`;
     }
-    return `<div class="encard"><div class="enhr"><div class="ennum">${a}</div><i></i></div>${mid}${enOn('Tr') ? `<div class="entx">${esc(tr)}</div>` : ''}</div>`;
+    const playing = AU && AU.ctx === 'en' && g === audG() && !AU.paused && !AU.err;
+    return `<div class="encard"><div class="enhr"><div class="ennum">${a}</div><i></i>
+      <button type="button" class="enplay${playing ? ' on' : ''}" data-act="enPlay" data-v="${g}" aria-label="${playing ? 'Pause' : 'Listen to this verse'}">${playing ? PAUSE_SVG : PLAY_SVG}<span>${playing ? 'Playing' : 'Listen'}</span></button>
+      <button type="button" class="enplay" data-act="enRep" data-v="${g}" aria-label="Repeat this verse five times">${REPEAT_SVG}<span>5&times;</span></button>
+      </div>${mid}${enOn('Tr') ? `<div class="entx">${esc(tr)}</div>` : ''}</div>`;
   }).join('');
   const chip = (k, l) => `<button data-act="enTog" data-v="${k}" aria-pressed="${enOn(k)}">${l}</button>`;
-  return `<div class="enw">
+  return `<div class="enw${AU && AU.ctx === 'en' ? ' hasau' : ''}">
     <div class="enhead">
       <div class="r1">
         <button class="rb" data-act="enBack">&larr; Back</button>
@@ -4091,6 +4100,7 @@ function vEn(){
         <span style="flex:1"></span><span style="font-size:11px;color:var(--muted)">tap a word to hear it</span></div>
     </div>
     ${body}
+    ${audBar()}
     <p class="encred">Translation: The Clear Quran, Talal Itani (CC BY-ND) &middot; Pronunciation: generated by rule from the Uthmani text</p>
     <nav class="ennav" aria-label="pages">
       <button data-act="enPrev" ${p <= 1 ? 'disabled' : ''}>&larr; Previous</button>
@@ -5097,7 +5107,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !IN_CLAUDE
 /* The phone keeps the app open in the background, so a new version would only arrive after a full restart.
    When the app comes back to the screen, check a tiny version file and reload if there is a newer version
    (immediately, even during a session: the newest build always wins). */
-const BUILD = 'r395'; window.APPV = BUILD;
+const BUILD = 'r396'; window.APPV = BUILD;
 function checkUpdate(){
   if (!navigator.onLine) return;
   fetch('version.txt?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.text() : '').then(v => {
@@ -5428,7 +5438,11 @@ app.addEventListener('click', e => {
   if (a === 'enTog'){ const k = 'en' + v; R()[k] = R()[k] === false; save(); render(); return; }
   if (a === 'enPrev'){ if (EN.page > 1){ EN.page--; EN.sel = null; render(); window.scrollTo(0, 0); } return; }
   if (a === 'enNext'){ if (EN.page < 604){ EN.page++; EN.sel = null; render(); window.scrollTo(0, 0); } return; }
-  if (a === 'enWord'){ const g = +v.split(':')[0]; EN.sel = EN.sel === v ? null : v; audPlay([g], 'reader'); render(); return; }
+  if (a === 'enWord'){ const g = +v.split(':')[0]; EN.sel = EN.sel === v ? null : v; audPlay([g], 'en'); render(); return; }
+  if (a === 'enPlay'){ const g = +v;
+    if (AU && AU.ctx === 'en' && g === audG() && !AU.paused && !AU.err){ audStop(true); render(); return; }
+    audPlay([g], 'en'); render(); return; }
+  if (a === 'enRep'){ const g = +v, l = []; for (let k = 0; k < 5; k++) l.push(g); audPlay(l, 'en'); render(); return; }
   if (a === 'rdMean'){ R().mean = !meanOn(); save(); if (meanOn()) loadMeans().catch(() => {}); render(); return; }
   if (a === 'rdUnsel'){ RD.sel = null; RD.selW = null; render(); return; }
   if (a === 'rdMark'){ const r = R(), i = r.marks.findIndex(m => m.g === RD.sel); if (i >= 0) r.marks.splice(i, 1); else r.marks.unshift({g:RD.sel, p:RD.page}); save(); render(); return; }
