@@ -779,11 +779,8 @@ main > .top .x{background:#fff;color:#0b5a51;border:0;border-radius:999px;paddin
 .pgmap button[data-st="full"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}.pgmap button[data-st="weak"]{background:var(--bad);border-color:var(--bad);color:#fff}
 .achv{display:flex;flex-wrap:wrap;gap:6px}.achv span{display:flex;flex-direction:column;align-items:center;border:1px solid var(--line);border-radius:10px;padding:5px 10px;background:var(--surface)}.achv small{color:var(--muted);font-size:.72rem}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:10px 0 0}.cal i{aspect-ratio:1;border-radius:5px;background:var(--line);opacity:.6}.cal i.on{background:var(--accent);opacity:1}.cal i.today{outline:2px solid var(--warn);outline-offset:1px}.rdhero .iqra{display:flex;align-items:center;justify-content:center;gap:14px;margin:4px 0 12px}.rdhero .omush{width:150px;height:auto;flex:0 0 auto}.rdhero .iqw{font-family:var(--f-quran);font-size:3.4rem;line-height:1.3;color:#f3d27a;text-shadow:0 2px 6px rgba(0,0,0,.25)}.rdhero .btn{width:100%;margin-bottom:8px}.rdstart select{padding:10px 8px}.rdstart{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:stretch}.splash .spcap.on{position:absolute;transform:translateX(-50%);white-space:nowrap;color:#f3d27a;opacity:.92;font-weight:600;letter-spacing:.2px;text-shadow:0 1px 5px rgba(0,0,0,.5);pointer-events:none}
-.splash .splang{position:absolute;left:50%;transform:translateX(-50%);z-index:4;display:flex;flex-direction:column;align-items:center;gap:6px;padding:11px 20px 13px;border-radius:18px;background:rgba(6,34,30,.66);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);border:1px solid rgba(243,210,122,.3);max-width:min(92vw,420px)}
-.splash .splang>span{font-size:12.5px;font-weight:600;color:#f6dd97;text-align:center;line-height:1.45;white-space:nowrap}
-.splash .splang>.en2{margin-top:-4px;opacity:.92}
-.splash .splang>div{display:flex;gap:8px}
-.splash .splang button{min-width:104px;height:38px;border-radius:999px;border:1.5px solid rgba(243,210,122,.75);background:rgba(0,0,0,.35);color:#f3d27a;font:600 14px var(--f-ui);cursor:pointer}
+.splash .splang{position:absolute;top:14px;left:14px;margin-top:env(safe-area-inset-top,0px);z-index:4;display:flex;flex-direction:row;gap:7px;padding:0;background:none;border:0;max-width:none}
+.splash .splang button{width:40px;height:40px;padding:0;border-radius:999px;border:1.5px solid rgba(243,210,122,.7);background:rgba(6,34,30,.55);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);color:#f3d27a;font:700 15px var(--f-ui);line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer}
 .splash .splang button[aria-pressed="true"]{background:#f3d27a;color:#14201e;border-color:#f3d27a}
 .splash .spin .spcap{margin:10px 0 0;color:#f3d27a;opacity:.9;font-size:.95rem}
 a.x{display:inline-block;text-decoration:none;color:var(--ink)}
@@ -5233,7 +5230,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !IN_CLAUDE
 /* The phone keeps the app open in the background, so a new version would only arrive after a full restart.
    When the app comes back to the screen, check a tiny version file and reload if there is a newer version
    (immediately, even during a session: the newest build always wins). */
-const BUILD = 'r406'; window.APPV = BUILD;
+const BUILD = 'r407'; window.APPV = BUILD;
 function checkUpdate(){
   if (!navigator.onLine) return;
   fetch('version.txt?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.text() : '').then(v => {
@@ -5625,8 +5622,8 @@ const SPL = {w: 854, h: 1842, btn: [108, 1520, 746, 1650]};
 const spCredit = () => isEn() ? 'Made by Shaaban Hassan' : 'إعداد شعبان حسن';
 function splangRow(){
   const cur = S.lang === 'en' ? 'en' : 'ar';
-  return `<div class="splang"><span dir="rtl">القرآن بالعربية والإنجليزية</span><span class="en2">Quran in Arabic and English</span>
-    <div><button type="button" data-lang="ar" aria-pressed="${cur === 'ar'}">العربية</button><button type="button" data-lang="en" aria-pressed="${cur === 'en'}">English</button></div></div>`;
+  /* two letters in the corner: they say the app has both languages without covering the picture */
+  return `<div class="splang" role="group" aria-label="اللغة · Language"><button type="button" data-lang="ar" aria-pressed="${cur === 'ar'}" aria-label="العربية" title="العربية">ع</button><button type="button" data-lang="en" aria-pressed="${cur === 'en'}" aria-label="English" title="English">En</button></div>`;
 }
 function splash(){
   if (navigator.webdriver) return;   // automated tests
@@ -5645,13 +5642,9 @@ function splash(){
     const cap = el.querySelector('.spcap.on');   /* under the drawn button, moving and growing with the picture */
     const capFs = Math.max(11, 30 * k), capTop = oy + (y2 + 46) * k;
     if (cap) Object.assign(cap.style, {left: ox + (x1 + x2) / 2 * k + 'px', top: capTop + 'px', fontSize: capFs + 'px'});
-    /* the language row follows the picture too, under the credit when there is room, above the button when there is not */
+    /* the two language letters sit in the top corner of the picture, clear of the mushaf and the writing */
     const lang = el.querySelector('.splang');
-    if (lang){ const lh = lang.offsetHeight || 84, under = capTop + capFs * 1.5 + 12;
-      let top = under;
-      if (under + lh > H - 10) top = oy + y1 * k - lh - 20;
-      if (top < 10) top = Math.max(10, H - lh - 10);
-      Object.assign(lang.style, {top: top + 'px', bottom: 'auto'}); } };
+    if (lang) Object.assign(lang.style, {left: Math.max(12, ox + 26 * k) + 'px', top: Math.max(12, oy + 26 * k) + 'px', right: 'auto', bottom: 'auto', transform: 'none'}); };
   img.onerror = plain; hit.addEventListener('click', close); place(); addEventListener('resize', place);
   el.addEventListener('click', e => { const b = e.target.closest('[data-lang]'); if (!b) return;
     e.stopPropagation(); S.lang = b.getAttribute('data-lang'); save(); applyLang();
