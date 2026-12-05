@@ -182,7 +182,7 @@ select{width:100%;padding:11px;border-radius:10px;border:1px solid var(--line);b
 .enpair.on{background:var(--accent-soft)}
 .enline{font-family:var(--f-quran);font-size:22px;line-height:1.9;direction:rtl;text-align:right;color:var(--ink)}
 .enlat{font-size:13.5px;line-height:1.6;color:var(--accent);direction:ltr}
-.enjoin{border-top:1px solid var(--line);padding-top:7px;font-size:13px;opacity:.95}
+.enjoin{border-top:1px solid var(--line);padding-top:8px;font-size:15.5px;line-height:1.7;opacity:1}
 .entx{font-size:14px;line-height:1.6;color:var(--ink);direction:ltr}
 .encred{font-size:10.5px;color:var(--muted);text-align:center;padding:2px 0 0}
 .rdhero .rdtr{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:8px}
@@ -5224,7 +5224,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !IN_CLAUDE
 /* The phone keeps the app open in the background, so a new version would only arrive after a full restart.
    When the app comes back to the screen, check a tiny version file and reload if there is a newer version
    (immediately, even during a session: the newest build always wins). */
-const BUILD = 'r401'; window.APPV = BUILD;
+const BUILD = 'r402'; window.APPV = BUILD;
 function checkUpdate(){
   if (!navigator.onLine) return;
   fetch('version.txt?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.text() : '').then(v => {
