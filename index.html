@@ -5233,7 +5233,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !IN_CLAUDE
 /* The phone keeps the app open in the background, so a new version would only arrive after a full restart.
    When the app comes back to the screen, check a tiny version file and reload if there is a newer version
    (immediately, even during a session: the newest build always wins). */
-const BUILD = 'r405'; window.APPV = BUILD;
+const BUILD = 'r406'; window.APPV = BUILD;
 function checkUpdate(){
   if (!navigator.onLine) return;
   fetch('version.txt?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.text() : '').then(v => {
@@ -5649,7 +5649,7 @@ function splash(){
     const lang = el.querySelector('.splang');
     if (lang){ const lh = lang.offsetHeight || 84, under = capTop + capFs * 1.5 + 12;
       let top = under;
-      if (under + lh > H - 10) top = oy + y1 * k - lh - 16;
+      if (under + lh > H - 10) top = oy + y1 * k - lh - 20;
       if (top < 10) top = Math.max(10, H - lh - 10);
       Object.assign(lang.style, {top: top + 'px', bottom: 'auto'}); } };
   img.onerror = plain; hit.addEventListener('click', close); place(); addEventListener('resize', place);
@@ -5659,6 +5659,8 @@ function splash(){
     el.querySelectorAll('[data-lang]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
     render(); setTimeout(close, 260); });
   document.body.appendChild(el);
+  /* place() again now that the row is on the screen: before this its height is unknown, so the first run used a guess */
+  place(); requestAnimationFrame(place); setTimeout(place, 300);
 }
 splash();
 
