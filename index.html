@@ -317,6 +317,15 @@ html[dir="ltr"] .tile .tline, html[dir="ltr"] .tile b{text-align:left}
 .brg-t{display:flex;align-items:center;gap:8px;color:var(--accent);font-size:.92rem;font-weight:600}.brg-t svg{width:20px;height:20px;flex:none}
 .brg-i{margin-inline-start:auto;display:flex;gap:4px;font-style:normal;opacity:.85}.brg-i svg{width:22px!important;height:22px!important}
 .scene{margin:10px 0;border:1.5px solid var(--line);border-radius:16px;padding:8px;background:var(--surface)}.scwrap{overflow-x:auto;border-radius:12px;cursor:zoom-in}.scwrap.big{cursor:zoom-out}.scene svg{display:block;width:100%;height:auto;border-radius:12px}.scwrap.big svg{width:auto;height:auto;min-width:680px}.schead{display:flex;justify-content:space-between;align-items:center;margin:0 4px 6px}.schead .x{font-size:.8rem}.scene small{display:block;text-align:center;margin-top:4px;font-size:.75rem}.scene [data-a].done rect{fill:#0D6A60}.scene [data-a].done text{fill:#fff}.scene [data-a].cur rect{stroke:#E0A526;stroke-width:3.5}.scshow{margin:8px auto;display:flex}
+/* on a phone the drawing is the point of this screen, so the card gives it the whole width */
+@media (max-width: 739px){
+  .scene{margin-inline:-16px;border-radius:0;border-inline:0;padding:6px 0}
+  .scene svg{border-radius:0}
+  .schead{margin-inline:12px}
+  .scene small{padding-inline:12px}
+  .scwrap{border-radius:0}
+  .scwrap.big svg{min-width:190vw}
+}
 .picdl{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:.9rem}.picdl .lnk{background:none;border:0;color:var(--muted);text-decoration:underline;font:inherit;padding:4px;cursor:pointer}
 .picgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px}.picgrid button{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;padding:9px 6px;display:flex;flex-direction:column;align-items:center;gap:2px;font:inherit;cursor:pointer}.picgrid button.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}.picgrid i{font-style:normal;font-size:.74rem;color:var(--muted)}.picgrid b{font-size:.95rem}.picgrid small{color:var(--muted);font-size:.72rem}
 .picbar{display:flex;gap:8px;align-items:flex-end;margin:8px 0}.picbar label{display:flex;flex-direction:column;gap:3px;font-size:.78rem;color:var(--muted);flex:1;min-width:0}.picbar label.pica{flex:0 0 96px}.picbar select,.picbar input{font:inherit;padding:9px 8px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);width:100%;box-sizing:border-box}.picbar .btn{flex:0 0 auto;margin:0;width:auto;padding-inline:14px}.picbar>*{min-width:0}.picbar select{min-width:0;text-overflow:ellipsis}
@@ -4830,8 +4839,10 @@ window.addEventListener('online', () => { if (getFlag('pic') === 'run' && PDL.st
 function scFor(s, a1, a2){ if (!SC[s]){ scLoad(s); return null; } let best = null, bo = 0; (SC[s] || []).forEach(sc => { const o = Math.min(a2, sc[1]) - Math.max(a1, sc[0]) + 1; if (o > bo){ bo = o; best = sc; } }); return best; }
 /* ---------- المصحف المصور: every ayah with its drawing, surah by surah (its own tile on the home screen) ---------- */
 let PIC = {s: 1, i: 0, big: false};
-function picOpen(s, i){ PIC = {s, i: i || 0, big: false}; S.pic = {s, i: PIC.i}; save(); view = 'pics'; scLoad(s); render(); window.scrollTo(0, 0); }
-function picSet(i){ if (AU && AU.ctx === 'pic') audStop(true); PIC.i = i; PIC.big = false; S.pic = {s: PIC.s, i}; save(); render(); window.scrollTo(0, 0); }
+/* the drawing size the reader chose stays chosen: on a phone they want it big every time */
+function picBigGet(){ try { return S.picbig === 1; } catch (e) { return false; } }
+function picOpen(s, i){ PIC = {s, i: i || 0, big: picBigGet()}; S.pic = {s, i: PIC.i}; save(); view = 'pics'; scLoad(s); render(); window.scrollTo(0, 0); }
+function picSet(i){ if (AU && AU.ctx === 'pic') audStop(true); PIC.i = i; PIC.big = picBigGet(); S.pic = {s: PIC.s, i}; save(); render(); window.scrollTo(0, 0); }
 function picIdx(s, a){ const k = (SC[s] || []).findIndex(x => a >= x[0] && a <= x[1]); return k < 0 ? 0 : k; }
 function vPic(){
   const p = S.pic && Q[S.pic.s - 1] ? S.pic : null;
@@ -4864,6 +4875,13 @@ function picNames(src){
   });
 }
 const AYMARK = /[\uFD3E\uFD3F]/;
+/* enlarged on a phone the drawing is wider than the screen: start the reader in the middle of it, not at its edge */
+function picCentre(){
+  const el = document.querySelector('.scwrap.big'); if (!el) return;
+  const max = el.scrollWidth - el.clientWidth; if (max <= 0) return;
+  el.scrollLeft = max / 2;
+  if (el.scrollLeft === 0) el.scrollLeft = -max / 2;
+}
 function picSlices(){
   const host = document.getElementById('pslices'); if (!host) return;
   const cur = (AU && AU.ctx === 'pic' && !AU.err) ? gidToSA(audG())[1] : 0;
@@ -5385,7 +5403,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !IN_CLAUDE
 /* The phone keeps the app open in the background, so a new version would only arrive after a full restart.
    When the app comes back to the screen, check a tiny version file and reload if there is a newer version
    (immediately, even during a session: the newest build always wins). */
-const BUILD = 'r422'; window.APPV = BUILD;
+const BUILD = 'r423'; window.APPV = BUILD;
 function checkUpdate(){
   if (!navigator.onLine) return;
   fetch('version.txt?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.text() : '').then(v => {
@@ -5685,7 +5703,7 @@ app.addEventListener('click', e => {
   if (a === 'picSur'){ if (AU && AU.ctx === 'pic') audStop(true); picOpen(+v, S.pic && S.pic.s === +v && view === 'pic' ? S.pic.i : 0); return; }
   if (a === 'picCont'){ if (S.pic) picOpen(S.pic.s, S.pic.i); return; }
   if (a === 'picNav'){ picSet(PIC.i + (+v)); return; }
-  if (a === 'picBig'){ PIC.big = !PIC.big; const y = window.scrollY; render(); window.scrollTo(0, y); return; }
+  if (a === 'picBig'){ PIC.big = !PIC.big; S.picbig = PIC.big ? 1 : 0; save(); const y = window.scrollY; render(); window.scrollTo(0, y); return; }
   if (a === 'picGo'){ const el = document.getElementById('picA'), n = el ? Math.floor(+el.value) : 0; if (n >= 1 && SC[PIC.s]) picSet(picIdx(PIC.s, Math.min(n, nAy(PIC.s)))); return; }
   if (a === 'picAud'){ const gs = String(v).split(',').map(Number); if (AU && AU.ctx === 'pic' && gs.includes(audG())) audToggle(); else audPlay(gs, 'pic'); return; }
   if (a === 'picHifz'){ const L = SC[PIC.s]; if (!L) return; const x = L[Math.max(0, Math.min(PIC.i, L.length - 1))]; if (AU) audStop(true); startFree({kind:'ayat', s:PIC.s, fa:x[0], ta:x[1]}); return; }
@@ -5832,7 +5850,7 @@ splash();
     b.classList.toggle('on', on);
   }
   addEventListener('scroll', upd, {passive: true}); addEventListener('resize', upd);
-  const r0 = render; render = function(){ const x = r0.apply(this, arguments); mlFit(); if (view === 'pics') try { picSlices(); } catch (e) {} if (view === 'session' && sess && sess.listening) followWord(); upd(); return x; };
+  const r0 = render; render = function(){ const x = r0.apply(this, arguments); mlFit(); if (view === 'pics') try { picSlices(); } catch (e) {} if (view === 'pics') try { picCentre(); } catch (e) {} if (view === 'session' && sess && sess.listening) followWord(); upd(); return x; };
 })();
 </script>
 </body>
