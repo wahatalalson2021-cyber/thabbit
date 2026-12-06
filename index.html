@@ -300,7 +300,9 @@ html[dir="ltr"] .tile .tline, html[dir="ltr"] .tile b{text-align:left}
 .aubar .aurow{display:flex;align-items:center;gap:8px}
 /* moving by surah or by juz: a quiet second row, so the main controls above it stay uncrowded */
 .aujump{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-.aujump button{height:30px;font-size:.78rem;background:rgb(255 255 255 / .13);border-radius:9px}
+.aubar .aujump button{height:30px;font-size:.78rem;background:rgb(255 255 255 / .13);border-radius:9px;display:flex;align-items:center;justify-content:center;gap:4px;padding:0 6px}
+.aubar .aujump svg{width:14px;height:14px;flex:0 0 auto;opacity:.95}
+.aubar .aujump .f svg{transform:scaleX(-1)}
 .aubar button{border:0;background:rgb(255 255 255 / .16);color:#fff;border-radius:10px;height:38px;min-width:38px;padding:0 10px;font:inherit;font-size:.85rem;cursor:pointer;display:grid;place-items:center}
 .aubar button[aria-pressed="true"]{background:#fff;color:var(--accent)}
 .aubar .aup{width:44px;height:44px;border-radius:50%;background:#fff;color:var(--accent);padding:0}
@@ -3772,8 +3774,9 @@ const RECITERS = [['ar.husary', 64, 'محمود خليل الحصري'], ['ar.mi
   ['ar.abdurrahmaansudais', 64, 'عبد الرحمن السديس'], ['ar.saoodshuraym', 64, 'سعود الشريم'], ['ar.muhammadayyoub', 128, 'محمد أيوب']];
 const reciter = () => RECITERS.find(r => r[0] === S.reciter) || RECITERS[0];
 const audUrl = g => { const r = reciter(); return `https://cdn.islamic.network/quran/audio/${r[1]}/${r[0]}/${g}.mp3`; };
-const AREPS = [1, 3, 5, 10];
-const aRep = () => AREPS.includes(S.arep) ? S.arep : 1;
+/* repeat: one reading by default, and every press of the button adds one more, up to ten, then back to one */
+const AREP_MAX = 10;
+const aRep = () => { const n = +S.arep; return n >= 1 && n <= AREP_MAX ? Math.round(n) : 1; };
 let AU = null, audEl = null;
 function audInit(){
   if (audEl) return;
@@ -3864,6 +3867,7 @@ const audCls = (g, ctx) => AU && AU.ctx === ctx && g === audG() ? ' pl' : '';
 function audReaderList(g){ const s = gidToSA(g)[0], end = S.acont === false ? g : GBASE[s]; const out = []; for (let x = g; x <= end; x++) out.push(x); return out; }
 const PLAY_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>';
 const PAUSE_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
+const JCHV_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4l8 8-8 8"/></svg>';
 const AYSKIP_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 5a1 1 0 0 0-1 1v4.6L7.6 5.2A1 1 0 0 0 6 6v12a1 1 0 0 0 1.6.8l8.9-5.4V18a1 1 0 0 0 2 0V6a1 1 0 0 0-1-1z"/></svg>';
 const REP1_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><path d="M15.2 4.6A8 8 0 1 0 20 12"/><path d="M13.3 1.9 21 5.3 14.6 10.2z" fill="currentColor" stroke="none"></path></svg>';
 const REPEAT_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2M21 12a9 9 0 0 1-15.5 6.2"/><path d="M18 3v4h-4M6 21v-4h4"/></svg>';
@@ -3911,10 +3915,10 @@ function audBar(){
   const nav = vo ? '' : `<button class="aus" data-act="audBack" aria-label="الآية السابقة" ${g <= 1 ? 'disabled' : ''}>${AYSKIP_SVG}</button>`;
   const nav2 = vo ? '' : `<button class="aus flip" data-act="audFwd" aria-label="الآية التالية" ${g >= 6236 ? 'disabled' : ''}>${AYSKIP_SVG}</button>`;
   const jrow = vo ? '' : `<div class="aujump">
-      <button data-act="audJuz" data-v="-1">جزء&nbsp;&rsaquo;</button>
-      <button data-act="audSura" data-v="-1">سورة&nbsp;&rsaquo;</button>
-      <button data-act="audSura" data-v="1">&lsaquo;&nbsp;سورة</button>
-      <button data-act="audJuz" data-v="1">&lsaquo;&nbsp;جزء</button>
+      <button data-act="audJuz" data-v="-1" aria-label="الجزء السابق">${JCHV_SVG}<span>جزء</span></button>
+      <button data-act="audSura" data-v="-1" aria-label="السورة السابقة">${JCHV_SVG}<span>سورة</span></button>
+      <button class="f" data-act="audSura" data-v="1" aria-label="السورة التالية"><span>سورة</span>${JCHV_SVG}</button>
+      <button class="f" data-act="audJuz" data-v="1" aria-label="الجزء التالي"><span>جزء</span>${JCHV_SVG}</button>
     </div>`;
   return `<div class="aubar" role="region" aria-label="الاستماع"><div class="aurow">${nav}<button class="aup" data-act="audTog" aria-label="${AU.paused || AU.err ? 'تشغيل' : 'إيقاف مؤقت'}">${AU.paused || AU.err ? PLAY_SVG : PAUSE_SVG}</button>${nav2}
     <div class="aui"><b>سورة ${Q[s - 1][0]} · آية ${AR(a)}</b>${vo ? `<small>${esc(st)}</small>` : `<button data-act="rdSheet" data-v="rec">${esc(st)}</button>`}</div>
@@ -5608,7 +5612,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !IN_CLAUDE
 /* The phone keeps the app open in the background, so a new version would only arrive after a full restart.
    When the app comes back to the screen, check a tiny version file and reload if there is a newer version
    (immediately, even during a session: the newest build always wins). */
-const BUILD = 'r433'; window.APPV = BUILD;
+const BUILD = 'r434'; window.APPV = BUILD;
 function checkUpdate(){
   if (!navigator.onLine) return;
   fetch('version.txt?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.text() : '').then(v => {
@@ -5891,7 +5895,7 @@ app.addEventListener('click', e => {
     RD.sel = null; RD.selW = null; RD.sheet = ''; audPlay(list, 'reader'); return;
   }
   if (a === 'audStop'){ audStop(); return; }
-  if (a === 'audRep'){ S.arep = AREPS[(AREPS.indexOf(aRep()) + 1) % AREPS.length]; save(); if (AU) AU.done = Math.min(AU.done, aRep() - 1); render(); return; }
+  if (a === 'audRep'){ S.arep = aRep() >= AREP_MAX ? 1 : aRep() + 1; save(); if (AU) AU.done = Math.min(AU.done, aRep() - 1); render(); return; }
   if (a === 'audCont'){ S.acont = S.acont === false; save(); if (AU && AU.ctx === 'reader'){ const g = audG(); AU.list = audReaderList(g); AU.i = 0; } render(); return; }
   if (a === 'audSess'){ const gs = String(v).split(',').map(Number); if (AU && AU.ctx === 'sess' && gs.includes(audG())) audToggle(); else audPlay(gs, 'sess'); return; }
   if (a === 'recSet'){ S.reciter = v; save(); RD.sheet = ''; if (AU){ const l = AU.list.slice(AU.i), c = AU.ctx; audPlay(l, c); } else render(); return; }
