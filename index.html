@@ -252,8 +252,8 @@ html[dir="ltr"] .tile .tline, html[dir="ltr"] .tile b{text-align:left}
 .reader.fs .rhead,.reader.fs .rtool,.reader.fs .kline{display:none}
 /* the reciter's controls stay on screen in full screen too, faded at the foot of the page and clear of the text:
    while they show, the page is sized to the space above them so nothing of the writing is hidden */
-.reader.fs.hasau{padding-bottom:84px}
-.reader.fs.hasau .mframe{height:calc(100dvh - 84px)}
+.reader.fs.hasau{padding-bottom:var(--aubh,110px)}
+.reader.fs.hasau .mframe{height:calc(100dvh - var(--aubh,110px))}
 .reader.fs .aubar{bottom:12px;max-width:min(560px,calc(100vw - 24px));opacity:.72;transition:opacity .2s}
 .reader.fs .aubar:hover,.reader.fs .aubar:focus-within{opacity:1}
 .reader.fs .mframe{margin:0;padding:3px;border-radius:0;height:100dvh;width:100%;box-sizing:border-box;display:flex;justify-content:center;flex:none}
@@ -296,7 +296,11 @@ html[dir="ltr"] .tile .tline, html[dir="ltr"] .tile b{text-align:left}
 .wsetc h3{display:flex;align-items:center;gap:8px;color:var(--accent)}
 .wsetc svg{width:22px;height:22px;flex:none}
 .wsetc .btn{display:flex;align-items:center;justify-content:center;gap:8px}
-.aubar{position:fixed;left:8px;right:8px;bottom:calc(64px + env(safe-area-inset-bottom));max-width:544px;margin:0 auto;z-index:8;display:flex;align-items:center;gap:8px;background:var(--accent);color:#fff;border-radius:14px;padding:8px 10px;box-shadow:0 6px 20px rgb(0 0 0 / .25)}
+.aubar{position:fixed;left:8px;right:8px;bottom:calc(64px + env(safe-area-inset-bottom));max-width:544px;margin:0 auto;z-index:8;display:flex;flex-direction:column;gap:7px;background:var(--accent);color:#fff;border-radius:14px;padding:8px 10px;box-shadow:0 6px 20px rgb(0 0 0 / .25)}
+.aubar .aurow{display:flex;align-items:center;gap:8px}
+/* moving by surah or by juz: a quiet second row, so the main controls above it stay uncrowded */
+.aujump{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.aujump button{height:30px;font-size:.78rem;background:rgb(255 255 255 / .13);border-radius:9px}
 .aubar button{border:0;background:rgb(255 255 255 / .16);color:#fff;border-radius:10px;height:38px;min-width:38px;padding:0 10px;font:inherit;font-size:.85rem;cursor:pointer;display:grid;place-items:center}
 .aubar button[aria-pressed="true"]{background:#fff;color:var(--accent)}
 .aubar .aup{width:44px;height:44px;border-radius:50%;background:#fff;color:var(--accent);padding:0}
@@ -3800,7 +3804,10 @@ function fullOk(list, ctx){
 function audPlay(list, ctx){
   audInit(); if (audEl.getAttribute('src')) audEl.pause();
   AU = {list, i: 0, done: 0, ctx, load: true, paused: false, err: false, full: fullOk(list, ctx)};
-  if (AU.full){ const F = AU.full; fullTs(F.rk, F.s).catch(() => {}); audEl.src = F.url; if (F.seek) AU.seekTo = F.seek; audEl.play().catch(() => { if (AU){ AU.paused = true; AU.load = false; render(); } }); render(); return; }
+  if (AU.full){ const F = AU.full; fullTs(F.rk, F.s).catch(() => {}); audEl.src = F.url; if (F.seek) AU.seekTo = F.seek; audEl.play().catch(() => { if (AU){ AU.paused = true; AU.load = false; render(); } });
+    /* jumping to another surah or juz: show its page at once, not only when the recording reaches it */
+    if (AU.ctx === 'reader' && view === 'reader' && RD){ const p = gPage(list[0]); if (p !== RD.page){ goPage(p); return; } }
+    render(); return; }
   audLoad();
 }
 function audFullTick(){
@@ -3869,6 +3876,25 @@ function audSkip(d){
   if (AU.full){ const ts = FULLTS[AU.full.rk + ':' + AU.full.s]; if (ts){ const k = gidToSA(g)[1] - 1; try { audEl.currentTime = ts[k][0]; } catch (e) {} } audEl.play().catch(() => {}); render(); return; }
   audLoad();
 }
+/* Jumping by surah or by juz while listening. Going back lands on the start of the one you are inside, the way a
+   music player's previous button does, and only a second press moves to the one before it. */
+function audJump(kind, d){
+  if (!AU) return;
+  const g = audG(), sa = gidToSA(g), su = sa[0], ay = sa[1];
+  let t = 0;
+  if (kind === 's'){
+    if (d < 0) t = ay > 1 ? GBASE[su - 1] + 1 : (su > 1 ? GBASE[su - 2] + 1 : 0);
+    else t = su < 114 ? GBASE[su] + 1 : 0;
+  } else {
+    const j = gJuz(g);
+    if (d < 0) t = g > JSTART[j] ? JSTART[j] : (j > 1 ? JSTART[j - 1] : 0);
+    else t = j < 30 ? JSTART[j + 1] : 0;
+  }
+  if (!t) return;
+  if (AU.ctx === 'reader'){ audPlay(audReaderList(t), 'reader'); return; }
+  const i = AU.list.indexOf(t); if (i < 0) return;
+  AU.done = 0; AU.i = i; AU.paused = false; AU.err = false; audLoad();
+}
 function audBar(){
   if (!AU || (AU.ctx !== 'reader' && AU.ctx !== 'voice' && AU.ctx !== 'en')) return '';
   const vo = AU.ctx === 'voice';
@@ -3878,9 +3904,15 @@ function audBar(){
   const g = audG();
   const nav = vo ? '' : `<button class="aus" data-act="audBack" aria-label="الآية السابقة" ${g <= 1 ? 'disabled' : ''}>${AYSKIP_SVG}</button>`;
   const nav2 = vo ? '' : `<button class="aus flip" data-act="audFwd" aria-label="الآية التالية" ${g >= 6236 ? 'disabled' : ''}>${AYSKIP_SVG}</button>`;
-  return `<div class="aubar" role="region" aria-label="الاستماع">${nav}<button class="aup" data-act="audTog" aria-label="${AU.paused || AU.err ? 'تشغيل' : 'إيقاف مؤقت'}">${AU.paused || AU.err ? PLAY_SVG : PAUSE_SVG}</button>${nav2}
+  const jrow = vo ? '' : `<div class="aujump">
+      <button data-act="audJuz" data-v="-1">جزء&nbsp;&rsaquo;</button>
+      <button data-act="audSura" data-v="-1">سورة&nbsp;&rsaquo;</button>
+      <button data-act="audSura" data-v="1">&lsaquo;&nbsp;سورة</button>
+      <button data-act="audJuz" data-v="1">&lsaquo;&nbsp;جزء</button>
+    </div>`;
+  return `<div class="aubar" role="region" aria-label="الاستماع"><div class="aurow">${nav}<button class="aup" data-act="audTog" aria-label="${AU.paused || AU.err ? 'تشغيل' : 'إيقاف مؤقت'}">${AU.paused || AU.err ? PLAY_SVG : PAUSE_SVG}</button>${nav2}
     <div class="aui"><b>سورة ${Q[s - 1][0]} · آية ${AR(a)}</b>${vo ? `<small>${esc(st)}</small>` : `<button data-act="rdSheet" data-v="rec">${esc(st)}</button>`}</div>
-    ${vo ? '' : `<button class="aur" data-act="audRep" aria-pressed="${r > 1}" aria-label="تكرار الآية">${REP1_SVG}${r > 1 ? `<i>${AR(AU.done + 1)}/${AR(r)}</i>` : ''}</button>`}<button data-act="audStop" aria-label="إيقاف القراءة">✕</button></div>`;
+    ${vo ? '' : `<button class="aur" data-act="audRep" aria-pressed="${r > 1}" aria-label="تكرار الآية">${REP1_SVG}${r > 1 ? `<i>${AR(AU.done + 1)}/${AR(r)}</i>` : ''}</button>`}<button data-act="audStop" aria-label="إيقاف القراءة">✕</button></div>${jrow}</div>`;
 }
 function recSelect(){ return `<select id="recSel" class="recsel" aria-label="القارئ">${RECITERS.map(r => `<option value="${r[0]}" ${reciter()[0] === r[0] ? 'selected' : ''}>${r[2]}</option>`).join('')}</select>`; }
 /* Prayer times calculated on the device (praytimes.org method), no internet needed. */
@@ -4140,6 +4172,11 @@ function layoutPage(){
   if (box.classList.contains('tj') && sums.length) maxEm = Math.max(...sums) / 20 + (box.classList.contains('opening') ? 0.6 : 0.2);
   else if (box.classList.contains('opening') && sums.length) maxEm = Math.max(...sums) / 20 + 0.6;
   let fs = Math.min(W / (maxEm * 1.02), isLand() ? 72 : 46);
+  if (RFS){
+    /* the page is sized to the space left above the listening controls, whatever height they happen to be */
+    const rd = box.closest('.reader'), bar = document.querySelector('.aubar');
+    if (rd) rd.style.setProperty('--aubh', (bar ? Math.round(bar.offsetHeight) + 26 : 0) + 'px');
+  }
   if (RFS && paper0){
     /* Full screen shows the whole page at once, the way it sits in the printed mushaf, so the size is whichever
        of the width and the height runs out first. Height grows in step with the text size, so one measurement
@@ -5543,7 +5580,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !IN_CLAUDE
 /* The phone keeps the app open in the background, so a new version would only arrive after a full restart.
    When the app comes back to the screen, check a tiny version file and reload if there is a newer version
    (immediately, even during a session: the newest build always wins). */
-const BUILD = 'r430'; window.APPV = BUILD;
+const BUILD = 'r431'; window.APPV = BUILD;
 function checkUpdate(){
   if (!navigator.onLine) return;
   fetch('version.txt?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.text() : '').then(v => {
@@ -5812,6 +5849,8 @@ app.addEventListener('click', e => {
   if (a === 'audTog'){ audToggle(); return; }
   if (a === 'audBack'){ audSkip(-1); return; }
   if (a === 'audFwd'){ audSkip(1); return; }
+  if (a === 'audSura'){ audJump('s', +v); return; }
+  if (a === 'audJuz'){ audJump('j', +v); return; }
   /* Listen to the surah from the reader: from its first ayah if it was chosen from the index, otherwise from the top of this page, to the end of the surah. */
   if (a === 'voiceSurah'){ voiceSurah(); return; }
   if (a === 'vsPick'){ audInit(); try { audEl.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA='; audEl.play().catch(() => {}); } catch (e) {} vsPlay(+v); return; }
