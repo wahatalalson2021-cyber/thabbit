@@ -2302,21 +2302,40 @@ function followWord(){
   if (r.top < 70 || r.bottom > bottom) window.scrollTo({top: Math.max(0, scrollY + r.top - Math.max(90, (bottom - 70) * 0.3)), behavior: 'smooth'});
 }
 /* While a reciter is playing, the verse being read is shaded. Once the reading passes below the fold the shading
-   is out of sight, so the page lifts itself to keep the current verse on the screen. */
+   is out of sight, so the page lifts itself to keep the verse on the screen. */
+function scroller(el){
+  for (let e = el && el.parentElement; e && e !== document.body; e = e.parentElement){
+    const o = getComputedStyle(e).overflowY;
+    if ((o === 'auto' || o === 'scroll') && e.scrollHeight > e.clientHeight + 4) return e;
+  }
+  return null;
+}
 function audFollow(){
   if (!(AU && AU.ctx === 'reader' && !AU.paused && !AU.err)) return;
-  const el = document.querySelector('#mlines .mw.pl'); if (!el) return;
-  const r = el.getBoundingClientRect();
-  const head = document.querySelector('.rhead');
-  const top = head ? head.getBoundingClientRect().bottom + 12 : 70;
-  let bottom = innerHeight - 16;
-  document.querySelectorAll('.rtool, .aubar, .rsheet').forEach(e => {
-    const b = e.getBoundingClientRect();
-    if (b.height && b.top < innerHeight) bottom = Math.min(bottom, b.top - 12);
-  });
+  const ws = document.querySelectorAll('#mlines .mw.pl'); if (!ws.length) return;
+  const first = ws[0], last = ws[ws.length - 1];
+  const box = scroller(first);
+  const fr = first.getBoundingClientRect(), lr = last.getBoundingClientRect();
+  let top = 8, bottom = innerHeight - 8;
+  if (box){ const b = box.getBoundingClientRect(); top = b.top + 8; bottom = b.bottom - 8; }
+  else {
+    const head = document.querySelector('.rhead');
+    if (head){ const h = head.getBoundingClientRect(); if (h.height) top = h.bottom + 12; }
+    document.querySelectorAll('.rtool, .aubar').forEach(e => {
+      const b = e.getBoundingClientRect();
+      if (b.height && b.top < innerHeight) bottom = Math.min(bottom, b.top - 12);
+    });
+    /* an open sheet can leave almost no room: better to scroll behind it than not to scroll at all */
+    const sh = document.querySelector('.rsheet');
+    if (sh){ const b = sh.getBoundingClientRect(); if (b.height && b.top - 12 - top > 150) bottom = Math.min(bottom, b.top - 12); }
+  }
   if (bottom - top < 60) return;
-  if (r.top >= top && r.bottom <= bottom) return;
-  window.scrollTo({top: Math.max(0, scrollY + r.top - (top + (bottom - top) * 0.25)), behavior: 'smooth'});
+  if (fr.top >= top && lr.bottom <= bottom) return;
+  const want = top + (bottom - top) * 0.22;
+  const by = fr.top - want;
+  if (Math.abs(by) < 6) return;
+  if (box) box.scrollTo({top: Math.max(0, box.scrollTop + by), behavior: 'smooth'});
+  else window.scrollTo({top: Math.max(0, scrollY + by), behavior: 'smooth'});
 }
 function focusSura(){
   if (!RD.focus) return;
@@ -5481,7 +5500,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !IN_CLAUDE
 /* The phone keeps the app open in the background, so a new version would only arrive after a full restart.
    When the app comes back to the screen, check a tiny version file and reload if there is a newer version
    (immediately, even during a session: the newest build always wins). */
-const BUILD = 'r426'; window.APPV = BUILD;
+const BUILD = 'r427'; window.APPV = BUILD;
 function checkUpdate(){
   if (!navigator.onLine) return;
   fetch('version.txt?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.text() : '').then(v => {
