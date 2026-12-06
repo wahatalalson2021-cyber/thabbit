@@ -834,7 +834,7 @@ main > .top .x{background:#fff;color:#0b5a51;border:0;border-radius:999px;paddin
 .pgmap button[data-st="part"]{background:linear-gradient(to left,var(--pg-part) var(--p),var(--surface) var(--p));border-color:var(--pg-part)}
 .pgmap button[data-st="full"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}.pgmap button[data-st="weak"]{background:var(--bad);border-color:var(--bad);color:#fff}
 .achv{display:flex;flex-wrap:wrap;gap:6px}.achv span{display:flex;flex-direction:column;align-items:center;border:1px solid var(--line);border-radius:10px;padding:5px 10px;background:var(--surface)}.achv small{color:var(--muted);font-size:.72rem}
-.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:10px 0 0}.cal i{aspect-ratio:1;border-radius:5px;background:var(--line);opacity:.6}.cal i.on{background:var(--accent);opacity:1}.cal i.today{outline:2px solid var(--warn);outline-offset:1px}.rdhero .iqra{display:flex;align-items:center;justify-content:center;gap:14px;margin:4px 0 12px}.rdhero .omush{width:150px;height:auto;flex:0 0 auto}.rdhero .iqw{font-family:var(--f-quran);font-size:3.4rem;line-height:1.3;color:#f3d27a;text-shadow:0 2px 6px rgba(0,0,0,.25)}.rdhero .btn{width:100%;margin-bottom:8px}/* the main button sat green on green and read as a label: on this card it is white, so it looks like the button it is */
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:10px 0 0}.cal i{aspect-ratio:1;border-radius:5px;background:var(--line);opacity:.6}.cal i.on{background:var(--accent);opacity:1}.cal i.today{outline:2px solid var(--warn);outline-offset:1px}.rdhero .iqra{display:flex;align-items:center;justify-content:center;gap:14px;margin:4px 0 12px}.rdhero .omush{width:150px;height:auto;flex:0 0 auto}.rdhero .lshero{width:150px;height:auto;flex:0 0 auto}.rdhero .iqra>svg{max-width:150px;height:auto;flex:0 0 auto}.rdhero .iqw{font-family:var(--f-quran);font-size:3.4rem;line-height:1.3;color:#f3d27a;text-shadow:0 2px 6px rgba(0,0,0,.25)}.rdhero .btn{width:100%;margin-bottom:8px}/* the main button sat green on green and read as a label: on this card it is white, so it looks like the button it is */
 .rdhero .btn:not(.soft):not(.ghost){background:#fff;color:var(--accent);border:0;font-weight:700}.rdstart select{padding:10px 8px}.rdstart{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:stretch}.splash .spcap.on{position:absolute;transform:translateX(-50%);white-space:nowrap;color:#f3d27a;opacity:.92;font-weight:600;letter-spacing:.2px;text-shadow:0 1px 5px rgba(0,0,0,.5);pointer-events:none}
 .splash .splang{position:absolute;top:14px;left:14px;margin-top:env(safe-area-inset-top,0px);z-index:4;display:flex;flex-direction:row;gap:7px;padding:0;background:none;border:0;max-width:none}
 .splash .splang button{width:40px;height:40px;padding:0;border-radius:999px;border:1.5px solid rgba(243,210,122,.7);background:rgba(6,34,30,.55);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);color:#f3d27a;font:700 15px var(--f-ui);line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer}
@@ -3868,6 +3868,7 @@ const AYSKIP_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="tr
 const REP1_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><path d="M15.2 4.6A8 8 0 1 0 20 12"/><path d="M13.3 1.9 21 5.3 14.6 10.2z" fill="currentColor" stroke="none"></path></svg>';
 const REPEAT_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2M21 12a9 9 0 0 1-15.5 6.2"/><path d="M18 3v4h-4M6 21v-4h4"/></svg>';
 const GLOBE_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 2.5 15.4 0 18M12 3c-2.5 2.6-2.5 15.4 0 18"/></svg>';
+const LISTEN_HERO_SVG = '<svg class="lshero" viewBox="0 0 132 92" fill="none" aria-hidden="true"><g stroke="#ffffff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M38 60V46a28 28 0 0 1 56 0v14"/><path d="M94 62a8 8 0 0 1-8 8h-4V52h12z"/><path d="M38 62a8 8 0 0 0 8 8h4V52H38z"/></g><g stroke="#f3d27a" stroke-width="3" stroke-linecap="round" fill="none"><path d="M22 36a20 20 0 0 1 5-13"/><path d="M11 40a30 30 0 0 1 7.5-19.5" opacity=".6"/><path d="M110 36a20 20 0 0 0-5-13"/><path d="M121 40a30 30 0 0 0-7.5-19.5" opacity=".6"/></g></svg>';
 const HEAD_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1v-6h3zM3 19a2 2 0 0 0 2 2h1v-6H3z"/></svg>';
 /* Moving one ayah back or on while the reciter is playing: the list is rebuilt from the new ayah, so the
    reading carries on from there instead of stopping. */
@@ -5400,7 +5401,7 @@ function vListen(){
   const lp = S.lpos && S.lpos >= 1 && S.lpos <= 6236 ? S.lpos : 0;
   const sa = lp ? gidToSA(lp) : null;
   let h = back('home') + `<h1>استماع</h1>`;
-  h += `<div class="card hero rdhero"><div class="iqra">${HEAD_SVG}<span class="iqw">اسْتَمِعْ</span></div>
+  h += `<div class="card hero rdhero"><div class="iqra">${LISTEN_HERO_SVG}<span class="iqw">اسْتَمِعْ</span></div>
     ${lp ? `<button class="btn" data-act="lsGo" data-v="${lp}">أكمل الاستماع: سورة ${Q[sa[0] - 1][0]} · آية ${AR(sa[1])}</button>` : ''}
     <button class="btn soft" data-act="lsGo" data-v="1">ابدأ بسورة الفاتحة</button>
     <div class="rdstart"><select id="lsSuraSel" aria-label="اختر سورة"><option value="">أو اختر سورة</option>${Q.map((q, i) => `<option value="${i + 1}">${AR(i + 1)}. ${q[0]}</option>`).join('')}</select><select id="lsJuzSel" aria-label="اختر جزءًا"><option value="">أو اختر جزءًا</option>${Array.from({length:30}, (_, i) => `<option value="${i + 1}">الجزء ${AR(i + 1)}</option>`).join('')}</select></div>
@@ -5607,7 +5608,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !IN_CLAUDE
 /* The phone keeps the app open in the background, so a new version would only arrive after a full restart.
    When the app comes back to the screen, check a tiny version file and reload if there is a newer version
    (immediately, even during a session: the newest build always wins). */
-const BUILD = 'r432'; window.APPV = BUILD;
+const BUILD = 'r433'; window.APPV = BUILD;
 function checkUpdate(){
   if (!navigator.onLine) return;
   fetch('version.txt?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.text() : '').then(v => {
