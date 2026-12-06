@@ -2329,11 +2329,14 @@ function audFollow(){
     const sh = document.querySelector('.rsheet');
     if (sh){ const b = sh.getBoundingClientRect(); if (b.height && b.top - 12 - top > 150) bottom = Math.min(bottom, b.top - 12); }
   }
-  if (bottom - top < 60) return;
-  if (fr.top >= top && lr.bottom <= bottom) return;
-  const want = top + (bottom - top) * 0.22;
+  const band = bottom - top;
+  if (band < 60) return;
+  /* the verse being recited sits in the middle of the free space, clear of the listening bar and the toolbar.
+     A verse longer than the screen cannot be centred, so it starts near the top and runs down from there. */
+  const vh = Math.max(lr.bottom - fr.top, lr.height);
+  const want = vh >= band * 0.9 ? top + band * 0.06 : top + (band - vh) / 2;
   const by = fr.top - want;
-  if (Math.abs(by) < 6) return;
+  if (Math.abs(by) < 10) return;
   if (box) box.scrollTo({top: Math.max(0, box.scrollTop + by), behavior: 'smooth'});
   else window.scrollTo({top: Math.max(0, scrollY + by), behavior: 'smooth'});
 }
@@ -5500,7 +5503,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !IN_CLAUDE
 /* The phone keeps the app open in the background, so a new version would only arrive after a full restart.
    When the app comes back to the screen, check a tiny version file and reload if there is a newer version
    (immediately, even during a session: the newest build always wins). */
-const BUILD = 'r427'; window.APPV = BUILD;
+const BUILD = 'r428'; window.APPV = BUILD;
 function checkUpdate(){
   if (!navigator.onLine) return;
   fetch('version.txt?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.text() : '').then(v => {
