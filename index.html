@@ -300,6 +300,21 @@ html[dir="ltr"] .tile .tline, html[dir="ltr"] .tile b{text-align:left}
 .aubar button{border:0;background:rgb(255 255 255 / .16);color:#fff;border-radius:10px;height:38px;min-width:38px;padding:0 10px;font:inherit;font-size:.85rem;cursor:pointer;display:grid;place-items:center}
 .aubar button[aria-pressed="true"]{background:#fff;color:var(--accent)}
 .aubar .aup{width:44px;height:44px;border-radius:50%;background:#fff;color:var(--accent);padding:0}
+.aubar .aus{width:38px;padding:0}
+.aubar .aus svg{width:21px;height:21px}
+.aubar .aus.flip svg{transform:scaleX(-1)}
+.aubar .aur{position:relative;padding:0 9px;gap:4px;display:flex;align-items:center}
+.aubar .aur svg{width:20px;height:20px}
+.aubar .aur i{font-style:normal;font-size:.78rem;font-weight:700;direction:ltr}
+.aubar .aui small,.aubar .aui button{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;max-width:100%}
+@media (max-width: 480px){
+  .aubar{gap:5px;padding:7px 8px}
+  .aubar button{min-width:34px;height:34px;padding:0 7px;font-size:.8rem}
+  .aubar .aup{width:40px;height:40px}
+  .aubar .aus{width:32px}
+  .aubar .aus svg{width:19px;height:19px}
+  .aubar .aui b{font-size:.85rem}
+}
 .aubar svg{width:22px;height:22px}
 .aubar .aui{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.35}
 .aubar .aui b{font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -3837,17 +3852,35 @@ const audCls = (g, ctx) => AU && AU.ctx === ctx && g === audG() ? ' pl' : '';
 function audReaderList(g){ const s = gidToSA(g)[0], end = S.acont === false ? g : GBASE[s]; const out = []; for (let x = g; x <= end; x++) out.push(x); return out; }
 const PLAY_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>';
 const PAUSE_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
+const AYSKIP_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 5a1 1 0 0 0-1 1v4.6L7.6 5.2A1 1 0 0 0 6 6v12a1 1 0 0 0 1.6.8l8.9-5.4V18a1 1 0 0 0 2 0V6a1 1 0 0 0-1-1z"/></svg>';
+const REP1_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><path d="M15.2 4.6A8 8 0 1 0 20 12"/><path d="M13.3 1.9 21 5.3 14.6 10.2z" fill="currentColor" stroke="none"></path></svg>';
 const REPEAT_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2M21 12a9 9 0 0 1-15.5 6.2"/><path d="M18 3v4h-4M6 21v-4h4"/></svg>';
 const GLOBE_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 2.5 15.4 0 18M12 3c-2.5 2.6-2.5 15.4 0 18"/></svg>';
 const HEAD_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1v-6h3zM3 19a2 2 0 0 0 2 2h1v-6H3z"/></svg>';
+/* Moving one ayah back or on while the reciter is playing: the list is rebuilt from the new ayah, so the
+   reading carries on from there instead of stopping. */
+function audSkip(d){
+  if (!AU) return;
+  const g = audG() + d;
+  if (g < 1 || g > 6236) return;
+  if (AU.ctx === 'reader'){ audPlay(audReaderList(g), 'reader'); return; }
+  const i = AU.list.indexOf(g); if (i < 0) return;
+  AU.done = 0; AU.i = i; AU.paused = false; AU.err = false;
+  if (AU.full){ const ts = FULLTS[AU.full.rk + ':' + AU.full.s]; if (ts){ const k = gidToSA(g)[1] - 1; try { audEl.currentTime = ts[k][0]; } catch (e) {} } audEl.play().catch(() => {}); render(); return; }
+  audLoad();
+}
 function audBar(){
   if (!AU || (AU.ctx !== 'reader' && AU.ctx !== 'voice' && AU.ctx !== 'en')) return '';
   const vo = AU.ctx === 'voice';
   const [s, a] = gidToSA(audG()), r = aRep();
-  const st = AU.err ? 'تعذّر التشغيل. تأكد من الإنترنت، واضغط ▶' : AU.load ? 'جاري التحميل...' : (r > 1 ? `التكرار ${AR(AU.done + 1)} من ${AR(r)} · ` : '') + reciter()[2];
-  return `<div class="aubar" role="region" aria-label="الاستماع"><button class="aup" data-act="audTog" aria-label="${AU.paused || AU.err ? 'تشغيل' : 'إيقاف مؤقت'}">${AU.paused || AU.err ? PLAY_SVG : PAUSE_SVG}</button>
-    <div class="aui"><b>سورة ${Q[s - 1][0]} · الآية ${AR(a)}</b>${vo ? `<small>${esc(st)}</small>` : `<button data-act="rdSheet" data-v="rec">${esc(st)}</button>`}</div>
-    ${vo ? '' : `<button data-act="audRep" aria-label="عدد التكرار">×${AR(r)}</button><button data-act="audCont" aria-pressed="${S.acont !== false}">متتابع</button>`}<button data-act="audStop" aria-label="إيقاف القراءة">✕</button></div>`;
+  /* the repeat count rides on its own button now, so this line keeps the reciter's name readable */
+  const st = AU.err ? 'تعذّر التشغيل. تأكد من الإنترنت، واضغط ▶' : AU.load ? 'جاري التحميل...' : reciter()[2];
+  const g = audG();
+  const nav = vo ? '' : `<button class="aus" data-act="audBack" aria-label="الآية السابقة" ${g <= 1 ? 'disabled' : ''}>${AYSKIP_SVG}</button>`;
+  const nav2 = vo ? '' : `<button class="aus flip" data-act="audFwd" aria-label="الآية التالية" ${g >= 6236 ? 'disabled' : ''}>${AYSKIP_SVG}</button>`;
+  return `<div class="aubar" role="region" aria-label="الاستماع">${nav}<button class="aup" data-act="audTog" aria-label="${AU.paused || AU.err ? 'تشغيل' : 'إيقاف مؤقت'}">${AU.paused || AU.err ? PLAY_SVG : PAUSE_SVG}</button>${nav2}
+    <div class="aui"><b>سورة ${Q[s - 1][0]} · آية ${AR(a)}</b>${vo ? `<small>${esc(st)}</small>` : `<button data-act="rdSheet" data-v="rec">${esc(st)}</button>`}</div>
+    ${vo ? '' : `<button class="aur" data-act="audRep" aria-pressed="${r > 1}" aria-label="تكرار الآية">${REP1_SVG}${r > 1 ? `<i>${AR(AU.done + 1)}/${AR(r)}</i>` : ''}</button>`}<button data-act="audStop" aria-label="إيقاف القراءة">✕</button></div>`;
 }
 function recSelect(){ return `<select id="recSel" class="recsel" aria-label="القارئ">${RECITERS.map(r => `<option value="${r[0]}" ${reciter()[0] === r[0] ? 'selected' : ''}>${r[2]}</option>`).join('')}</select>`; }
 /* Prayer times calculated on the device (praytimes.org method), no internet needed. */
@@ -4480,7 +4513,8 @@ function vReader(){
       ${M ? `<button class="btn soft" data-act="rdMarkPage">${marks.some(m => m.p === p) ? 'هذه الصفحة عليها علامة' : 'ضع علامة على هذه الصفحة'}</button>` : ''}
       <div class="mlist">${marks.length ? marks.map(m => { const [s, a] = gidToSA(m.g); return `<button class="srow" data-act="rdGo" data-v="${m.p}"><span class="sn">★</span><span class="st"><b>سورة ${Q[s - 1][0]} · الآية ${AR(a)}</b></span><span class="sp">ص ${AR(m.p)}</span></button>`; }).join('') : '<p class="muted">لا توجد علامات بعد. اضغط على أي آية واختر «ضع علامة».</p>'}</div></div>`;
   } else if (RD.sheet === 'rec'){
-    sheet = `<div class="rsheet card"><div class="row"><b>اختر القارئ</b><button class="x" data-act="rdSheet" data-v="" aria-label="إغلاق">✕</button></div>
+    sheet = `<div class="rsheet card"><div class="row"><b>الاستماع</b><button class="x" data-act="rdSheet" data-v="" aria-label="إغلاق">✕</button></div>
+      <button class="opt" data-act="audCont" aria-pressed="${S.acont !== false}"><span class="dot"></span><span><b>متتابع</b><span class="muted" style="display:block">يكمل إلى آخر السورة بدل التوقف عند الآية</span></span></button>
       <div class="mlist">${RECITERS.map(r => `<button class="opt" data-act="recSet" data-v="${r[0]}" aria-pressed="${reciter()[0] === r[0]}"><span class="dot"></span><span><b>${r[2]}</b></span></button>`).join('')}</div></div>`;
   } else if (RD.sheet === 'size'){
     sheet = `<div class="rsheet card"><div class="row"><b>الخط والألوان</b><button class="x" data-act="rdSheet" data-v="" aria-label="إغلاق">✕</button></div>
@@ -5509,7 +5543,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !IN_CLAUDE
 /* The phone keeps the app open in the background, so a new version would only arrive after a full restart.
    When the app comes back to the screen, check a tiny version file and reload if there is a newer version
    (immediately, even during a session: the newest build always wins). */
-const BUILD = 'r429'; window.APPV = BUILD;
+const BUILD = 'r430'; window.APPV = BUILD;
 function checkUpdate(){
   if (!navigator.onLine) return;
   fetch('version.txt?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.text() : '').then(v => {
@@ -5776,6 +5810,8 @@ app.addEventListener('click', e => {
     if (RD.sel === +v && (w == null || RD.selW === w)){ RD.sel = null; RD.selW = null; } else { RD.sel = +v; RD.selW = w; } render(); return; }
   if (a === 'audAyah'){ RD.sel = null; RD.selW = null; RD.sheet = ''; audPlay(audReaderList(+v), 'reader'); return; }
   if (a === 'audTog'){ audToggle(); return; }
+  if (a === 'audBack'){ audSkip(-1); return; }
+  if (a === 'audFwd'){ audSkip(1); return; }
   /* Listen to the surah from the reader: from its first ayah if it was chosen from the index, otherwise from the top of this page, to the end of the surah. */
   if (a === 'voiceSurah'){ voiceSurah(); return; }
   if (a === 'vsPick'){ audInit(); try { audEl.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA='; audEl.play().catch(() => {}); } catch (e) {} vsPlay(+v); return; }
