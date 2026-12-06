@@ -249,7 +249,13 @@ html[dir="ltr"] .tile .tline, html[dir="ltr"] .tile b{text-align:left}
 /* ملء الشاشة: the page alone on the screen, the way it sits in the printed mushaf, for a teacher projecting it.
    Nothing of the app is left around it, and the writing grows until the page is as tall as the screen allows. */
 .reader.fs{max-width:none;padding:0;gap:0;min-height:100dvh;overflow:auto;align-items:center;justify-content:center}
-.reader.fs .rhead,.reader.fs .rtool,.reader.fs .kline,.reader.fs .aubar{display:none}
+.reader.fs .rhead,.reader.fs .rtool,.reader.fs .kline{display:none}
+/* the reciter's controls stay on screen in full screen too, faded at the foot of the page and clear of the text:
+   while they show, the page is sized to the space above them so nothing of the writing is hidden */
+.reader.fs.hasau{padding-bottom:84px}
+.reader.fs.hasau .mframe{height:calc(100dvh - 84px)}
+.reader.fs .aubar{bottom:12px;max-width:min(560px,calc(100vw - 24px));opacity:.72;transition:opacity .2s}
+.reader.fs .aubar:hover,.reader.fs .aubar:focus-within{opacity:1}
 .reader.fs .mframe{margin:0;padding:3px;border-radius:0;height:100dvh;width:100%;box-sizing:border-box;display:flex;justify-content:center;flex:none}
 .reader.fs .mpaper{height:100%;width:100%;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:10px 10px 26px}
 .fsx{position:fixed;top:10px;left:10px;z-index:9;display:flex;gap:8px;align-items:center;flex-wrap:nowrap}
@@ -5503,7 +5509,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !IN_CLAUDE
 /* The phone keeps the app open in the background, so a new version would only arrive after a full restart.
    When the app comes back to the screen, check a tiny version file and reload if there is a newer version
    (immediately, even during a session: the newest build always wins). */
-const BUILD = 'r428'; window.APPV = BUILD;
+const BUILD = 'r429'; window.APPV = BUILD;
 function checkUpdate(){
   if (!navigator.onLine) return;
   fetch('version.txt?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.text() : '').then(v => {
