@@ -834,7 +834,8 @@ main > .top .x{background:#fff;color:#0b5a51;border:0;border-radius:999px;paddin
 .pgmap button[data-st="part"]{background:linear-gradient(to left,var(--pg-part) var(--p),var(--surface) var(--p));border-color:var(--pg-part)}
 .pgmap button[data-st="full"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}.pgmap button[data-st="weak"]{background:var(--bad);border-color:var(--bad);color:#fff}
 .achv{display:flex;flex-wrap:wrap;gap:6px}.achv span{display:flex;flex-direction:column;align-items:center;border:1px solid var(--line);border-radius:10px;padding:5px 10px;background:var(--surface)}.achv small{color:var(--muted);font-size:.72rem}
-.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:10px 0 0}.cal i{aspect-ratio:1;border-radius:5px;background:var(--line);opacity:.6}.cal i.on{background:var(--accent);opacity:1}.cal i.today{outline:2px solid var(--warn);outline-offset:1px}.rdhero .iqra{display:flex;align-items:center;justify-content:center;gap:14px;margin:4px 0 12px}.rdhero .omush{width:150px;height:auto;flex:0 0 auto}.rdhero .iqw{font-family:var(--f-quran);font-size:3.4rem;line-height:1.3;color:#f3d27a;text-shadow:0 2px 6px rgba(0,0,0,.25)}.rdhero .btn{width:100%;margin-bottom:8px}.rdstart select{padding:10px 8px}.rdstart{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:stretch}.splash .spcap.on{position:absolute;transform:translateX(-50%);white-space:nowrap;color:#f3d27a;opacity:.92;font-weight:600;letter-spacing:.2px;text-shadow:0 1px 5px rgba(0,0,0,.5);pointer-events:none}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:10px 0 0}.cal i{aspect-ratio:1;border-radius:5px;background:var(--line);opacity:.6}.cal i.on{background:var(--accent);opacity:1}.cal i.today{outline:2px solid var(--warn);outline-offset:1px}.rdhero .iqra{display:flex;align-items:center;justify-content:center;gap:14px;margin:4px 0 12px}.rdhero .omush{width:150px;height:auto;flex:0 0 auto}.rdhero .iqw{font-family:var(--f-quran);font-size:3.4rem;line-height:1.3;color:#f3d27a;text-shadow:0 2px 6px rgba(0,0,0,.25)}.rdhero .btn{width:100%;margin-bottom:8px}/* the main button sat green on green and read as a label: on this card it is white, so it looks like the button it is */
+.rdhero .btn:not(.soft):not(.ghost){background:#fff;color:var(--accent);border:0;font-weight:700}.rdstart select{padding:10px 8px}.rdstart{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:stretch}.splash .spcap.on{position:absolute;transform:translateX(-50%);white-space:nowrap;color:#f3d27a;opacity:.92;font-weight:600;letter-spacing:.2px;text-shadow:0 1px 5px rgba(0,0,0,.5);pointer-events:none}
 .splash .splang{position:absolute;top:14px;left:14px;margin-top:env(safe-area-inset-top,0px);z-index:4;display:flex;flex-direction:row;gap:7px;padding:0;background:none;border:0;max-width:none}
 .splash .splang button{width:40px;height:40px;padding:0;border-radius:999px;border:1.5px solid rgba(243,210,122,.7);background:rgba(6,34,30,.55);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);color:#f3d27a;font:700 15px var(--f-ui);line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer}
 .splash .splang button[aria-pressed="true"]{background:#f3d27a;color:#14201e;border-color:#f3d27a}
@@ -2296,7 +2297,7 @@ function render(){
   else if (view === 'setupReview') h = vSetupReview();
   else if (view === 'setupWird') h = vSetupWird();
   else {
-    h = '<main>' + (view === 'home' ? vHome() : view === 'read' ? vRead() : view === 'lib' ? vLib() : view === 'ptset' ? vPtSet() : view === 'adhkar' ? vAdhkar() : view === 'dua' ? vDua() : view === 'khatm' ? vKhatm() : view === 'qibla' ? vQibla() : view === 'n40' ? vN40() : view === 'tj' ? vTj() : view === 'tjl' ? vTjL() : view === 'mkh' ? vMkh() : view === 'mkhs' ? vMkhS() : view === 'mm' ? vMm() : view === 'mms' ? vMmS() : view === 'mt' ? vMt() : view === 'mts' ? vMtS() : view === 'fw' ? vFw() : view === 'fwt' ? vFwT() : view === 'asb' ? vAsb() : view === 'asbs' ? vAsbS() : view === 'progress' ? vProgress() : vSettings()) + '</main>';
+    h = '<main>' + (view === 'home' ? vHome() : view === 'read' ? vRead() : view === 'listen' ? vListen() : view === 'lib' ? vLib() : view === 'ptset' ? vPtSet() : view === 'adhkar' ? vAdhkar() : view === 'dua' ? vDua() : view === 'khatm' ? vKhatm() : view === 'qibla' ? vQibla() : view === 'n40' ? vN40() : view === 'tj' ? vTj() : view === 'tjl' ? vTjL() : view === 'mkh' ? vMkh() : view === 'mkhs' ? vMkhS() : view === 'mm' ? vMm() : view === 'mms' ? vMmS() : view === 'mt' ? vMt() : view === 'mts' ? vMtS() : view === 'fw' ? vFw() : view === 'fwt' ? vFwT() : view === 'asb' ? vAsb() : view === 'asbs' ? vAsbS() : view === 'progress' ? vProgress() : vSettings()) + '</main>';
     if (AU && AU.ctx === 'voice') h += audBar();
     h += tabsBar();
   }
@@ -2383,7 +2384,8 @@ const TI = {
   read:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 6c-2-1.5-5-2-8-1.5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-13c-3-.5-6 0-8 1.5zM12 6v13"/></svg>',
   hifz:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/></svg>',
   rev:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0 1 14-5.3M20 4v4h-4M20 12a8 8 0 0 1-14 5.3M4 20v-4h4"/></svg>',
-  wird:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16M9 15l2 2 4-4"/></svg>'
+  wird:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16M9 15l2 2 4-4"/></svg>',
+  listen:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17v-5a8 8 0 0 1 16 0v5"/><path d="M20 18a2 2 0 0 1-2 2h-1.5v-5.5H20zM4 18a2 2 0 0 0 2 2h1.5v-5.5H4z"/></svg>'
 };
 /* ---------- home artwork (hand-drawn vector, follows the theme colours) ---------- */
 function mosqueShape(x, s, minarets){
@@ -2560,6 +2562,7 @@ function vHome(){
   let h = `<header class="hero">${HERO_SVG}<div class="herotop">${EMBLEM}<div class="hside"><button class="gear" data-act="tab" data-v="settings" >${GEAR}<span>الإعدادات</span></button><button class="hpt" id="hPt" data-act="go" data-v="ptset">${hPtInner()}</button></div></div><div class="herotxt"><div class="hrow"><p class="hello">السلام عليكم${S.name ? '، ' + esc(S.name) : ''}</p><span class="chip ${st ? '' : 'warn'}">${st ? 'أيام متتالية: ' + AR(st) : 'ابدأ سلسلتك اليوم'}</span></div><h1>ماذا تريد اليوم؟</h1></div></header><button class="homesearch" data-act="go" data-v="search">${SEARCH_SVG}<span>ابحث عن كلمة في القرآن</span></button>${voiceCard()}<div class="tiles">`;
   const rp = R().page;
   h += tile('read', 'قراءة', 'المصحف والورد اليومي وخطة الختم', 'go', 'read');
+  h += tile('listen', 'استماع', S.lpos ? 'أكمل من سورة ' + Q[gidToSA(S.lpos)[0] - 1][0] : 'المصحف يُقرأ عليك بصوت الشيخ الذي تختاره', 'go', 'listen');
   if (isEn()) h += tile('read', 'الترجمة والنطق', 'كل آية بالعربي ونطقها ومعناها', 'enOpen', String(R().page || 1));
   h += tile('pic', 'المصحف المصور', S.pic && Q[S.pic.s - 1] ? 'أكمل من سورة ' + Q[S.pic.s - 1][0] : 'كل آية برسم يقرّب معناها', 'go', 'pic');
   if (!S.hifz) h += tile('hifz', 'حفظ', 'آيات أو سورة تختارها، أو خطة حفظ يومية', 'go', 'hifzMenu');
@@ -3818,6 +3821,7 @@ function audFullTick(){
   if (g > last){ audStop(); return; }
   const i = AU.list.indexOf(g);
   if (i >= 0 && i !== AU.i){ AU.i = i;
+    if (AU.ctx === 'reader'){ S.lpos = g; save(); }
     if (AU.ctx === 'reader' && view === 'reader' && RD){ const p = gPage(g); if (p !== RD.page){ goPage(p); return; } }
     render(); }
 }
@@ -3829,6 +3833,7 @@ function warm(url){
   try { if (!warmEl){ warmEl = new Audio(); warmEl.muted = true; warmEl.preload = 'auto'; } warmEl.src = url; warmEl.load(); } catch (e) {}
 }
 function audLoad(){
+  if (AU.ctx === 'reader'){ S.lpos = AU.list[AU.i]; save(); }
   audEl.src = audUrl(AU.list[AU.i]);
   if (AU.list[AU.i + 1]) warm(audUrl(AU.list[AU.i + 1]));
   audEl.play().catch(() => { if (AU){ AU.paused = true; AU.load = false; render(); } });
@@ -5383,6 +5388,28 @@ function vN40h(){
     <p class="muted n40foot">${N40.source}</p><p class="muted n40foot">التلاوة الصوتية: قراءة الأستاذ حمد الدريهم، من موقع دار الإسلام IslamHouse.com، والاستماع يحتاج إلى إنترنت.</p>`;
   return h + '</main>';
 }
+/* الاستماع: the same mushaf screen as reading, except the reciter starts the moment the page opens.
+   Where the listening stopped is kept apart from where the reading stopped, so one does not move the other. */
+function lsOpen(g){
+  g = Math.max(1, Math.min(6236, g | 0));
+  S.lpos = g; save();
+  openReader(gPage(g), 'listen');
+  audPlay(audReaderList(g), 'reader');
+}
+function vListen(){
+  const lp = S.lpos && S.lpos >= 1 && S.lpos <= 6236 ? S.lpos : 0;
+  const sa = lp ? gidToSA(lp) : null;
+  let h = back('home') + `<h1>استماع</h1>`;
+  h += `<div class="card hero rdhero"><div class="iqra">${HEAD_SVG}<span class="iqw">اسْتَمِعْ</span></div>
+    ${lp ? `<button class="btn" data-act="lsGo" data-v="${lp}">أكمل الاستماع: سورة ${Q[sa[0] - 1][0]} · آية ${AR(sa[1])}</button>` : ''}
+    <button class="btn soft" data-act="lsGo" data-v="1">ابدأ بسورة الفاتحة</button>
+    <div class="rdstart"><select id="lsSuraSel" aria-label="اختر سورة"><option value="">أو اختر سورة</option>${Q.map((q, i) => `<option value="${i + 1}">${AR(i + 1)}. ${q[0]}</option>`).join('')}</select><select id="lsJuzSel" aria-label="اختر جزءًا"><option value="">أو اختر جزءًا</option>${Array.from({length:30}, (_, i) => `<option value="${i + 1}">الجزء ${AR(i + 1)}</option>`).join('')}</select></div>
+    <label class="sbox rdgo">${SEARCH_SVG}<input id="lsGoto" type="search" placeholder="أو ابدأ من آية: البقرة ١٥٢" autocomplete="off" enterkeyhint="go" aria-label="اكتب السورة ورقم الآية"></label></div>`;
+  h += `<div class="card"><h3>القارئ</h3>
+    <div class="mlist">${RECITERS.map(r => `<button class="opt" data-act="recSet" data-v="${r[0]}" aria-pressed="${reciter()[0] === r[0]}"><span class="dot"></span><span><b>${r[2]}</b></span></button>`).join('')}</div>
+    <button class="opt" data-act="audCont" aria-pressed="${S.acont !== false}"><span class="dot"></span><span><b>متتابع</b><span class="muted" style="display:block">يكمل إلى آخر السورة بدل التوقف عند الآية</span></span></button></div>`;
+  return h;
+}
 function vRead(){
   const r = R();
   let h = back('home') + `<h1>قراءة</h1>`;
@@ -5580,7 +5607,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !IN_CLAUDE
 /* The phone keeps the app open in the background, so a new version would only arrive after a full restart.
    When the app comes back to the screen, check a tiny version file and reload if there is a newer version
    (immediately, even during a session: the newest build always wins). */
-const BUILD = 'r431'; window.APPV = BUILD;
+const BUILD = 'r432'; window.APPV = BUILD;
 function checkUpdate(){
   if (!navigator.onLine) return;
   fetch('version.txt?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.text() : '').then(v => {
@@ -5835,6 +5862,7 @@ app.addEventListener('click', e => {
     return;
   }
   /* reading */
+  if (a === 'lsGo'){ lsOpen(+v); return; }
   if (a === 'rdOpen'){ openReader(+v, view); return; }
   if (a === 'sOpen'){ const g = +v; openReader(gPage(g), 'search'); RD.sel = g; RD.focus = 'sel'; render(); return; }
   if (a === 'sMore'){ sLimit += 50; const el = document.getElementById('qRes'); if (el) el.innerHTML = searchResults(); return; }
@@ -5958,6 +5986,10 @@ app.addEventListener('change', e => {
   if (e.target.id === 'rvNIn'){ const n = toNum(e.target.value); if (n) rvd.n = Math.max(1, Math.min(RV_MAX[rvd.unit], n)); setTimeout(render, 0); return; }
   if (e.target.id === 'wdNIn'){ const n = toNum(e.target.value); if (n) wd.n = Math.max(1, Math.min(RD_UNITS[wd.unit].max, n)); setTimeout(render, 0); return; }
   if (e.target.id === 'wdDnIn'){ const n = toNum(e.target.value); if (n) wd.dn = Math.max(1, Math.min(DU_MAX[wd.du], n)); setTimeout(render, 0); return; }
+  if (e.target.id === 'lsJuzSel'){ const j = +e.target.value; if (j) setTimeout(() => lsOpen(JSTART[j]), 0); return; }
+  if (e.target.id === 'lsSuraSel'){ const n = +e.target.value; if (n) setTimeout(() => lsOpen(GBASE[n - 1] + 1), 0); return; }
+  if (e.target.id === 'lsGoto'){ const r = refFromText(e.target.value); if (!r) return;
+    setTimeout(() => lsOpen(r.juz ? JSTART[r.juz] : r.g), 0); return; }
   if (e.target.id === 'rdJuzSel'){ const j = +e.target.value; if (j) setTimeout(() => openReader(juzStart(j), 'read'), 0); return; }
   if (e.target.id === 'rdSuraSel'){ const s = +e.target.value; if (s) setTimeout(() => openReader(gPage(GBASE[s - 1] + 1), 'read'), 0); return; }
   if (e.target.id === 'rdGoto'){ const r = refFromText(e.target.value); if (!r) return;
