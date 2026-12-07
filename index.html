@@ -3811,7 +3811,7 @@ function fullOk(list, ctx){
 function audPlay(list, ctx){
   audInit(); if (audEl.getAttribute('src')) audEl.pause();
   AU = {list, i: 0, done: 0, ctx, load: true, paused: false, err: false, full: fullOk(list, ctx)};
-  if (AU.full){ const F = AU.full; fullTs(F.rk, F.s).catch(() => {}); audEl.src = F.url; if (F.seek) AU.seekTo = F.seek; audEl.play().catch(() => { if (AU){ AU.paused = true; AU.load = false; render(); } });
+  if (AU.full){ const F = AU.full; const fb = () => { if (AU && AU.full === F && !FULLTS[F.rk + ':' + F.s]){ AU.full = null; AU.seekTo = null; AU.load = true; audLoad(); } }; fullTs(F.rk, F.s).catch(fb); setTimeout(fb, 8000); audEl.src = F.url; if (F.seek) AU.seekTo = F.seek; audEl.play().catch(() => { if (AU){ AU.paused = true; AU.load = false; render(); } });
     /* jumping to another surah or juz: show its page at once, not only when the recording reaches it */
     if (AU.ctx === 'reader' && view === 'reader' && RD){ const p = gPage(list[0]); if (p !== RD.page){ goPage(p); return; } }
     render(); return; }
@@ -5042,6 +5042,7 @@ function picFollow(){
   requestAnimationFrame(() => { try {
     const ps = document.querySelector('.pslice[data-k="' + aa + '"]');
     if (ps){ const rr = ps.getBoundingClientRect(); if (rr.top < 60 || rr.top > innerHeight * .5) window.scrollTo({top: scrollY + rr.top - 80, behavior: 'smooth'}); return; }
+    if (isEn()) return;
     let el = null;
     document.querySelectorAll('.scene [data-a="' + aa + '"]').forEach(g => { if (AYMARK.test(g.textContent || '')) el = g; });
     if (!el) return;
@@ -5631,7 +5632,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !IN_CLAUDE
 /* The phone keeps the app open in the background, so a new version would only arrive after a full restart.
    When the app comes back to the screen, check a tiny version file and reload if there is a newer version
    (immediately, even during a session: the newest build always wins). */
-const BUILD = 'r489'; window.APPV = BUILD;
+const BUILD = 'r490'; window.APPV = BUILD;
 function checkUpdate(){
   if (!navigator.onLine) return;
   fetch('version.txt?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.text() : '').then(v => {
