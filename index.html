@@ -3802,7 +3802,7 @@ function fullTs(rk, s){
   return FULLGET[key];
 }
 function fullOk(list, ctx){
-  const rk = reciter()[0]; if (!FULLREC[rk] || (ctx !== 'voice' && ctx !== 'reader' && ctx !== 'pic') || aRep() !== 1 || list.length < 2) return null;
+  const rk = reciter()[0]; if (!FULLREC[rk] || (ctx !== 'voice' && ctx !== 'reader') || aRep() !== 1 || list.length < 2) return null;
   const s = gidToSA(list[0])[0]; if (gidToSA(list[list.length - 1])[0] !== s) return null;
   for (let i = 1; i < list.length; i++) if (list[i] !== list[i - 1] + 1) return null;
   const a1 = gidToSA(list[0])[1], ts = FULLTS[rk + ':' + s];
@@ -5644,7 +5644,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !IN_CLAUDE
 /* The phone keeps the app open in the background, so a new version would only arrive after a full restart.
    When the app comes back to the screen, check a tiny version file and reload if there is a newer version
    (immediately, even during a session: the newest build always wins). */
-const BUILD = 'r494'; window.APPV = BUILD;
+const BUILD = 'r495'; window.APPV = BUILD;
 function checkUpdate(){
   if (!navigator.onLine) return;
   fetch('version.txt?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.text() : '').then(v => {
