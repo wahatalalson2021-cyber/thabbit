@@ -332,6 +332,7 @@ html[dir="ltr"] .tile .tline, html[dir="ltr"] .tile b{text-align:left}
 .aurow .btn{flex:1;width:auto;margin:0;display:flex;align-items:center;justify-content:center;gap:8px}
 .aurow .btn svg{width:20px;height:20px}
 .aurow .repb{flex:none;min-width:70px;padding-inline:8px}
+.aurow.austick{position:sticky;top:8px;z-index:40;background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:6px 8px;margin:10px 0 2px;box-shadow:0 6px 16px rgba(0,0,0,.22)}
 .aurec{flex:0 1 34%;min-width:0}.aurec select{width:100%;font-size:.8rem;padding:8px 4px}
 .aunote{display:block;text-align:center;color:var(--muted);font-size:.8rem;margin-bottom:6px}
 .aunote button{all:unset;cursor:pointer;color:var(--accent);text-decoration:underline;text-underline-offset:3px}
@@ -3800,7 +3801,7 @@ function fullTs(rk, s){
   return FULLGET[key];
 }
 function fullOk(list, ctx){
-  const rk = reciter()[0]; if (!FULLREC[rk] || (ctx !== 'voice' && ctx !== 'reader') || aRep() !== 1 || list.length < 2) return null;
+  const rk = reciter()[0]; if (!FULLREC[rk] || (ctx !== 'voice' && ctx !== 'reader' && ctx !== 'pic') || aRep() !== 1 || list.length < 2) return null;
   const s = gidToSA(list[0])[0]; if (gidToSA(list[list.length - 1])[0] !== s) return null;
   for (let i = 1; i < list.length; i++) if (list[i] !== list[i - 1] + 1) return null;
   const a1 = gidToSA(list[0])[1], ts = FULLTS[rk + ':' + s];
@@ -3826,7 +3827,7 @@ function audFullTick(){
   if (i >= 0 && i !== AU.i){ AU.i = i;
     if (AU.ctx === 'reader'){ S.lpos = g; save(); }
     if (AU.ctx === 'reader' && view === 'reader' && RD){ const p = gPage(g); if (p !== RD.page){ goPage(p); return; } }
-    render(); }
+    render(); if (AU.ctx === 'pic') picFollow(); }
 }
 /* Back-to-back recitation (ayah by ayah): fetch the next file while the current one plays, so the next ayah starts at once instead of after a pause to download it. */
 const WARMED = new Set(); let warmEl = null;
@@ -3841,7 +3842,7 @@ function audLoad(){
   if (AU.list[AU.i + 1]) warm(audUrl(AU.list[AU.i + 1]));
   audEl.play().catch(() => { if (AU){ AU.paused = true; AU.load = false; render(); } });
   if (AU.ctx === 'reader' && view === 'reader' && RD){ const p = gPage(AU.list[AU.i]); if (p !== RD.page){ goPage(p); return; } }
-  render();
+  render(); if (AU && AU.ctx === 'pic') picFollow();
 }
 function audNext(){
   if (!AU) return;
@@ -5031,6 +5032,23 @@ function picBigGet(){ try { return S.picbig === 1; } catch (e) { return false; }
 function picOpen(s, i){ PIC = {s, i: i || 0, big: picBigGet()}; S.pic = {s, i: PIC.i}; save(); view = 'pics'; scLoad(s); render(); window.scrollTo(0, 0); }
 function picSet(i){ if (AU && AU.ctx === 'pic') audStop(true); PIC.i = i; PIC.big = picBigGet(); S.pic = {s: PIC.s, i}; save(); render(); window.scrollTo(0, 0); }
 function picIdx(s, a){ const k = (SC[s] || []).findIndex(x => a >= x[0] && a <= x[1]); return k < 0 ? 0 : k; }
+/* while the reciter plays, the page walks down the drawings by itself: the scene holding the recited ayah is shown, and its strip kept in view */
+function picFollow(){
+  if (!AU || AU.ctx !== 'pic' || view !== 'pics') return;
+  const sa = gidToSA(audG()), ss = sa[0], aa = sa[1];
+  if (ss !== PIC.s) return;
+  const idx = picIdx(ss, aa);
+  if (idx !== PIC.i){ PIC.i = idx; S.pic = {s: ss, i: idx}; save(); render(); }
+  requestAnimationFrame(() => { try {
+    const ps = document.querySelector('.pslice[data-k="' + aa + '"]');
+    if (ps){ const rr = ps.getBoundingClientRect(); if (rr.top < 60 || rr.top > innerHeight * .5) window.scrollTo({top: scrollY + rr.top - 80, behavior: 'smooth'}); return; }
+    let el = null;
+    document.querySelectorAll('.scene [data-a="' + aa + '"]').forEach(g => { if (AYMARK.test(g.textContent || '')) el = g; });
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    if (r.top < 60 || r.top > innerHeight * .5) window.scrollTo({top: scrollY + r.top - Math.round(innerHeight * .3), behavior: 'smooth'});
+  } catch (e) {} });
+}
 function vPic(){
   const p = S.pic && Q[S.pic.s - 1] ? S.pic : null;
   let h = `<main>${back()}<div><h1>المصحف المصور</h1><p class="muted">كل آية برسم يقرّب معناها، سورة بعد سورة. اختر سورة لتتصفح مشاهدها.</p></div>`;
@@ -5104,11 +5122,13 @@ function vPicS(){
     scLoad(s); return h + '<p class="muted">جاري تحميل رسوم السورة...</p></main>';
   }
   const i = Math.max(0, Math.min(PIC.i, L.length - 1)), [a, b, H, svg] = L[i], gs = []; for (let k = a; k <= b; k++) gs.push(saToG(s, k));
-  const on = AU && AU.ctx === 'pic' && gs.includes(audG()), cur = on ? gidToSA(audG())[1] : 0;
+  const gsA = []; for (let k = a; k <= nAy(s); k++) gsA.push(saToG(s, k));
+  const on = AU && AU.ctx === 'pic' && gidToSA(audG())[0] === s, _ca = on ? gidToSA(audG())[1] : 0, cur = _ca >= a && _ca <= b ? _ca : 0;
   const body = cur ? svg.replace(/data-a="(\d+)"/g, (m, k) => m + (+k === cur ? ' class="cur"' : '')) : svg;
   const rng = a === b ? 'الآية ' + AR(a) : 'الآيات ' + AR(a) + ' إلى ' + AR(b);
   const lbl = !on ? (a === b ? 'استمع للآية' : 'استمع للآيات') : AU.err ? 'تعذّر التشغيل، أعد المحاولة' : AU.load ? 'جاري التحميل...' : AU.paused ? 'تابع الاستماع' : 'إيقاف مؤقت';
   h += `<div class="picbar"><label>المشهد<select id="picSel" aria-label="اختر المشهد">${L.map((x, k) => `<option value="${k}"${k === i ? ' selected' : ''}>${AR(k + 1)} · ${x[0] === x[1] ? 'الآية ' + AR(x[0]) : 'الآيات ' + AR(x[0]) + ' إلى ' + AR(x[1])}</option>`).join('')}</select></label><label class="pica">انتقل إلى آية<input id="picA" type="number" inputmode="numeric" min="1" max="${nAy(s)}" aria-label="رقم الآية"></label><button class="btn ghost" data-act="picGo">انتقل</button></div>`;
+  h += `<div class="aurow austick"><button class="btn soft" data-act="picAud" data-v="${gsA.join(',')}">${on && !AU.paused && !AU.err ? PAUSE_SVG : PLAY_SVG}${lbl}</button><span class="aurec">${recSelect()}</span></div>`;
   const hd = `<div class="schead"><b>${rng}</b><span class="muted">مشهد ${AR(i + 1)} من ${AR(L.length)}</span></div>`;
   if (isEn()){
     /* English: the drawing is cut between one verse and the next, and each verse's meaning goes right under its own picture.
@@ -5120,7 +5140,6 @@ function vPicS(){
       <p class="encred">Translation: The Clear Quran, Talal Itani (CC BY-ND)</p></div>`;
   }
   else h += `<div class="scene">${hd}<div class="scwrap${PIC.big ? ' big' : ''}" data-act="picBig"><svg viewBox="0 0 680 ${H}" role="img" aria-label="رسم ${rng} من سورة ${Q[s - 1][0]}">${body}</svg></div><small class="muted">${PIC.big ? 'اضغط الرسم ليعود صغيرًا.' : 'اضغط الرسم لتكبيره.'}</small></div>`;
-  h += `<div class="aurow"><button class="btn soft" data-act="picAud" data-v="${gs.join(',')}">${on && !AU.paused && !AU.err ? PAUSE_SVG : PLAY_SVG}${lbl}</button><span class="aurec" title="القارئ">${recSelect()}</span></div>`;
   const prev = i > 0 ? `<button class="btn ghost" data-act="picNav" data-v="-1">المشهد السابق</button>` : s > 1 ? `<button class="btn ghost" data-act="picSur" data-v="${s - 1}">سورة ${Q[s - 2][0]}</button>` : '';
   const next = i < L.length - 1 ? `<button class="btn" data-act="picNav" data-v="1">المشهد التالي</button>` : s < 114 ? `<button class="btn" data-act="picSur" data-v="${s + 1}">سورة ${Q[s][0]}</button>` : '';
   h += `<div class="rnav">${prev}${next}</div><button class="btn ghost" data-act="picHifz">${TI.hifz}احفظ هذا المقطع</button></main>`;
@@ -5612,7 +5631,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !IN_CLAUDE
 /* The phone keeps the app open in the background, so a new version would only arrive after a full restart.
    When the app comes back to the screen, check a tiny version file and reload if there is a newer version
    (immediately, even during a session: the newest build always wins). */
-const BUILD = 'r488'; window.APPV = BUILD;
+const BUILD = 'r489'; window.APPV = BUILD;
 function checkUpdate(){
   if (!navigator.onLine) return;
   fetch('version.txt?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.text() : '').then(v => {
