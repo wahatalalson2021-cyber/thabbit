@@ -190,6 +190,7 @@ select{width:100%;padding:11px;border-radius:10px;border:1px solid var(--line);b
 .pslices{display:block}
 .pslice{border-radius:10px;padding:2px;margin:0 0 10px;transition:background .2s}
 .pslice.on{background:rgba(13,106,96,.10)}
+.tlat{margin:3px 2px 6px;font-size:.84rem;line-height:1.5;color:#0D6A60;direction:ltr;text-align:left;font-style:italic}
 .pslice svg{display:block;width:100%;height:auto;border-radius:6px}
 .pslice .entx{margin:6px 2px 0;display:flex;gap:8px;align-items:baseline}
 .pslice .enno{flex:0 0 auto;min-width:22px;font-size:11.5px;font-weight:700;color:var(--accent);border:1px solid var(--line);border-radius:999px;padding:1px 6px;text-align:center}
@@ -5109,22 +5110,30 @@ function picSlices(){
   if (host.getAttribute('data-built') === sig){ mark(); return; }
   const src = document.getElementById('scall'); if (!src) return;
   try { picNames(src); } catch (e) {}
-  const s = +host.getAttribute('data-s'), H = +host.getAttribute('data-h'), tops = {};
+  const s = +host.getAttribute('data-s'), H = +host.getAttribute('data-h'), tops = {}, BOTS = {};
   src.querySelectorAll('[data-a]').forEach(g => {
     if (!AYMARK.test(g.textContent || '')) return;
     const k = +g.getAttribute('data-a'); let bb, m;
     try { bb = g.getBBox(); m = g.getCTM(); } catch (e) { return; }
-    if (!m) return; const y = m.f + m.d * bb.y;
+    if (!m) return; const y = m.f + m.d * bb.y, y2 = m.f + m.d * (bb.y + bb.height);
     if (tops[k] == null || y < tops[k]) tops[k] = y;
+    if (BOTS[k] == null || y2 > BOTS[k]) BOTS[k] = y2;
   });
   const ks = Object.keys(tops).map(Number).sort((x, y) => x - y);
   if (!ks.length) return;
   let out = '';
   ks.forEach((k, j) => {
-    const y0 = Math.max(0, tops[k]), y1 = j + 1 < ks.length ? tops[ks[j + 1]] : H, hh = Math.max(12, y1 - y0);
-    const tr = TRE ? (TRE[saToG(s, k) - 1] || '') : '';
-    out += `<div class="pslice" data-k="${k}"><svg viewBox="0 ${y0} 680 ${hh}" preserveAspectRatio="xMidYMin meet" role="img" aria-label="Verse ${k}"><use href="#scall" xlink:href="#scall"></use></svg>`
-         + `<p class="entx">${tr ? `<b class="enno">${k}</b> ${esc(tr)}` : `<b class="enno">${k}</b> <span class="muted">Loading the meaning...</span>`}</p></div>`;
+    const y0 = Math.max(0, tops[k]), y1 = j + 1 < ks.length ? tops[ks[j + 1]] : H;
+    const g = saToG(s, k), tr = TRE ? (TRE[g - 1] || '') : '';
+    const tl = TLE ? (TLE[g - 1] || '').split('|').join(' ') : '';
+    let sb = BOTS[k] != null ? BOTS[k] + 4 : y0;
+    if (!tl || sb <= y0 + 8 || sb >= y1 - 8) sb = y0;   /* no pronunciation or odd geometry: keep one whole window */
+    out += `<div class="pslice" data-k="${k}">`;
+    if (sb > y0) out += `<svg viewBox="0 ${y0} 680 ${Math.max(10, sb - y0)}" preserveAspectRatio="xMidYMin meet" role="img" aria-label="Verse ${k}"><use href="#scall" xlink:href="#scall"></use></svg>`
+                      + `<p class="tlat">${esc(tl)}</p>`
+                      + `<svg viewBox="0 ${sb} 680 ${Math.max(12, y1 - sb)}" preserveAspectRatio="xMidYMin meet" aria-hidden="true"><use href="#scall" xlink:href="#scall"></use></svg>`;
+    else out += `<svg viewBox="0 ${y0} 680 ${Math.max(12, y1 - y0)}" preserveAspectRatio="xMidYMin meet" role="img" aria-label="Verse ${k}"><use href="#scall" xlink:href="#scall"></use></svg>`;
+    out += `<p class="entx">${tr ? `<b class="enno">${k}</b> ${esc(tr)}` : `<b class="enno">${k}</b> <span class="muted">Loading the meaning...</span>`}</p></div>`;
   });
   host.innerHTML = out; host.setAttribute('data-built', sig); mark();
 }
@@ -5149,7 +5158,7 @@ function vPicS(){
        The whole drawing is kept once, hidden, and every slice shows a window onto it, so nothing is drawn twice. */
     if (!TRE) loadEn();
     h += `<div class="scene">${hd}<div class="scsrc" aria-hidden="true"><svg viewBox="0 0 680 ${H}" width="680" height="${H}"><g id="scall" class="scwrap">${svg}</g></svg></div>`
-      + `<div id="pslices" class="pslices" data-sig="${s}:${i}:${isEn() && TRE ? 1 : 0}" data-s="${s}" data-h="${H}"></div></div>`;
+      + `<div id="pslices" class="pslices" data-sig="${s}:${i}:${isEn() && TRE ? 1 : 0}${isEn() && TLE ? 1 : 0}" data-s="${s}" data-h="${H}"></div></div>`;
     h += `<div class="card picmean"><button class="btn soft" data-act="enOpenA" data-v="${saToG(s, a)}">${GLOBE_SVG}Read it word by word</button>
       <p class="encred">Translation: The Clear Quran, Talal Itani (CC BY-ND)</p></div>`;
   }
@@ -5645,7 +5654,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !IN_CLAUDE
 /* The phone keeps the app open in the background, so a new version would only arrive after a full restart.
    When the app comes back to the screen, check a tiny version file and reload if there is a newer version
    (immediately, even during a session: the newest build always wins). */
-const BUILD = 'r498'; window.APPV = BUILD;
+const BUILD = 'r499'; window.APPV = BUILD;
 function checkUpdate(){
   if (!navigator.onLine) return;
   fetch('version.txt?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.text() : '').then(v => {
