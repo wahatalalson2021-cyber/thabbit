@@ -3780,14 +3780,15 @@ const audUrl = g => { const r = reciter(); return `https://cdn.islamic.network/q
 const AREP_MAX = 10;
 const aRep = () => { const n = +S.arep; return n >= 1 && n <= AREP_MAX ? Math.round(n) : 1; };
 let AU = null, audEl = null;
+function renderKeep(){ const _sy = scrollY; render(); window.scrollTo(0, _sy); }
 function audInit(){
   if (audEl) return;
   audEl = new Audio(); audEl.preload = 'auto';
   audEl.addEventListener('ended', () => { if (AU && AU.full){ audStop(); return; } audNext(); });
   audEl.addEventListener('timeupdate', audFullTick);
   audEl.addEventListener('loadedmetadata', () => { if (AU && AU.seekTo != null){ try { audEl.currentTime = AU.seekTo; } catch (e) {} AU.seekTo = null; } });
-  audEl.addEventListener('playing', () => { if (AU){ AU.load = false; AU.paused = false; AU.err = false; render(); } });
-  audEl.addEventListener('waiting', () => { if (AU && !AU.load){ AU.load = true; render(); } });
+  audEl.addEventListener('playing', () => { if (AU){ AU.load = false; AU.paused = false; AU.err = false; if (AU.ctx === 'pic') renderKeep(); else render(); } });
+  audEl.addEventListener('waiting', () => { if (AU && !AU.load){ AU.load = true; if (AU.ctx === 'pic') renderKeep(); else render(); } });
   audEl.addEventListener('error', () => { if (AU && AU.full && audEl.getAttribute('src')){ AU.full = null; AU.load = true; audLoad(); return; }
     if (AU && audEl.getAttribute('src')){ AU.err = true; AU.load = false; AU.paused = true; render(); } });
 }
@@ -3828,7 +3829,7 @@ function audFullTick(){
   if (i >= 0 && i !== AU.i){ AU.i = i;
     if (AU.ctx === 'reader'){ S.lpos = g; save(); }
     if (AU.ctx === 'reader' && view === 'reader' && RD){ const p = gPage(g); if (p !== RD.page){ goPage(p); return; } }
-    render(); if (AU.ctx === 'pic') picFollow(); }
+    if (AU.ctx === 'pic'){ renderKeep(); picFollow(); } else render(); }
 }
 /* Back-to-back recitation (ayah by ayah): fetch the next file while the current one plays, so the next ayah starts at once instead of after a pause to download it. */
 const WARMED = new Set(); let warmEl = null;
@@ -3843,7 +3844,7 @@ function audLoad(){
   if (AU.list[AU.i + 1]) warm(audUrl(AU.list[AU.i + 1]));
   audEl.play().catch(() => { if (AU){ AU.paused = true; AU.load = false; render(); } });
   if (AU.ctx === 'reader' && view === 'reader' && RD){ const p = gPage(AU.list[AU.i]); if (p !== RD.page){ goPage(p); return; } }
-  render(); if (AU && AU.ctx === 'pic') picFollow();
+  if (AU && AU.ctx === 'pic'){ renderKeep(); picFollow(); } else render();
 }
 function audNext(){
   if (!AU) return;
@@ -5050,7 +5051,7 @@ function picFollow(){
   const sa = gidToSA(audG()), ss = sa[0], aa = sa[1];
   if (ss !== PIC.s) return;
   const idx = picIdx(ss, aa);
-  if (idx !== PIC.i){ PIC.i = idx; S.pic = {s: ss, i: idx}; save(); render(); }
+  if (idx !== PIC.i){ PIC.i = idx; S.pic = {s: ss, i: idx}; save(); renderKeep(); }
   requestAnimationFrame(() => { try {
     const ps = document.querySelector('.pslice[data-k="' + aa + '"]');
     if (ps){ const rr = ps.getBoundingClientRect(); if (rr.top < 60 || rr.top > innerHeight * .5) window.scrollTo({top: scrollY + rr.top - 80, behavior: 'smooth'}); return; }
@@ -5644,7 +5645,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !IN_CLAUDE
 /* The phone keeps the app open in the background, so a new version would only arrive after a full restart.
    When the app comes back to the screen, check a tiny version file and reload if there is a newer version
    (immediately, even during a session: the newest build always wins). */
-const BUILD = 'r495'; window.APPV = BUILD;
+const BUILD = 'r496'; window.APPV = BUILD;
 function checkUpdate(){
   if (!navigator.onLine) return;
   fetch('version.txt?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.text() : '').then(v => {
