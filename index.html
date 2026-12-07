@@ -5595,10 +5595,74 @@ const GUIDE = [
  ['اللغة الإنجليزية', ['من زر «English» أسفل المصحف، أو من حرف «En» في شاشة البداية.',
    'تتحول كل كلمات التطبيق إلى الإنجليزية. نص القرآن نفسه لا يتغير أبدًا.',
    'في المصحف المصور تظهر ترجمة معنى كل آية تحت صورتها.']]];
+/* the steps are written out in English too: the dictionary only swaps short labels, so whole sentences need their own copy */
+const GUIDE_EN = [
+ ['Reading', ['From the home screen tap "Read", then "Open the mushaf", or pick a surah or a juz.',
+   'Tap any verse for: "Listen", "Tafsir", "Add a mark", and "Recite this verse".',
+   'Words with dots under them have a meaning. Tap one to see it.',
+   'Under "Font and colours", below the mushaf: a larger font, the coloured tajweed mushaf, and word meanings.',
+   'Your marks are under "Marks", below the mushaf.',
+   '"Full screen" shows the whole page as it is in the printed mushaf, with nothing else on the screen. Useful for a teacher projecting it to a class.',
+   'Inside full screen: "Zoom in" and "Zoom out" for the size of the page, "Previous" and "Next" to turn pages, and "Exit". The keyboard arrows turn pages as well.']],
+ ['Listen to a reciter', ['From the home screen tap "Listen", then carry on from where you stopped, or pick a surah or a juz, or type a verse. The mushaf opens and the recitation starts at once.',
+   'Or from inside the mushaf: tap a verse, then "Listen".',
+   'The verse being recited is shaded, and the page moves by itself to keep it in the middle of the screen.',
+   'On the first row of the listening bar: previous verse, pause and play, next verse, then the surah name, the verse number and the reciter.',
+   'The repeat button with the round arrow: every press adds one, from 1 to 10, then back to 1. The counter inside it shows where you are, such as 2/3.',
+   'On the second row, four buttons: "juz" and "surah" to go back, "surah" and "juz" to go on. The first press back returns to the start of the surah or juz you are in.',
+   'To change the reciter, tap his name on the bar. The "Listening" list opens: eight reciters, and a "Continuous" button to carry on to the end of the surah. The new voice carries on from the same verse.',
+   'Where the listening stopped is kept apart from where the reading stopped, so one does not move the other.',
+   'Listening needs an internet connection.']],
+ ['Illustrated mushaf', ['From the home screen tap "Illustrated mushaf": every verse has a drawing that explains its meaning, and the frame follows the recitation.',
+   'Tap a drawing to see it at twice the size. The choice is kept, so you do not repeat it on every scene.',
+   'In English: the meaning of each verse appears under its own drawing, and the prophets’ names are written in English inside the drawing.',
+   'The name of God is never drawn. It is written out as "الله" in the mushaf script. The prophets have no faces.']],
+ ['Memorizing', ['Tap "Memorize", then choose "Memorize what you pick" (verses, a page side, a surah or a juz), or "A memorizing plan" for the whole mushaf at a daily amount you set.',
+   'In each portion read the verse or listen to it, and tap after every repetition until the count is complete.',
+   'An easy verse does not need every repetition: change its count under "Repeats" beside the counter, with (-) and (+).',
+   'Short verses that follow each other are memorized together as one portion, and from Surah Ad-Duha to the end of the mushaf the whole surah is shown and memorized at once, never split over two days.',
+   'Then tap "Ready, test me": the verses disappear and you recite them from memory.',
+   'Everything you memorize enters your review automatically, before it is forgotten.',
+   'To listen to a surah by voice: tap "Say the surah name to listen to it" on the home screen, then say for example "Surat Al-Baqarah", and the reciter starts. It helps a blind user and anyone who is driving.',
+   'What you memorize under "Memorize what you pick" enters your review without changing your plan.',
+   'The "new, recent and old" method: before each new portion you recite the last two portions you memorized, and what came before them comes round from "Review" at an amount you choose. You change it on the "Memorize" screen, under the options.',
+   'The weekly review: on a day you choose (Friday unless you change it) you recite everything you memorized in the past seven days, instead of the recent portions. You pick the day or turn it off on the "Memorize" screen.',
+   'With "the ordered plan" turned on, the new portion does not open until you finish the day’s review.']],
+ ['Recite out loud', ['Download the "recitation engine" once from the home screen, so that checking is more accurate and works without the internet.',
+   'Tap "Recite out loud" and read aloud. The words appear as you read.',
+   'Red is a mistake. Orange is only a notice and does not count as a mistake, such as correcting yourself.',
+   'If you stop for 4 seconds the next word appears for a moment and then fades, for you to say it.',
+   'If your voice does not come through, try "Microphone test" in the settings.']],
+ ['Review', ['Tap "Review" and mark what you had memorized before, and how much you will review each day.',
+   'Tap a juz or a surah once: "I know it". A second time: "weak", and it comes first in your review.',
+   'Verses you get wrong are gathered under "Weak spots", and leave it once you recite them twice with no mistake.']],
+ ['Daily portion and reading plan', ['From "Read" tap "Daily portion" and set what you read each day: verses, page sides, quarters or juz, and where you start.',
+   'Or tap "A plan to finish the whole mushaf": at a daily amount you choose, or over a period (days, weeks or months), and the app divides the mushaf over the days.',
+   'Tap the portion card to open the mushaf at today’s portion. The app keeps track of what you read.']],
+ ['Prayer times and qibla', ['Tap the prayer times bar on the home screen to see the whole day.',
+   'The city and the calculation method are in the settings, under "Prayer times", or tap "Use my location".',
+   'When a prayer time comes in, a notice appears with the adhan, if the app is open.',
+   'The "Qibla" button: hold the phone flat and turn it until the arrow points to the Kaaba.']],
+ ['Daily remembrance', ['From the "Adhkar" button at the foot of the screen.',
+   'The morning adhkar open from Fajr to Asr, and the evening ones after Asr. You can switch between them at the top.',
+   'Tap a dhikr after each reading to count it. The count starts again each day.']],
+ ['Library', ['The Forty Hadith of An-Nawawi are read inside the app, with search, and a "Listen to the hadith" button in a reciter’s voice.',
+   'The hajj and umrah books open from the Presidency of Religious Affairs site, and some of them you can download to read without the internet.']],
+ ['Use without internet', ['Download the mushaf once from the home screen, and reading, word meanings and tafsir all work offline.',
+   'Download the recitation engine so that reciting out loud works offline.',
+   'Prayer times, the qibla and the adhkar work offline.',
+   'Listening to reciters and to hadith, and opening books you have not downloaded, need the internet.']],
+ ['Your progress and data', ['Under "My progress" at the foot of the screen you see what you memorized, your streak, and your weak spots.',
+   'Your progress is kept on this phone only. If you clear the browser data or change phone, it starts again.',
+   'So from the settings tap "Save a copy" from time to time: a small file downloads with all your progress.',
+   'On the new phone tap "Restore a copy" and pick the file, and everything comes back. It asks first and shows the date of the copy before it replaces what you have.']],
+ ['English', ['From the "English" button below the mushaf, or the "En" letter on the opening screen.',
+   'Every word of the app turns to English. The text of the Quran itself never changes.',
+   'In the illustrated mushaf the meaning of each verse appears under its drawing.']]];
 let guideOpen = -1;
 function guideCard(){
   return `<div class="card guide"><h3>${BOOK_SVG}دليل الاستخدام</h3><p class="muted">اضغط على أي موضوع لترى طريقته.</p>
-    ${GUIDE.map(([t, st], i) => `<div class="gitem${guideOpen === i ? ' open' : ''}"><button class="ghead" data-act="guideOpen" data-v="${i}" aria-expanded="${guideOpen === i}"><span>${t}</span><span class="gchev">${guideOpen === i ? '▴' : '▾'}</span></button>${guideOpen === i ? `<ol>${st.map(x => `<li>${x}</li>`).join('')}</ol>` : ''}</div>`).join('')}</div>`;
+    ${(isEn() ? GUIDE_EN : GUIDE).map(([t, st], i) => `<div class="gitem${guideOpen === i ? ' open' : ''}"><button class="ghead" data-act="guideOpen" data-v="${i}" aria-expanded="${guideOpen === i}"><span>${t}</span><span class="gchev">${guideOpen === i ? '▴' : '▾'}</span></button>${guideOpen === i ? `<ol>${st.map(x => `<li>${x}</li>`).join('')}</ol>` : ''}</div>`).join('')}</div>`;
 }
 let shareMsg = '', guideBoth = false;
 function shareCard(){
@@ -5628,7 +5692,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !IN_CLAUDE
 /* The phone keeps the app open in the background, so a new version would only arrive after a full restart.
    When the app comes back to the screen, check a tiny version file and reload if there is a newer version
    (immediately, even during a session: the newest build always wins). */
-const BUILD = 'r435'; window.APPV = BUILD;
+const BUILD = 'r436'; window.APPV = BUILD;
 function checkUpdate(){
   if (!navigator.onLine) return;
   fetch('version.txt?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.text() : '').then(v => {
