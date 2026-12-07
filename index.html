@@ -3787,7 +3787,7 @@ function audInit(){
   audEl.addEventListener('ended', () => { if (AU && AU.full){ audStop(); return; } audNext(); });
   audEl.addEventListener('timeupdate', audFullTick);
   audEl.addEventListener('loadedmetadata', () => { if (AU && AU.seekTo != null){ try { audEl.currentTime = AU.seekTo; } catch (e) {} AU.seekTo = null; } });
-  audEl.addEventListener('playing', () => { if (AU){ AU.load = false; AU.paused = false; AU.err = false; if (AU.ctx === 'pic') renderKeep(); else render(); } });
+  audEl.addEventListener('playing', () => { if (AU){ AU.load = false; AU.paused = false; AU.err = false; if (AU.ctx === 'pic'){ renderKeep(); picFollow(); } else render(); } });
   audEl.addEventListener('waiting', () => { if (AU && !AU.load){ AU.load = true; if (AU.ctx === 'pic') renderKeep(); else render(); } });
   audEl.addEventListener('error', () => { if (AU && AU.full && audEl.getAttribute('src')){ AU.full = null; AU.load = true; audLoad(); return; }
     if (AU && audEl.getAttribute('src')){ AU.err = true; AU.load = false; AU.paused = true; render(); } });
@@ -5645,7 +5645,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !IN_CLAUDE
 /* The phone keeps the app open in the background, so a new version would only arrive after a full restart.
    When the app comes back to the screen, check a tiny version file and reload if there is a newer version
    (immediately, even during a session: the newest build always wins). */
-const BUILD = 'r496'; window.APPV = BUILD;
+const BUILD = 'r497'; window.APPV = BUILD;
 function checkUpdate(){
   if (!navigator.onLine) return;
   fetch('version.txt?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.text() : '').then(v => {
