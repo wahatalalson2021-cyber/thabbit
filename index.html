@@ -5063,6 +5063,23 @@ function picNames(src){
 }
 const AYMARK = /[\uFD3E\uFD3F]/;
 /* enlarged on a phone the drawing is wider than the screen: start the reader in the middle of it, not at its edge */
+/* In the illustrated mushaf the verse being recited is framed. Now that a drawing fills the screen the frame can
+   be far below the fold, so the page brings it up and leaves its drawing in view underneath. */
+function picFollow(){
+  if (!(AU && AU.ctx === 'pic' && !AU.paused && !AU.err)) return;
+  const el = document.querySelector('.pslices .on') || document.querySelector('.scene .cur');
+  if (!el) return;
+  const r = el.getBoundingClientRect();
+  let top = 8, bottom = innerHeight - 8;
+  document.querySelectorAll('.rtool, .aubar, .tabs').forEach(e => {
+    const b = e.getBoundingClientRect();
+    if (b.height && b.top < innerHeight) bottom = Math.min(bottom, b.top - 10);
+  });
+  const band = bottom - top; if (band < 80) return;
+  const by = r.top - (top + band * 0.14);
+  if (Math.abs(by) < 10) return;
+  window.scrollTo({top: Math.max(0, scrollY + by), behavior: 'smooth'});
+}
 function picCentre(){
   const el = document.querySelector('.scwrap.big'); if (!el) return;
   const max = el.scrollWidth - el.clientWidth; if (max <= 0) return;
@@ -5693,7 +5710,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !IN_CLAUDE
 /* The phone keeps the app open in the background, so a new version would only arrive after a full restart.
    When the app comes back to the screen, check a tiny version file and reload if there is a newer version
    (immediately, even during a session: the newest build always wins). */
-const BUILD = 'r437'; window.APPV = BUILD;
+const BUILD = 'r438'; window.APPV = BUILD;
 function checkUpdate(){
   if (!navigator.onLine) return;
   fetch('version.txt?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.text() : '').then(v => {
@@ -6151,7 +6168,7 @@ splash();
     b.classList.toggle('on', on);
   }
   addEventListener('scroll', upd, {passive: true}); addEventListener('resize', upd);
-  const r0 = render; render = function(){ const x = r0.apply(this, arguments); mlFit(); if (view === 'pics') try { picSlices(); } catch (e) {} if (view === 'pics') try { picCentre(); } catch (e) {} if (view === 'session' && sess && sess.listening) followWord(); upd(); return x; };
+  const r0 = render; render = function(){ const x = r0.apply(this, arguments); mlFit(); if (view === 'pics') try { picSlices(); } catch (e) {} if (view === 'pics') try { picCentre(); } catch (e) {} if (view === 'pics') try { picFollow(); } catch (e) {} if (view === 'session' && sess && sess.listening) followWord(); upd(); return x; };
 })();
 </script>
 </body>
