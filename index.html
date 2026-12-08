@@ -227,7 +227,7 @@ html[dir="ltr"] .tile .tline, html[dir="ltr"] .tile b{text-align:left}
 @media (min-width: 740px) and (min-height: 640px){
   body{font-size:17px}
   .app, nav.tabs .in{max-width:860px}
-  .rsheet, .aubar{max-width:844px}
+  .rsheet, .aubar, .tafbar{max-width:844px}
   .qwrap{max-width:360px}
   /* the mushaf page is the one screen that should take the whole window: it is a page, not a column of cards */
   .app:has(.reader){max-width:none}
@@ -237,7 +237,7 @@ html[dir="ltr"] .tile .tline, html[dir="ltr"] .tile b{text-align:left}
 @media (min-width: 1400px){
   body{font-size:18px}
   .app, nav.tabs .in{max-width:920px}
-  .rsheet, .aubar{max-width:904px}
+  .rsheet, .aubar, .tafbar{max-width:904px}
   .reader{max-width:min(1320px, 90vw)}
 }
 .rhead{position:sticky;top:0;z-index:5;background:var(--accent);color:var(--accent-ink);border-radius:0 0 18px 18px;padding:10px 10px 12px;overflow:hidden;box-shadow:0 3px 12px rgb(0 0 0 / .15)}
@@ -268,6 +268,24 @@ html[dir="ltr"] .tile .tline, html[dir="ltr"] .tile b{text-align:left}
 .rtool button:disabled{opacity:.35}
 @media (min-width: 740px){ .rtool{grid-template-columns:repeat(7,1fr)} }
 .rsheet{position:fixed;left:8px;right:8px;bottom:76px;max-width:544px;margin:0 auto;z-index:7;box-shadow:0 8px 28px rgb(0 0 0 / .22)}
+/* tafsir strip (tajriba): tapping an ayah shows its short tafsir at the bottom of the screen, like the listening bar,
+   so the mushaf page stays in view above it; tapping the same ayah again hides it, with no close button. */
+.tafbar{position:fixed;left:8px;right:8px;bottom:76px;max-width:544px;margin:0 auto;z-index:9;background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:14px;padding:7px 12px 9px;box-shadow:0 -6px 26px rgb(0 0 0 / .20)}
+.tafbar .tfhd{display:flex;align-items:center;gap:4px;margin:0 0 3px}
+.tafbar .tfhd b{color:var(--accent);font-size:.88rem;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tafbar .tfhd button{background:none;border:0;padding:5px;color:var(--muted);display:flex;cursor:pointer;border-radius:8px}
+.tafbar .tfhd button[aria-pressed="true"]{color:var(--accent);background:var(--accent-soft)}
+.tafbar .tfhd svg{width:20px;height:20px}
+.tafbar .tft{margin:0;line-height:1.8;font-size:.94rem}
+.tafbar .tft.clip{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.tafbar .tfw{margin:0 0 4px;font-size:.88rem;background:var(--accent-soft);border-radius:8px;padding:5px 8px;line-height:1.7}
+.tafbar.open{max-height:52vh;overflow-y:auto}
+.tafbar .more{background:none;border:0;color:var(--accent);font:inherit;font-size:.86rem;font-weight:700;padding:3px 0 0;cursor:pointer}
+.tafbar .btn{margin-top:7px}
+.tafbar small{color:var(--muted);font-size:.72rem;display:block;margin-top:5px}
+.reader.hasau .tafbar{bottom:136px}
+.reader.fs .tafbar{bottom:12px;max-width:min(620px,calc(100vw - 24px))}
+body:has(.tafbar) #toTop{display:none}
 .mlist{max-height:40vh;overflow-y:auto}
 .flow{display:block;text-align:justify;text-align-last:center;line-height:2.3;background-image:linear-gradient(to bottom,transparent calc(100% - 1px),color-mix(in srgb,var(--accent) 28%,transparent) calc(100% - 1px));background-size:100% 2.3em;padding:0 .08em}
 .flow .mw{display:inline-block;line-height:1;vertical-align:middle}
@@ -2306,7 +2324,7 @@ function render(){
   app.innerHTML = h;
   try { localize(app); } catch (e) {}
   bandTitle();
-  if (view === 'reader' && RD && RD.status === 'ok'){ layoutPage(); focusSura(); audFollow(); }
+  if (view === 'reader' && RD && RD.status === 'ok'){ layoutPage(); focusSura(); audFollow(); try { tafFollow(); } catch (e) {} }
   if (view === 'book' && BK && BK.doc) bookMount();
   if (h.includes('mmway')) requestAnimationFrame(mmPath);
   if (view === 'search' && sFocus){ sFocus = false; const el = document.getElementById('qSearch'); if (el){ el.focus(); const n = el.value.length; try { el.setSelectionRange(n, n); } catch (e) {} } }
@@ -3758,6 +3776,66 @@ function loadTafsir(s, k){
     .catch(e => { delete tfLoading[id]; tfErr[id] = true; if ((view === 'reader' && RD && RD.sel) || view === 'mkhs' || view === 'session'){ const y = window.scrollY; render(); window.scrollTo(0, y); } throw e; }); }
   return tfLoading[id];
 }
+/* The tafsir strip: what shows when an ayah is tapped. The short tafsir comes straight away, three lines of it,
+   with «المزيد» for the rest; the ayah's own actions sit as small icons in its first row. */
+function tafStrip(){
+  const [s, a] = gidToSA(RD.sel), marked = R().marks.some(m => m.g === RD.sel);
+  const k = tfKind(), id = k + s, open = RD.tafo === true;
+  if (!TF[id] && !tfErr[id]) loadTafsir(s, k).catch(() => {});
+  let body, more = '';
+  if (TF[id]){
+    const aim = k === 'k' && a === 1 && TFO[s] ? `<p class="tfw"><b>من مقاصد السورة:</b> ${esc(TFO[s])}</p>` : '';
+    body = aim + `<p class="tft${open ? '' : ' clip'}">${esc(TF[id][a - 1] || '')}</p>`;
+    more = `<button class="more" data-act="tafMore">${open ? 'إخفاء التفسير الكامل' : 'المزيد'}</button>`;
+  } else if (tfErr[id]){
+    body = '<p class="tft muted">تعذّر تحميل التفسير. تأكد من الاتصال بالإنترنت.</p>';
+    more = '<button class="more" data-act="rdTfRetry">حاول مرة أخرى</button>';
+  } else body = '<p class="tft muted">جاري تحميل التفسير...</p>';
+  const en = meanAt(RD.sel, RD.selW);
+  const ex = open ? `<div class="tftabs">${['m', 'k'].map(x => `<button data-act="tfKind" data-v="${x}" aria-pressed="${x === k}">${TFK[x].name}</button>`).join('')}</div>
+      <button class="btn soft" data-act="rdReciteSura">${MIC_SVG}سمّع سورة ${Q[s - 1][0]} كاملة</button>
+      <small>${TFK[k].by} · QuranEnc.com</small>` : '';
+  return `<div class="tafbar${open ? ' open' : ''}" id="tafbar">
+    <div class="tfhd"><b>سورة ${Q[s - 1][0]} · الآية ${AR(a)}</b>
+      <button data-act="audAyah" data-v="${RD.sel}" title="استمع للآية" aria-label="استمع للآية">${HEAD_SVG}</button>
+      <button data-act="rdRecite" title="سمّع هذه الآية" aria-label="سمّع هذه الآية">${MIC_SVG}</button>
+      <button data-act="rdMark" title="${marked ? 'إزالة العلامة' : 'ضع علامة'}" aria-label="ضع علامة" aria-pressed="${marked}">${ICON.mark}</button>
+    </div>
+    ${en ? `<p class="tfw"><b>${esc(en[1])}:</b> ${esc(en[2])}</p>` : ''}
+    ${body}${more}${ex}</div>`;
+}
+/* keep the tapped ayah in view above the strip, the same way the recitation keeps the recited ayah centred */
+function tafFollow(){
+  if (!RD || !RD.sel || (AU && AU.ctx === 'reader' && !AU.paused)) return;
+  const bar = document.getElementById('tafbar'); if (!bar) return;
+  const els = document.querySelectorAll('#mpaper .mw.sel'); if (!els.length) return;
+  let rt = 1e9, rb = -1e9;
+  els.forEach(e => { const b = e.getBoundingClientRect(); if (b.height){ rt = Math.min(rt, b.top); rb = Math.max(rb, b.bottom); } });
+  if (rb < rt) return;
+  let top = 8;
+  const hd = document.querySelector('.rhead');
+  if (hd){ const h = hd.getBoundingClientRect(); if (h.height && h.top < 140) top = h.bottom + 8; }
+  const bottom = bar.getBoundingClientRect().top - 10, band = bottom - top;
+  if (band < 70) return;
+  if (rt >= top && rb <= bottom) return;
+  const vh = rb - rt, want = vh >= band * 0.9 ? top + 6 : top + (band - vh) / 2, by = rt - want;
+  if (Math.abs(by) < 8) return;
+  window.scrollTo({top: Math.max(0, scrollY + by), behavior: 'smooth'});
+}
+/* on a computer, resting the mouse on an ayah opens its tafsir without a click */
+let tafHovT = null;
+function tafHoverInit(){
+  if (!window.matchMedia || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+  document.addEventListener('mouseover', e => {
+    if (view !== 'reader' || !RD || RD.sheet) return;
+    clearTimeout(tafHovT);
+    const el = e.target.closest && e.target.closest('[data-act="ayah"]');
+    if (!el) return;
+    const g = +el.dataset.v;
+    if (!g || g === RD.sel) return;
+    tafHovT = setTimeout(() => { if (view !== 'reader' || !RD) return; RD.sel = g; RD.selW = null; RD.tafo = false; render(); }, 420);
+  });
+}
 function tfBox(s, a){
   if (!tfOn()) return '';
   const k = tfKind(), id = k + s;
@@ -4264,6 +4342,7 @@ document.addEventListener('fullscreenchange', () => {
   if (!document.fullscreenElement && RFS){ RFS = false; render(); }
   else if (view === 'reader') setTimeout(() => { try { layoutPage(); } catch (e) {} }, 120);
 });
+try { tafHoverInit(); } catch (e) {}
 let wasLand = isLand();
 /* iPhone reports the rotation in steps (resize first, orientation later), so check on every signal and once more shortly after. */
 function landCheck(){ if (view !== 'reader') return false; const l = isLand(); if (l !== wasLand){ wasLand = l; render(); return true; } return false; }
@@ -4558,13 +4637,7 @@ function vReader(){
   else body = pageHtml(p);
   let sheet = '';
   if (RD.sel){
-    const [s, a] = gidToSA(RD.sel), marked = R().marks.some(m => m.g === RD.sel), en = meanAt(RD.sel, RD.selW);
-    sheet = `<div class="rsheet card"><div class="row"><b>سورة ${Q[s - 1][0]} · الآية ${AR(a)}</b><button class="x" data-act="rdUnsel" aria-label="إغلاق">✕</button></div>
-      ${en ? `<div class="mbox"><b>${esc(en[1])}</b><p>${esc(en[2])}</p><small>السراج في بيان غريب القرآن · QuranEnc.com</small></div>` : ''}
-      <div class="rnav"><button class="btn tfbtn" data-act="audAyah" data-v="${RD.sel}">${HEAD_SVG}استمع</button><button class="btn ghost tfbtn" data-act="rdTf" aria-pressed="${tfOn()}">${BOOK_SVG}${tfOn() ? 'إخفاء التفسير' : 'التفسير'}</button></div>
-      ${tfBox(s, a)}
-      <div class="rnav"><button class="btn soft" data-act="rdRecite">سمّع هذه الآية</button><button class="btn ghost" data-act="rdMark">${marked ? 'إزالة العلامة' : 'ضع علامة'}</button></div>
-      <button class="btn soft" data-act="rdReciteSura">${MIC_SVG}سمّع سورة ${Q[s - 1][0]} كاملة</button></div>`;
+    sheet = tafStrip();
   } else if (RD.sheet === 'marks'){
     const marks = R().marks;
     sheet = `<div class="rsheet card"><div class="row"><b>العلامات</b><button class="x" data-act="rdSheet" data-v="" aria-label="إغلاق">✕</button></div>
@@ -5721,7 +5794,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !IN_CLAUDE
 /* The phone keeps the app open in the background, so a new version would only arrive after a full restart.
    When the app comes back to the screen, check a tiny version file and reload if there is a newer version
    (immediately, even during a session: the newest build always wins). */
-const BUILD = 'r439'; window.APPV = BUILD;
+const BUILD = 'r440'; window.APPV = BUILD;
 function checkUpdate(){
   if (!navigator.onLine) return;
   fetch('version.txt?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.text() : '').then(v => {
@@ -5986,7 +6059,7 @@ app.addEventListener('click', e => {
   if (a === 'rdPrev'){ turnPage(-1); return; }
   if (a === 'rdRetry'){ RD.status = 'loading'; render(); preparePage(RD.page); return; }
   if (a === 'ayah'){ const w = el.dataset.w != null ? +el.dataset.w : null; tipHide(); RD.sheet = '';
-    if (RD.sel === +v && (w == null || RD.selW === w)){ RD.sel = null; RD.selW = null; } else { RD.sel = +v; RD.selW = w; } render(); return; }
+    if (RD.sel === +v && (w == null || RD.selW === w)){ RD.sel = null; RD.selW = null; } else { if (RD.sel !== +v) RD.tafo = false; RD.sel = +v; RD.selW = w; } render(); return; }
   if (a === 'audAyah'){ RD.sel = null; RD.selW = null; RD.sheet = ''; audPlay(audReaderList(+v), 'reader'); return; }
   if (a === 'audTog'){ audToggle(); return; }
   if (a === 'audBack'){ audSkip(-1); return; }
@@ -6021,6 +6094,7 @@ app.addEventListener('click', e => {
   if (a === 'bkDel'){ bookDelete(+v); return; }
   if (a === 'bkOpen'){ bookOpen(+v); return; }
   if (a === 'rdTf'){ R().tf = !tfOn(); save(); render(); return; }
+  if (a === 'tafMore'){ RD.tafo = !(RD.tafo === true); render(); return; }
   if (a === 'rdTfRetry'){ const s = gidToSA(RD.sel)[0]; delete tfErr[tfKind() + s]; render(); return; }
   if (a === 'tfKind'){ R().tfk = v; save(); render(); return; }
   if (a === 'picSur'){ if (AU && AU.ctx === 'pic') audStop(true); picOpen(+v, S.pic && S.pic.s === +v && view === 'pic' ? S.pic.i : 0); return; }
