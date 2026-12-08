@@ -283,8 +283,9 @@ html[dir="ltr"] .tile .tline, html[dir="ltr"] .tile b{text-align:left}
 .tafbar .more{background:none;border:0;color:var(--accent);font:inherit;font-size:.86rem;font-weight:700;padding:3px 0 0;cursor:pointer}
 .tafbar .btn{margin-top:7px}
 .tafbar small{color:var(--muted);font-size:.72rem;display:block;margin-top:5px}
-.reader.hasau .tafbar{bottom:136px}
+.reader.hasau .tafbar{bottom:calc(56px + var(--aubh,80px) + env(safe-area-inset-bottom))}
 .reader.fs .tafbar{bottom:12px;max-width:min(620px,calc(100vw - 24px))}
+.reader.fs.hasau .tafbar{bottom:calc(12px + var(--aubh,80px))}
 body:has(.tafbar) #toTop{display:none}
 .mlist{max-height:40vh;overflow-y:auto}
 .flow{display:block;text-align:justify;text-align-last:center;line-height:2.3;background-image:linear-gradient(to bottom,transparent calc(100% - 1px),color-mix(in srgb,var(--accent) 28%,transparent) calc(100% - 1px));background-size:100% 2.3em;padding:0 .08em}
@@ -4247,6 +4248,12 @@ function pageHtml(p){
 }
 function layoutPage(){
   const box = document.getElementById('mlines'); if (!box) return;
+  {
+    /* the real height of the listening controls: the page is sized to the space left above them in full screen,
+       and the tafsir strip sits on top of them, so neither one covers the other whatever height the bar happens to be */
+    const rd = box.closest('.reader'), bar = document.querySelector('.aubar');
+    if (rd) rd.style.setProperty('--aubh', (bar ? Math.round(bar.offsetHeight) + 26 : 0) + 'px');
+  }
   /* full screen sets these widths below: clear them first, or each pass measures the last one and shrinks */
   const paper0 = box.parentElement, frame0 = paper0 && paper0.parentElement;
   box.style.width = '';
@@ -4266,11 +4273,6 @@ function layoutPage(){
   if (box.classList.contains('tj') && sums.length) maxEm = Math.max(...sums) / 20 + (box.classList.contains('opening') ? 0.6 : 0.2);
   else if (box.classList.contains('opening') && sums.length) maxEm = Math.max(...sums) / 20 + 0.6;
   let fs = Math.min(W / (maxEm * 1.02), isLand() ? 72 : 46);
-  if (RFS){
-    /* the page is sized to the space left above the listening controls, whatever height they happen to be */
-    const rd = box.closest('.reader'), bar = document.querySelector('.aubar');
-    if (rd) rd.style.setProperty('--aubh', (bar ? Math.round(bar.offsetHeight) + 26 : 0) + 'px');
-  }
   if (RFS && paper0){
     /* Full screen shows the whole page at once, the way it sits in the printed mushaf, so the size is whichever
        of the width and the height runs out first. Height grows in step with the text size, so one measurement
@@ -5788,7 +5790,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !IN_CLAUDE
 /* The phone keeps the app open in the background, so a new version would only arrive after a full restart.
    When the app comes back to the screen, check a tiny version file and reload if there is a newer version
    (immediately, even during a session: the newest build always wins). */
-const BUILD = 'r442'; window.APPV = BUILD;
+const BUILD = 'r443'; window.APPV = BUILD;
 function checkUpdate(){
   if (!navigator.onLine) return;
   fetch('version.txt?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.text() : '').then(v => {
