@@ -3822,20 +3822,14 @@ function tafFollow(){
   if (Math.abs(by) < 8) return;
   window.scrollTo({top: Math.max(0, scrollY + by), behavior: 'smooth'});
 }
-/* on a computer, resting the mouse on an ayah opens its tafsir without a click */
-let tafHovT = null;
-function tafHoverInit(){
-  if (!window.matchMedia || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
-  document.addEventListener('mouseover', e => {
-    if (view !== 'reader' || !RD || RD.sheet) return;
-    clearTimeout(tafHovT);
-    const el = e.target.closest && e.target.closest('[data-act="ayah"]');
-    if (!el) return;
-    const g = +el.dataset.v;
-    if (!g || g === RD.sel) return;
-    tafHovT = setTimeout(() => { if (view !== 'reader' || !RD) return; RD.sel = g; RD.selW = null; RD.tafo = false; render(); }, 420);
-  });
-}
+/* on a computer, a click away from the mushaf page and away from the strip closes the tafsir */
+document.addEventListener('click', e => {
+  if (view !== 'reader' || !RD || !RD.sel) return;
+  const t = e.target;
+  if (!t || !t.closest || t.closest('#mpaper') || t.closest('.tafbar')) return;
+  RD.sel = null; RD.selW = null; RD.tafo = false;
+  if (!t.closest('[data-act]')) render();
+}, true);
 function tfBox(s, a){
   if (!tfOn()) return '';
   const k = tfKind(), id = k + s;
@@ -4342,7 +4336,6 @@ document.addEventListener('fullscreenchange', () => {
   if (!document.fullscreenElement && RFS){ RFS = false; render(); }
   else if (view === 'reader') setTimeout(() => { try { layoutPage(); } catch (e) {} }, 120);
 });
-try { tafHoverInit(); } catch (e) {}
 let wasLand = isLand();
 /* iPhone reports the rotation in steps (resize first, orientation later), so check on every signal and once more shortly after. */
 function landCheck(){ if (view !== 'reader') return false; const l = isLand(); if (l !== wasLand){ wasLand = l; render(); return true; } return false; }
@@ -5794,7 +5787,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !IN_CLAUDE
 /* The phone keeps the app open in the background, so a new version would only arrive after a full restart.
    When the app comes back to the screen, check a tiny version file and reload if there is a newer version
    (immediately, even during a session: the newest build always wins). */
-const BUILD = 'r440'; window.APPV = BUILD;
+const BUILD = 'r441'; window.APPV = BUILD;
 function checkUpdate(){
   if (!navigator.onLine) return;
   fetch('version.txt?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.text() : '').then(v => {
