@@ -3843,12 +3843,23 @@ function audLoad(){
   if (AU.ctx === 'reader' && view === 'reader' && RD){ const p = gPage(AU.list[AU.i]); if (p !== RD.page){ goPage(p); return; } }
   render();
 }
+/* the illustrated mushaf shows one scene at a time: when the reciter finishes a scene, turn to the next one
+   and carry on, instead of falling silent in the middle of the surah */
+function picAuto(){
+  if (view !== 'pics') return false;
+  const L = SC[PIC.s]; if (!L || PIC.i >= L.length - 1) return false;
+  PIC.i++; S.pic = {s: PIC.s, i: PIC.i}; save();
+  const r = L[PIC.i], gs = []; for (let k = r[0]; k <= r[1]; k++) gs.push(saToG(PIC.s, k));
+  window.scrollTo(0, 0);
+  audPlay(gs, 'pic');
+  return true;
+}
 function audNext(){
   if (!AU) return;
   AU.done++;
   if (AU.done < aRep()){ audEl.currentTime = 0; audEl.play().catch(() => {}); render(); return; }
   AU.done = 0; AU.i++;
-  if (AU.i >= AU.list.length){ audStop(); return; }
+  if (AU.i >= AU.list.length){ if (AU.ctx === 'pic' && picAuto()) return; audStop(); return; }
   audLoad();
 }
 function audStop(quiet){
@@ -5710,7 +5721,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !IN_CLAUDE
 /* The phone keeps the app open in the background, so a new version would only arrive after a full restart.
    When the app comes back to the screen, check a tiny version file and reload if there is a newer version
    (immediately, even during a session: the newest build always wins). */
-const BUILD = 'r438'; window.APPV = BUILD;
+const BUILD = 'r439'; window.APPV = BUILD;
 function checkUpdate(){
   if (!navigator.onLine) return;
   fetch('version.txt?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.text() : '').then(v => {
