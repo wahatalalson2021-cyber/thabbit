@@ -5109,6 +5109,8 @@ function vPicS(){
   const rng = a === b ? 'الآية ' + AR(a) : 'الآيات ' + AR(a) + ' إلى ' + AR(b);
   const lbl = !on ? (a === b ? 'استمع للآية' : 'استمع للآيات') : AU.err ? 'تعذّر التشغيل، أعد المحاولة' : AU.load ? 'جاري التحميل...' : AU.paused ? 'تابع الاستماع' : 'إيقاف مؤقت';
   h += `<div class="picbar"><label>المشهد<select id="picSel" aria-label="اختر المشهد">${L.map((x, k) => `<option value="${k}"${k === i ? ' selected' : ''}>${AR(k + 1)} · ${x[0] === x[1] ? 'الآية ' + AR(x[0]) : 'الآيات ' + AR(x[0]) + ' إلى ' + AR(x[1])}</option>`).join('')}</select></label><label class="pica">انتقل إلى آية<input id="picA" type="number" inputmode="numeric" min="1" max="${nAy(s)}" aria-label="رقم الآية"></label><button class="btn ghost" data-act="picGo">انتقل</button></div>`;
+  /* the listening button used to sit under the drawing, and a tall drawing pushed it off the screen: it belongs above, where it is seen at once */
+  h += `<div class="aurow"><button class="btn soft" data-act="picAud" data-v="${gs.join(',')}">${on && !AU.paused && !AU.err ? PAUSE_SVG : PLAY_SVG}${lbl}</button><span class="aurec" title="القارئ">${recSelect()}</span></div>`;
   const hd = `<div class="schead"><b>${rng}</b><span class="muted">مشهد ${AR(i + 1)} من ${AR(L.length)}</span></div>`;
   if (isEn()){
     /* English: the drawing is cut between one verse and the next, and each verse's meaning goes right under its own picture.
@@ -5120,7 +5122,6 @@ function vPicS(){
       <p class="encred">Translation: The Clear Quran, Talal Itani (CC BY-ND)</p></div>`;
   }
   else h += `<div class="scene">${hd}<div class="scwrap${PIC.big ? ' big' : ''}" data-act="picBig"><svg viewBox="0 0 680 ${H}" role="img" aria-label="رسم ${rng} من سورة ${Q[s - 1][0]}">${body}</svg></div><small class="muted">${PIC.big ? 'اضغط الرسم ليعود صغيرًا.' : 'اضغط الرسم لتكبيره.'}</small></div>`;
-  h += `<div class="aurow"><button class="btn soft" data-act="picAud" data-v="${gs.join(',')}">${on && !AU.paused && !AU.err ? PAUSE_SVG : PLAY_SVG}${lbl}</button><span class="aurec" title="القارئ">${recSelect()}</span></div>`;
   const prev = i > 0 ? `<button class="btn ghost" data-act="picNav" data-v="-1">المشهد السابق</button>` : s > 1 ? `<button class="btn ghost" data-act="picSur" data-v="${s - 1}">سورة ${Q[s - 2][0]}</button>` : '';
   const next = i < L.length - 1 ? `<button class="btn" data-act="picNav" data-v="1">المشهد التالي</button>` : s < 114 ? `<button class="btn" data-act="picSur" data-v="${s + 1}">سورة ${Q[s][0]}</button>` : '';
   h += `<div class="rnav">${prev}${next}</div><button class="btn ghost" data-act="picHifz">${TI.hifz}احفظ هذا المقطع</button></main>`;
@@ -5692,7 +5693,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !IN_CLAUDE
 /* The phone keeps the app open in the background, so a new version would only arrive after a full restart.
    When the app comes back to the screen, check a tiny version file and reload if there is a newer version
    (immediately, even during a session: the newest build always wins). */
-const BUILD = 'r438'; window.APPV = BUILD;
+const BUILD = 'r437'; window.APPV = BUILD;
 function checkUpdate(){
   if (!navigator.onLine) return;
   fetch('version.txt?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.text() : '').then(v => {
