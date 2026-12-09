@@ -3932,7 +3932,7 @@ function audLoad(){
 /* the illustrated mushaf shows one scene at a time: when the reciter finishes a scene, turn to the next one
    and carry on, instead of falling silent in the middle of the surah */
 let picTurnT = null;
-const PIC_GAP = 3200;
+const PIC_GAP = 1400;
 function picAuto(){
   if (view !== 'pics') return false;
   const L = SC[PIC.s]; if (!L || PIC.i >= L.length - 1) return false;
@@ -5836,7 +5836,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !IN_CLAUDE
 /* The phone keeps the app open in the background, so a new version would only arrive after a full restart.
    When the app comes back to the screen, check a tiny version file and reload if there is a newer version
    (immediately, even during a session: the newest build always wins). */
-const BUILD = 'r445'; window.APPV = BUILD;
+const BUILD = 'r446'; window.APPV = BUILD;
 function checkUpdate(){
   if (!navigator.onLine) return;
   fetch('version.txt?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.text() : '').then(v => {
