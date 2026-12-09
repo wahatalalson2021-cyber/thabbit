@@ -330,6 +330,13 @@ body:has(.tafbar) #toTop{display:none}
 .aubar button{border:0;background:rgb(255 255 255 / .16);color:#fff;border-radius:10px;height:38px;min-width:38px;padding:0 10px;font:inherit;font-size:.85rem;cursor:pointer;display:grid;place-items:center}
 .aubar button[aria-pressed="true"]{background:#fff;color:var(--accent)}
 .aubar .aup{width:44px;height:44px;border-radius:50%;background:#fff;color:var(--accent);padding:0}
+/* while the illustrated mushaf is reciting, the controls stay on the screen: the drawing is tall, so the
+   button at the top of the page scrolls out of sight and there was no way to stop without scrolling back up */
+.picctl{position:fixed;left:10px;right:10px;bottom:calc(14px + env(safe-area-inset-bottom));max-width:430px;margin:0 auto;z-index:9;display:flex;align-items:center;gap:8px;background:var(--accent);color:#fff;border-radius:999px;padding:6px 8px;box-shadow:0 6px 22px rgb(0 0 0 / .28)}
+.picctl button{background:rgb(255 255 255 / .16);border:0;color:#fff;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;cursor:pointer;flex:0 0 auto;font-size:1.05rem;line-height:1}
+.picctl .p{background:#fff;color:var(--accent)}
+.picctl svg{width:20px;height:20px}
+.picctl b{flex:1;text-align:center;font-size:.8rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .aubar .aus{width:38px;padding:0}
 .aubar .aus svg{width:21px;height:21px}
 .aubar .aus.flip svg{transform:scaleX(-1)}
@@ -3924,13 +3931,24 @@ function audLoad(){
 }
 /* the illustrated mushaf shows one scene at a time: when the reciter finishes a scene, turn to the next one
    and carry on, instead of falling silent in the middle of the surah */
+let picTurnT = null;
+const PIC_GAP = 3200;
 function picAuto(){
   if (view !== 'pics') return false;
   const L = SC[PIC.s]; if (!L || PIC.i >= L.length - 1) return false;
-  PIC.i++; S.pic = {s: PIC.s, i: PIC.i}; save();
-  const r = L[PIC.i], gs = []; for (let k = r[0]; k <= r[1]; k++) gs.push(saToG(PIC.s, k));
-  window.scrollTo(0, 0);
-  audPlay(gs, 'pic');
+  /* wait on the last ayah of the scene for a moment, so its drawing is seen before the page turns */
+  AU.i = AU.list.length - 1; AU.turning = true; render();
+  clearTimeout(picTurnT);
+  picTurnT = setTimeout(() => {
+    if (view !== 'pics' || !AU || AU.ctx !== 'pic' || !AU.turning) return;
+    const L2 = SC[PIC.s];
+    if (!L2 || PIC.i >= L2.length - 1){ audStop(); return; }
+    PIC.i++; S.pic = {s: PIC.s, i: PIC.i}; save();
+    const r = L2[PIC.i], gs = []; for (let k = r[0]; k <= r[1]; k++) gs.push(saToG(PIC.s, k));
+    window.scrollTo(0, 0);
+    AU.turning = false;
+    audPlay(gs, 'pic');
+  }, PIC_GAP);
   return true;
 }
 function audNext(){
@@ -3942,11 +3960,13 @@ function audNext(){
   audLoad();
 }
 function audStop(quiet){
+  clearTimeout(picTurnT);
   if (audEl && audEl.getAttribute('src')){ audEl.pause(); audEl.removeAttribute('src'); try { audEl.load(); } catch (e) {} }
   const had = !!AU; AU = null; if (had && !quiet) render();
 }
 function audToggle(){
   if (!AU) return;
+  if (AU.turning){ clearTimeout(picTurnT); AU.turning = false; AU.paused = true; render(); return; }
   if (AU.err){ AU.err = false; AU.load = true; AU.full = null; audLoad(); return; }
   if (audEl.paused){ audEl.play().catch(() => {}); AU.paused = false; } else { audEl.pause(); AU.paused = true; }
   render();
@@ -5155,13 +5175,25 @@ function picFollow(){
   const el = document.querySelector('.pslices .on') || document.querySelector('.scene .cur');
   if (!el) return;
   const r = el.getBoundingClientRect();
+  let rTop = r.top, rBot = r.bottom;
+  /* the frame marks only the line of the ayah; its drawing lies underneath, down to the next ayah's line.
+     Measure that whole piece, or a tall drawing is left cut off below the fold. */
+  const host = el.closest ? el.closest('svg') : null;
+  if (host && el.hasAttribute && el.hasAttribute('data-a')){
+    const all = Array.prototype.slice.call(host.querySelectorAll('[data-a]')), j = all.indexOf(el);
+    const nx = j >= 0 ? all[j + 1] : null;
+    const nb = nx ? nx.getBoundingClientRect().top : host.getBoundingClientRect().bottom;
+    if (nb > rTop) rBot = nb;
+  }
   let top = 8, bottom = innerHeight - 8;
-  document.querySelectorAll('.rtool, .aubar, .tabs').forEach(e => {
+  document.querySelectorAll('.rtool, .aubar, .tabs, .picctl').forEach(e => {
     const b = e.getBoundingClientRect();
     if (b.height && b.top < innerHeight) bottom = Math.min(bottom, b.top - 10);
   });
   const band = bottom - top; if (band < 80) return;
-  const by = r.top - (top + band * 0.14);
+  /* show as much of the piece as fits, from its top, instead of parking the ayah a fixed distance down */
+  const vh = Math.max(12, rBot - rTop), want = vh >= band * 0.92 ? top + 4 : top + (band - vh) / 2;
+  const by = rTop - want;
   if (Math.abs(by) < 10) return;
   window.scrollTo({top: Math.max(0, scrollY + by), behavior: 'smooth'});
 }
@@ -5226,7 +5258,16 @@ function vPicS(){
   else h += `<div class="scene">${hd}<div class="scwrap${PIC.big ? ' big' : ''}" data-act="picBig"><svg viewBox="0 0 680 ${H}" role="img" aria-label="رسم ${rng} من سورة ${Q[s - 1][0]}">${body}</svg></div><small class="muted">${PIC.big ? 'اضغط الرسم ليعود صغيرًا.' : 'اضغط الرسم لتكبيره.'}</small></div>`;
   const prev = i > 0 ? `<button class="btn ghost" data-act="picNav" data-v="-1">المشهد السابق</button>` : s > 1 ? `<button class="btn ghost" data-act="picSur" data-v="${s - 1}">سورة ${Q[s - 2][0]}</button>` : '';
   const next = i < L.length - 1 ? `<button class="btn" data-act="picNav" data-v="1">المشهد التالي</button>` : s < 114 ? `<button class="btn" data-act="picSur" data-v="${s + 1}">سورة ${Q[s][0]}</button>` : '';
-  h += `<div class="rnav">${prev}${next}</div><button class="btn ghost" data-act="picHifz">${TI.hifz}احفظ هذا المقطع</button></main>`;
+  h += `<div class="rnav">${prev}${next}</div><button class="btn ghost" data-act="picHifz">${TI.hifz}احفظ هذا المقطع</button>`;
+  if (on){
+    const note = AU.turning ? (isEn() ? 'Next scene in a moment...' : 'المشهد التالي بعد لحظة...')
+      : isEn() ? `Scene ${i + 1} of ${L.length}` : `مشهد ${AR(i + 1)} من ${AR(L.length)}`;
+    h += `<div class="picctl" role="region" aria-label="التحكم في الاستماع">`
+      + `<button class="p" data-act="picAud" data-v="${gs.join(',')}" aria-label="${AU.paused || AU.err ? 'تشغيل' : 'إيقاف مؤقت'}">${AU.paused || AU.err ? PLAY_SVG : PAUSE_SVG}</button>`
+      + `<b class="nt">${note}</b>`
+      + `<button data-act="audStop" aria-label="إيقاف القراءة">✕</button></div>`;
+  }
+  h += '</main>';
   return h;
 }
 /* two automatic links between an ayah and the next, beside the written bridge: the last letter of the ayah is the first letter of the next, and words of the ayah that come again in the next */
@@ -5795,7 +5836,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !IN_CLAUDE
 /* The phone keeps the app open in the background, so a new version would only arrive after a full restart.
    When the app comes back to the screen, check a tiny version file and reload if there is a newer version
    (immediately, even during a session: the newest build always wins). */
-const BUILD = 'r444'; window.APPV = BUILD;
+const BUILD = 'r445'; window.APPV = BUILD;
 function checkUpdate(){
   if (!navigator.onLine) return;
   fetch('version.txt?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.text() : '').then(v => {
