@@ -377,10 +377,18 @@ body:has(.tafbar) #toTop{display:none}
 .libic svg{width:24px;height:24px}
 .libt{flex:1;display:flex;flex-direction:column;line-height:1.5}
 .libt small{color:var(--muted)}
-.mm{display:flex;flex-direction:column;align-items:stretch;gap:0;margin:6px 0 10px}
-.mmc{align-self:center;text-align:center;background:var(--accent);color:#fff;border-radius:22px;padding:12px 18px;max-width:92%;box-shadow:0 6px 18px rgb(0 0 0 / .12);position:relative;z-index:1}
-.mmc b{display:block;font-family:var(--f-quran);font-size:1.5rem;line-height:1.5;font-weight:400}.mmc small{display:block;font-size:.88rem;line-height:1.7;opacity:.95}
-.mmway{position:relative;margin-top:10px;padding:4px 0}
+/* The surah map as a hand-drawn mind map: a ribbon title, the aim of the surah under it,
+   then a spine down the side with a curved arm reaching out to every topic. */
+.mm{position:relative;margin:6px 0 10px;background:#FCFAEE;border:1px solid #E6DFC4;border-radius:18px;padding:18px 12px 20px}
+.mmrib{position:relative;z-index:0;display:flex;justify-content:center;margin:0 0 16px}
+.mmrib b{position:relative;background:linear-gradient(180deg,#FBE9AE,#F3D07C);border:2px solid #E0B94A;border-radius:6px;padding:6px 28px;font-family:var(--f-quran);font-size:1.45rem;font-weight:400;color:#6B4A22;line-height:1.7;white-space:nowrap}
+.mmrib b::before,.mmrib b::after{content:"";position:absolute;top:6px;width:24px;height:calc(100% - 12px);background:#EFC976;border:2px solid #E0B94A;z-index:-1}
+.mmrib b::before{right:-22px;clip-path:polygon(0 0,100% 0,64% 50%,100% 100%,0 100%)}
+.mmrib b::after{left:-22px;clip-path:polygon(100% 0,0 0,36% 50%,0 100%,100% 100%)}
+.mmc{text-align:center;background:#CFE7DB;border:2px solid #9CC9B6;color:#17382C;border-radius:16px;padding:8px 14px;margin:0 auto;max-width:94%;position:relative;z-index:1}
+.mmc i{display:block;font-style:normal;font-size:.72rem;font-weight:700;color:#4A7765}
+.mmc small{display:block;font-size:.95rem;line-height:1.75;font-weight:600}
+.mmway{position:relative;margin-top:30px;padding:2px 0}
 .brg{margin:6px 0 4px;border:1.5px dashed color-mix(in srgb,var(--accent) 45%,transparent);border-radius:14px;padding:6px 10px;background:var(--surface);cursor:pointer}
 .brg-t{display:flex;align-items:center;gap:8px;color:var(--accent);font-size:.92rem;font-weight:600}.brg-t svg{width:20px;height:20px;flex:none}
 .brg-i{margin-inline-start:auto;display:flex;gap:4px;font-style:normal;opacity:.85}.brg-i svg{width:22px!important;height:22px!important}
@@ -413,19 +421,20 @@ body:has(.tafbar) #toTop{display:none}
 .apic-g{margin:4px 0 0;font-size:.9rem;line-height:1.7;text-align:center}
 .apic-m{color:var(--accent);font-size:.75rem;white-space:nowrap}
 .apic-t{margin:8px 0 0;padding-top:8px;border-top:1px dashed var(--line);font-size:.92rem;line-height:1.9}.apic-t small{color:var(--muted);font-size:.72rem}
-.mmtest{display:block;margin:12px auto 0;border:1px dashed var(--accent);background:transparent;color:var(--accent);border-radius:999px;padding:5px 14px;font:inherit;font-size:.88rem;cursor:pointer}.mmtest[aria-pressed="true"]{background:var(--accent);color:#fff;border-style:solid}
-.mmst.hid{cursor:pointer}.mmst.hid .mmcard{border-style:dashed}.mmq{color:var(--muted);font-weight:400!important;font-size:.9rem!important}
+.mmtest{display:block;margin:14px auto 0;border:1px dashed var(--accent);background:transparent;color:var(--accent);border-radius:999px;padding:5px 14px;font:inherit;font-size:.88rem;cursor:pointer}.mmtest[aria-pressed="true"]{background:var(--accent);color:#fff;border-style:solid}
+.mmst.hid{cursor:pointer;border-style:dashed}.mmq{color:var(--muted);font-weight:400!important;font-size:.9rem!important}
 .mmpath{position:absolute;inset:0;pointer-events:none;overflow:visible}
-.mmroad{fill:none;stroke:color-mix(in srgb,var(--ink) 14%,transparent);stroke-width:14;stroke-linecap:round}
-.mmlane{fill:none;stroke:var(--surface);stroke-width:2;stroke-dasharray:7 8;stroke-linecap:round}
-.mmst{position:relative;display:flex;align-items:center;gap:10px;margin:0 0 18px}.mmst.l{flex-direction:row-reverse}
-.mmdot{position:relative;z-index:1;flex:none;width:58px;height:58px;border-radius:50%;background:var(--surface);border:3px solid var(--c);color:var(--c);display:grid;place-items:center}
-.mmdot svg{width:30px;height:30px}
-.mmno{position:absolute;top:-6px;inset-inline-end:-6px;min-width:22px;height:22px;border-radius:11px;background:var(--c);color:#fff;font-size:.8rem;display:grid;place-items:center;padding:0 5px}
-.mmcard{position:relative;z-index:1;flex:1;min-width:0;border-radius:14px;padding:7px 11px;background:color-mix(in srgb,var(--c) 9%,var(--surface));border:1.5px solid color-mix(in srgb,var(--c) 45%,transparent)}
-.mmcard b{display:block;font-size:1rem;line-height:1.6}.mmr{font-size:.78rem;color:var(--c);font-weight:700}
-.mmst.on .mmcard{background:color-mix(in srgb,var(--c) 20%,var(--surface));border-color:var(--c)}.mmst.on .mmdot{background:var(--c);color:#fff}.mmst.on .mmno{background:var(--ink)}
-.mmp{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}.mmp span{font-family:var(--f-quran);font-size:1.05rem;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:0 10px;line-height:1.9}
+.mmspine{fill:none;stroke:#216B77;stroke-width:3;stroke-linecap:round}
+.mmarm{fill:none;stroke:#3C8A95;stroke-width:2.4;stroke-linecap:round}
+.mmst{position:relative;z-index:1;margin:0 44px 15px 0;border-radius:15px;padding:8px 12px 9px;background:color-mix(in srgb,var(--c) 13%,#fff);border:1.8px solid color-mix(in srgb,var(--c) 50%,transparent)}
+.mmhead{display:flex;align-items:center;gap:8px}
+.mmno{flex:none;width:25px;height:25px;border-radius:50%;background:var(--c);color:#fff;font-size:.8rem;font-weight:700;display:grid;place-items:center}
+.mmic{flex:none;color:var(--c);display:grid;place-items:center}.mmic svg{width:25px;height:25px}
+.mmst b{flex:1;min-width:0;font-size:1rem;line-height:1.55;font-weight:700}
+.mmr{flex:none;font-size:.74rem;color:var(--c);font-weight:700;background:#fff;border:1px solid color-mix(in srgb,var(--c) 35%,transparent);border-radius:999px;padding:1px 8px;white-space:nowrap}
+.mmst.on{background:color-mix(in srgb,var(--c) 26%,#fff);border-color:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 18%,transparent)}
+.mmp{display:flex;flex-wrap:wrap;gap:5px;margin:7px 0 0 0;padding-top:7px;border-top:1px dashed color-mix(in srgb,var(--c) 32%,transparent)}
+.mmp span{font-family:var(--f-quran);font-size:1.05rem;background:#fff;border:1px solid color-mix(in srgb,var(--c) 28%,transparent);border-radius:999px;padding:0 10px;line-height:1.9}
 .mmp i{font-style:normal;font-family:var(--f-ui);font-size:.72rem;color:var(--muted);margin-inline-end:6px}
 .mmst.c0{--c:#0d6a60}.mmst.c1{--c:#b5771c}.mmst.c2{--c:#2f6fb0}.mmst.c3{--c:#8a4fb0}.mmst.c4{--c:#b4413a}.mmst.c5{--c:#2c8a4b}
 .rdbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 0 6px}.rdbar .dots{margin:0}.rdhint{margin:0 0 4px;font-size:.85rem}
@@ -5309,26 +5318,37 @@ function mmHtml(s, from, to){
   /* the surah as a road: numbered stations in order, each with a picture taken from its ayat, joined by a winding path */
   /* «اختبر ترتيبك»: the titles are hidden and only the pictures stay; tap a station to check it */
   const T = MMT.s === s ? MMT : null;
-  let h = `<div class="mm${T ? ' test' : ''}"><div class="mmc"><b>سورة ${Q[s - 1][0]}</b><small>${esc(d.o)}</small></div>
-    <button class="mmtest" data-act="mmTest" data-v="${s}" aria-pressed="${!!T}">${T ? 'أظهر كل العناوين' : 'اختبر ترتيبك: أخفِ العناوين'}</button>
+  let h = `<div class="mm${T ? ' test' : ''}"><div class="mmrib"><b>سورة ${Q[s - 1][0]}</b></div>
+    <div class="mmc"><i>مقصد السورة</i><small>${esc(d.o)}</small></div>
     <div class="mmway"><svg class="mmpath" aria-hidden="true"></svg>`;
   d.t.forEach(([a, b, t, ic], i) => {
     const on = from != null && a <= to && b >= from, pg = d.p.filter(([, x]) => x >= a && x <= b);
     const hid = T && !T.open.has(i);
-    h += `<div class="mmst ${i % 2 ? 'l' : 'r'} c${i % 6}${on ? ' on' : ''}${hid ? ' hid' : ''}"${T ? ` data-act="mmRev" data-v="${i}"` : ''}><div class="mmdot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${MMI[ic] || ''}</svg><b class="mmno">${AR(i + 1)}</b></div>
-      <div class="mmcard"><span class="mmr">${a === b ? 'الآية ' + AR(a) : 'الآيات ' + AR(a) + '-' + AR(b)}</span>${hid ? '<b class="mmq">ما موضوع هذه المحطة؟ اضغط لتكشفه</b>' : `<b>${esc(t)}</b>`}${!hid && pg.length ? `<div class="mmp">${pg.map(([n, x]) => `<span><i>ص ${AR(n)}</i>${w3(x)}</span>`).join('')}</div>` : ''}</div></div>`;
+    h += `<div class="mmst c${i % 6}${on ? ' on' : ''}${hid ? ' hid' : ''}"${T ? ` data-act="mmRev" data-v="${i}"` : ''}>
+      <div class="mmhead"><span class="mmno">${AR(i + 1)}</span><span class="mmic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${MMI[ic] || ''}</svg></span>${hid ? '<b class="mmq">ما موضوع هذه المحطة؟ اضغط لتكشفه</b>' : `<b>${esc(t)}</b>`}<span class="mmr">${a === b ? AR(a) : AR(a) + ' إلى ' + AR(b)}</span></div>
+      ${!hid && pg.length ? `<div class="mmp">${pg.map(([n, x]) => `<span><i>ص ${AR(n)}</i>${w3(x)}</span>`).join('')}</div>` : ''}</div>`;
   });
-  return h + `</div></div>`;
+  return h + `</div><button class="mmtest" data-act="mmTest" data-v="${s}" aria-pressed="${!!T}">${T ? 'أظهر كل العناوين' : 'اختبر ترتيبك: أخفِ العناوين'}</button></div>`;
 }
-/* draw the road through the station circles once the page is laid out */
+/* draw the spine and the curved arm reaching out to every topic, once the page is laid out */
 function mmPath(){
   document.querySelectorAll('.mmway').forEach(w => {
-    const sv = w.querySelector('.mmpath'), R = w.getBoundingClientRect(), pts = [...w.querySelectorAll('.mmdot')].map(e => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2 - R.left, r.top + r.height / 2 - R.top]; });
-    if (!sv || pts.length < 2){ if (sv) sv.innerHTML = ''; return; }
-    let d = `M${pts[0][0]} ${pts[0][1]}`;
-    for (let i = 1; i < pts.length; i++){ const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], m = (y1 - y0) / 2; d += ` C${x0} ${y0 + m} ${x1} ${y1 - m} ${x1} ${y1}`; }
-    sv.setAttribute('width', R.width); sv.setAttribute('height', R.height); sv.setAttribute('viewBox', `0 0 ${R.width} ${R.height}`);
-    sv.innerHTML = `<path d="${d}" class="mmroad"/><path d="${d}" class="mmlane"/>`;
+    const sv = w.querySelector('.mmpath'); if (!sv) return;
+    const R = w.getBoundingClientRect(), sts = Array.prototype.slice.call(w.querySelectorAll('.mmst'));
+    if (!sts.length){ sv.innerHTML = ''; return; }
+    const W = R.width, H = R.height, sx = W - 20;
+    const rows = sts.map(e => {
+      const hd = e.querySelector('.mmhead') || e, hr = hd.getBoundingClientRect(), br = e.getBoundingClientRect();
+      return [hr.top + hr.height / 2 - R.top, br.right - R.left];
+    });
+    const last = rows[rows.length - 1][0];
+    let arms = '';
+    rows.forEach(([y, ex]) => {
+      arms += `<path class="mmarm" d="M${sx} ${y - 15} C${sx} ${y} ${ex + 16} ${y} ${ex + 3} ${y}" marker-end="url(#mmah)"/>`;
+    });
+    sv.setAttribute('width', W); sv.setAttribute('height', H); sv.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    sv.innerHTML = `<defs><marker id="mmah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#3C8A95"></path></marker></defs>`
+      + `<path class="mmspine" d="M${W / 2} -26 C${W / 2} -12 ${sx} -20 ${sx} 2 L${sx} ${last}"/>${arms}`;
   });
 }
 window.addEventListener('resize', () => requestAnimationFrame(mmPath));
@@ -5836,7 +5856,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !IN_CLAUDE
 /* The phone keeps the app open in the background, so a new version would only arrive after a full restart.
    When the app comes back to the screen, check a tiny version file and reload if there is a newer version
    (immediately, even during a session: the newest build always wins). */
-const BUILD = 'r487'; window.APPV = BUILD;
+const BUILD = 'r447'; window.APPV = BUILD;
 function checkUpdate(){
   if (!navigator.onLine) return;
   fetch('version.txt?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.text() : '').then(v => {
