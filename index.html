@@ -3877,8 +3877,8 @@ function audInit(){
   if (audEl) return;
   audEl = new Audio(); audEl.preload = 'auto';
   audEl.addEventListener('ended', () => { if (AU && AU.full){ audStop(); return; } audNext(); });
-  audEl.addEventListener('timeupdate', audFullTick);
-  audEl.addEventListener('loadedmetadata', () => { if (AU && AU.seekTo != null){ try { audEl.currentTime = AU.seekTo; } catch (e) {} AU.seekTo = null; } });
+  audEl.addEventListener('timeupdate', audFullTick); audEl.addEventListener('timeupdate', picTick);
+  audEl.addEventListener('loadedmetadata', () => { if (AU && AU.seekTo != null){ try { audEl.currentTime = AU.seekTo; } catch (e) {} AU.seekTo = null; } if (AU && AU.seekFrac){ try { audEl.currentTime = audEl.duration * AU.seekFrac; } catch (e) {} AU.seekFrac = 0; } });
   audEl.addEventListener('playing', () => { if (AU){ AU.load = false; AU.paused = false; AU.err = false; render(); } });
   audEl.addEventListener('waiting', () => { if (AU && !AU.load){ AU.load = true; render(); } });
   audEl.addEventListener('error', () => { if (AU && AU.full && audEl.getAttribute('src')){ AU.full = null; AU.load = true; audLoad(); return; }
@@ -3944,15 +3944,15 @@ let picTurnT = null;
 const PIC_GAP = 1400;
 function picAuto(){
   if (view !== 'pics') return false;
-  const L = SC[PIC.s]; if (!L || PIC.i >= L.length - 1) return false;
+  const L = SC[PIC.s]; if (!L || picRun(L, PIC.i)[1] >= L.length - 1) return false;
   /* wait on the last ayah of the scene for a moment, so its drawing is seen before the page turns */
   AU.i = AU.list.length - 1; AU.turning = true; render();
   clearTimeout(picTurnT);
   picTurnT = setTimeout(() => {
     if (view !== 'pics' || !AU || AU.ctx !== 'pic' || !AU.turning) return;
     const L2 = SC[PIC.s];
-    if (!L2 || PIC.i >= L2.length - 1){ audStop(); return; }
-    PIC.i++; S.pic = {s: PIC.s, i: PIC.i}; save();
+    if (!L2 || picRun(L2, PIC.i)[1] >= L2.length - 1){ audStop(); return; }
+    PIC.i = picRun(L2, PIC.i)[1] + 1; S.pic = {s: PIC.s, i: PIC.i}; save();
     const r = L2[PIC.i], gs = []; for (let k = r[0]; k <= r[1]; k++) gs.push(saToG(PIC.s, k));
     window.scrollTo(0, 0);
     AU.turning = false;
@@ -5144,6 +5144,15 @@ let PIC = {s: 1, i: 0, big: false};
 function picBigGet(){ try { return S.picbig === 1; } catch (e) { return false; } }
 function picOpen(s, i){ PIC = {s, i: i || 0, big: picBigGet()}; S.pic = {s, i: PIC.i}; save(); view = 'pics'; scLoad(s); render(); window.scrollTo(0, 0); }
 function picSet(i){ if (AU && AU.ctx === 'pic') audStop(true); PIC.i = i; PIC.big = picBigGet(); S.pic = {s: PIC.s, i}; save(); render(); window.scrollTo(0, 0); }
+/* one long ayah can be drawn as several pages in a row (pages with the same ayah range): it is recited once, and its pages turn with the reading */
+function picRun(L, i){ const same = (x, y) => x && y && x[0] === y[0] && x[1] === y[1]; let a = i, b = i; while (a > 0 && same(L[a - 1], L[i])) a--; while (b < L.length - 1 && same(L[b + 1], L[i])) b++; return [a, b]; }
+function picW(L, a, b){ const w = []; for (let k = a; k <= b; k++){ const t = (L[k][3].match(/<text[^>]*>[^<]*<\/text>/g) || []).join('').replace(/<[^>]+>/g, ''); w.push(Math.max(1, t.length)); } const t = w.reduce((x, y) => x + y, 0); let c = 0; return w.map(x => (c += x) / t); }
+function picTick(){
+  if (!AU || AU.ctx !== 'pic' || view !== 'pics' || AU.turning || !audEl || !audEl.duration || AU.seekFrac) return;
+  const L = SC[PIC.s]; if (!L) return; const [a, b] = picRun(L, PIC.i); if (a === b) return;
+  const f = audEl.currentTime / audEl.duration, cum = picW(L, a, b); let k = cum.findIndex(x => f < x); if (k < 0) k = cum.length - 1;
+  if (a + k !== PIC.i){ PIC.i = a + k; S.pic = {s: PIC.s, i: PIC.i}; save(); render(); window.scrollTo(0, 0); }
+}
 function picIdx(s, a){ const k = (SC[s] || []).findIndex(x => a >= x[0] && a <= x[1]); return k < 0 ? 0 : k; }
 function vPic(){
   const p = S.pic && Q[S.pic.s - 1] ? S.pic : null;
@@ -5856,7 +5865,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !IN_CLAUDE
 /* The phone keeps the app open in the background, so a new version would only arrive after a full restart.
    When the app comes back to the screen, check a tiny version file and reload if there is a newer version
    (immediately, even during a session: the newest build always wins). */
-const BUILD = 'r468'; window.APPV = BUILD;
+const BUILD = 'r469'; window.APPV = BUILD;
 function checkUpdate(){
   if (!navigator.onLine) return;
   fetch('version.txt?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.text() : '').then(v => {
@@ -6164,7 +6173,7 @@ app.addEventListener('click', e => {
   if (a === 'picNav'){ picSet(PIC.i + (+v)); return; }
   if (a === 'picBig'){ PIC.big = !PIC.big; S.picbig = PIC.big ? 1 : 0; save(); const y = window.scrollY; render(); window.scrollTo(0, y); return; }
   if (a === 'picGo'){ const el = document.getElementById('picA'), n = el ? Math.floor(+el.value) : 0; if (n >= 1 && SC[PIC.s]) picSet(picIdx(PIC.s, Math.min(n, nAy(PIC.s)))); return; }
-  if (a === 'picAud'){ const gs = String(v).split(',').map(Number); if (AU && AU.ctx === 'pic' && gs.includes(audG())) audToggle(); else audPlay(gs, 'pic'); return; }
+  if (a === 'picAud'){ const gs = String(v).split(',').map(Number); if (AU && AU.ctx === 'pic' && gs.includes(audG())) audToggle(); else { audPlay(gs, 'pic'); const L = SC[PIC.s]; if (L && AU){ const [ra, rb] = picRun(L, PIC.i); if (PIC.i > ra) AU.seekFrac = picW(L, ra, rb)[PIC.i - ra - 1] + 0.003; } } return; }
   if (a === 'picHifz'){ const L = SC[PIC.s]; if (!L) return; const x = L[Math.max(0, Math.min(PIC.i, L.length - 1))]; if (AU) audStop(true); startFree({kind:'ayat', s:PIC.s, fa:x[0], ta:x[1]}); return; }
   if (a === 'picDl'){ picDownload(false); return; }
   if (a === 'picDel'){ picDelete(); return; }
